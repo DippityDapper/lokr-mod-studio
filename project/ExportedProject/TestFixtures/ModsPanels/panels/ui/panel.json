@@ -1,0 +1,40 @@
+{
+	"commands": [
+		{ "id": "hello", "text": "Say hello", "description": "A toast, then the game's speed back to normal",
+			"parameters": [ { "name": "who", "type": "text", "default": "everyone" } ],
+			"run": [ { "toast": "Hello, {who}!" }, { "command": "game.speed", "args": { "speed": 1 } } ],
+			"result": "Said hello to {who}" },
+		{ "id": "pickColor", "text": "Pick a colour", "description": "One of three colours", "cheat": true,
+			"parameters": [ { "name": "color", "type": "choice", "choices": ["red", "green", "blue"] } ],
+			"run": { "toast": "Colour: {color}" }, "result": "The colour is {color}" },
+		{ "id": "pairUp", "text": "Pair them up", "description": "A colour and a thing, picked side by side",
+			"parameters": [ { "name": "color", "type": "choice", "choices": ["red", "green", "blue"] }, { "name": "thing", "type": "choice", "source": "fixture-panels.things" } ],
+			"run": { "toast": "{color} {thing}" }, "result": "Paired {color} with {thing}" },
+		{ "id": "atTitle", "text": "Title only", "description": "Shows on the title screen only", "where": "title",
+			"run": { "toast": "On the title screen" } },
+		{ "id": "inFight", "text": "Fight only", "description": "Shows in fights only", "where": ["fight"],
+			"run": { "toast": "In a fight" } }
+	],
+	"panels": [
+		{ "id": "tools", "title": "Fixture panel", "sections": [
+			{ "id": "cheats", "title": "Fixture cheats", "rows": [
+				{ "command": "game.healParty", "control": "button", "button": "Heal" },
+				{ "command": "game.addGold", "control": "number", "button": "Add" },
+				{ "command": "game.speed", "control": "slider" },
+				{ "command": "fixture-panels.loud", "control": "switch" }
+			] },
+			{ "id": "tools", "title": "Fixture tools", "rows": [
+				{ "command": "pickColor", "control": "picker", "button": "Pick" },
+				{ "command": "giveMany", "control": "pickerNumber", "button": "Give" },
+				{ "command": "pairUp", "control": "twoPickers", "button": "Pair" },
+				{ "command": "hello", "id": "helloRow", "args": { "who": "the fixture" } },
+				{ "command": "atTitle" },
+				{ "command": "inFight" }
+			] }
+		] }
+	],
+	"keys": [
+		{ "key": "openPanel", "text": "Open the fixture panel", "default": "Ctrl+BackQuote", "panel": "tools" },
+		{ "key": "healKey", "text": "Heal the party (fixture)", "default": "Ctrl+Shift+F9", "command": "game.healParty", "where": ["fight", "map"] }
+	]
+}

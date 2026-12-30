@@ -1,0 +1,90 @@
+{
+  "group": "characters",
+  "order": 12,
+  "title": "tutorial.recolour_body.title",
+  "summary": "tutorial.recolour_body.summary",
+  "written": "docs/tutorials/48-recolour-a-game-body.md",
+  "next": "sounds_words",
+  "needs": [
+    "first_character"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.recolour_body.intro.title",
+      "text": "tutorial.recolour_body.intro.text"
+    },
+    {
+      "id": "open",
+      "title": "tutorial.recolour_body.open.title",
+      "text": "tutorial.recolour_body.open.text",
+      "words": {
+        "recolour": "recolour.open",
+        "show": "workbench.show"
+      },
+      "anchor": "workbench.recolour",
+      "done": {
+        "event": "body.recolour_opened"
+      },
+      "show_me": true,
+      "where": "tutorial.common.body_folded",
+      "where_anchors": [
+        "workbench.body.folded",
+        "mods.open",
+        "mod.open_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "hue",
+      "title": "tutorial.recolour_body.hue.title",
+      "text": "tutorial.recolour_body.hue.text",
+      "anchor": "workbench.recolour",
+      "done": {
+        "event": "body.recoloured"
+      },
+      "where": "tutorial.recolour_body.where",
+      "words": {
+        "recolour": "recolour.open",
+        "show": "workbench.show"
+      }
+    },
+    {
+      "id": "tint",
+      "title": "tutorial.recolour_body.tint.title",
+      "text": "tutorial.recolour_body.tint.text",
+      "words": {
+        "none": "recolour.no_tint",
+        "game": "recolour.game_colours"
+      },
+      "anchor": "workbench.recolour"
+    },
+    {
+      "id": "shader",
+      "title": "tutorial.recolour_body.shader.title",
+      "text": "tutorial.recolour_body.shader.text",
+      "words": {
+        "recolour": "recolour.open",
+        "show": "workbench.show"
+      },
+      "anchor": "workbench.recolour",
+      "done": {
+        "event": "body.shader"
+      },
+      "where": "tutorial.recolour_body.where"
+    },
+    {
+      "id": "save",
+      "title": "tutorial.recolour_body.save.title",
+      "text": "tutorial.recolour_body.save.text",
+      "words": {
+        "save": "workbench.save"
+      },
+      "anchor": "workbench.save",
+      "done": {
+        "event": "character.saved"
+      },
+      "show_me": true
+    }
+  ]
+}

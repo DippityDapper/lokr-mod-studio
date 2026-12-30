@@ -1,0 +1,6 @@
+{
+	"$remove": { "adventures": ["arena"] },
+	"adventures": [
+		{ "id": "mountain", "mapZoom": 3 }
+	]
+}

@@ -1,0 +1,212 @@
+{
+  "group": "effects",
+  "order": 1,
+  "title": "tutorial.effects_arcane_bolt.title",
+  "summary": "tutorial.effects_arcane_bolt.summary",
+  "written": "docs/tutorials/38-effects-and-projectiles.md",
+  "next": "quick_fight",
+  "needs": [
+    "first_ability"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.effects_arcane_bolt.intro.title",
+      "text": "tutorial.effects_arcane_bolt.intro.text",
+      "copy": "docs/tutorials/art/arcane-bolt"
+    },
+    {
+      "id": "abilities",
+      "title": "tutorial.effects_arcane_bolt.abilities.title",
+      "text": "tutorial.effects_arcane_bolt.abilities.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.abilities",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "AbilitySentenceScreen"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "shoot",
+      "title": "tutorial.effects_arcane_bolt.shoot.title",
+      "text": "tutorial.effects_arcane_bolt.shoot.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "new_ability": "ability_screen.list.new",
+        "shoot": "abilities.choice.kind.shoot"
+      },
+      "anchor": "ability.new",
+      "done": {
+        "event": "ability.kind_chosen",
+        "with": {
+          "kind": "Shoot"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "ability.kinds",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "projectile",
+      "title": "tutorial.effects_arcane_bolt.projectile.title",
+      "text": "tutorial.effects_arcane_bolt.projectile.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "new_from_art": "effects.picker.new_projectile"
+      },
+      "anchor": "ability.chip.projectile",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "EffectsScreen"
+        }
+      },
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "ability.view.sentence",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "name",
+      "title": "tutorial.effects_arcane_bolt.name.title",
+      "text": "tutorial.effects_arcane_bolt.name.text",
+      "words": {
+        "new_from_art": "effects.picker.new_projectile"
+      },
+      "anchor": "new_look.name",
+      "show_me": {
+        "type": "tutorial.effects_arcane_bolt.name.example"
+      },
+      "where": "tutorial.effects_arcane_bolt.where"
+    },
+    {
+      "id": "art",
+      "title": "tutorial.effects_arcane_bolt.art.title",
+      "text": "tutorial.effects_arcane_bolt.art.text",
+      "words": {
+        "browse": "picker.browse",
+        "new_from_art": "effects.picker.new_projectile"
+      },
+      "anchor": "new_look.art",
+      "where": "tutorial.effects_arcane_bolt.where"
+    },
+    {
+      "id": "make",
+      "title": "tutorial.effects_arcane_bolt.make.title",
+      "text": "tutorial.effects_arcane_bolt.make.text",
+      "words": {
+        "make": "effects.new.make",
+        "new_from_art": "effects.picker.new_projectile"
+      },
+      "anchor": "new_look.make",
+      "done": {
+        "event": "look.made"
+      },
+      "show_me": true,
+      "where": "tutorial.effects_arcane_bolt.where"
+    },
+    {
+      "id": "fly",
+      "title": "tutorial.effects_arcane_bolt.fly.title",
+      "text": "tutorial.effects_arcane_bolt.fly.text",
+      "words": {
+        "effects": "mod.effects",
+        "flies_like": "effects.settings.flies_like",
+        "size": "effects.settings.size",
+        "speed": "effects.settings.speed"
+      },
+      "anchor": "effects.settings",
+      "where": "tutorial.effects_arcane_bolt.fly.where",
+      "clear": [
+        "effects.stage"
+      ]
+    },
+    {
+      "id": "use",
+      "title": "tutorial.effects_arcane_bolt.use.title",
+      "text": "tutorial.effects_arcane_bolt.use.text",
+      "words": {
+        "new_from_art": "effects.picker.new_projectile",
+        "use": "effects.use"
+      },
+      "anchor": "effects.use",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "AbilitySentenceScreen"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.effects_arcane_bolt.where"
+    },
+    {
+      "id": "play",
+      "title": "tutorial.effects_arcane_bolt.play.title",
+      "text": "tutorial.effects_arcane_bolt.play.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "play": "ability_screen.stage.play",
+        "play_again": "ability_screen.stage.play_again"
+      },
+      "anchor": "ability.play",
+      "done": {
+        "event": "ability.played"
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ],
+      "clear": [
+        "ability.stage",
+        "ability.readout"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.effects_arcane_bolt.save.title",
+      "text": "tutorial.effects_arcane_bolt.save.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "save": "ability_screen.save"
+      },
+      "anchor": "ability.save",
+      "done": {
+        "event": "ability.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ],
+      "clear": [
+        "ability.stage"
+      ]
+    }
+  ]
+}

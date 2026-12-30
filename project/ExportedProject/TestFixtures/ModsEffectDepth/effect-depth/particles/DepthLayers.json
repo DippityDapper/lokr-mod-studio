@@ -1,0 +1,35 @@
+{
+	"attachPoint": "Base",
+	"systems": [
+		{
+			"name": "Front",
+			"color": "#ffffff",
+			"rate": 10,
+			"lifetime": 0.5,
+			"size": 0.2,
+			"loop": true,
+			"sortingOrder": 25
+		},
+		{
+			"name": "Back",
+			"color": "#ffe000",
+			"rate": 10,
+			"lifetime": 0.5,
+			"size": 0.2,
+			"loop": true,
+			"sortingOrder": -25
+		},
+		{
+			"name": "Hud",
+			"color": "#ff00ff",
+			"rate": 10,
+			"lifetime": 0.5,
+			"size": 0.2,
+			"loop": true,
+			"renderer": {
+				"sortingOrder": 3,
+				"sortingLayer": "MapHUD"
+			}
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Lokr.Studio.Editor",
+  "references": [
+    "Lokr.Studio",
+    "Ironhide.Legends.Data",
+    "Ironhide.Legends"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

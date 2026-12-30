@@ -1,0 +1,13 @@
+{
+	"base": "combatArena_L1_1",
+	"variants": [
+		{
+			"name": "Encounter_01",
+			"from": "Encounter_01",
+			"enemies": [
+				{"unit": "OrcWarrior", "position": [13.2, -5.823125]},
+				{"unit": "OrcArcher", "position": [11, -5.823125], "flipped": true}
+			]
+		}
+	]
+}

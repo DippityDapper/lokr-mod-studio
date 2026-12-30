@@ -1,0 +1,14 @@
+{
+	"units": {
+		"FixtureNamedOrc": {
+			"Model": "OrcWarrior",
+			"Name": "FIXTURE_NAMED_ORC",
+			"InheritsFrom": "OrcWarrior"
+		},
+		"FixtureNamelessOrc": {
+			"Model": "OrcWarrior",
+			"Name": "FIXTURE_NAMELESS_ORC",
+			"InheritsFrom": "OrcWarrior"
+		}
+	}
+}

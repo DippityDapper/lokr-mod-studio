@@ -1,0 +1,2 @@
+"UNIT_BOG_HERO_NAME_0001" = "Héroe del pantano"
+"SKILL_bog_splash_NAME" = "Salpicón"

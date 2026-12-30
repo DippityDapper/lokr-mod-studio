@@ -1,0 +1,10 @@
+{
+	"base": "FireballExplosionFXMega",
+	"hue": 95,
+	"saturation": 0.85,
+	"brightness": 0.9,
+	"scale": 1.2,
+	"speed": 0.8,
+	"textures": { "Asst_CommonSkill_CircleBlur": "green_blur.png" },
+	"particles": { "rate": 1.5, "size": 1.1 }
+}

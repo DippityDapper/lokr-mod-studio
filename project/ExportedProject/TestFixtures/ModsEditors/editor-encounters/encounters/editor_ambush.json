@@ -1,0 +1,40 @@
+{
+	"id": "editor_ambush",
+	"battlefield": "combat_swampInvaders",
+	"spawns": [
+		{
+			"unit": "OrcChampion",
+			"position": "cameraPos02",
+			"role": "boss"
+		}
+	],
+	"rules": [
+		"sideWipedOut",
+		{
+			"defeat": "boss"
+		}
+	],
+	"events": [
+		{
+			"on": "healthBelow",
+			"role": "boss",
+			"fraction": 0.5,
+			"once": true,
+			"steps": [
+				{
+					"RefillUnits": "boss"
+				}
+			]
+		}
+	],
+	"cinematics": {
+		"OnStart": [
+			{
+				"ShowComment": ["boss", "Nobody crosses my swamp!", 1.5]
+			},
+			{
+				"Sleep": 1.5
+			}
+		]
+	}
+}

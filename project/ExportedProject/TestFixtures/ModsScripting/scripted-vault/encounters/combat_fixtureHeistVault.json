@@ -1,0 +1,5 @@
+{
+	"id": "combat_fixtureHeistVault",
+	"battlefield": "combat_fixtureThings",
+	"scripts": ["FixtureHeistInside"]
+}

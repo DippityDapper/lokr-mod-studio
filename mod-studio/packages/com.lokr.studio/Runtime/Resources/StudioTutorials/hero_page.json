@@ -1,0 +1,127 @@
+{
+  "group": "characters",
+  "order": 9,
+  "title": "tutorial.hero_page.title",
+  "summary": "tutorial.hero_page.summary",
+  "written": "docs/tutorials/31-hero-page.md",
+  "next": "sounds_words",
+  "needs": [
+    "first_character"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.hero_page.intro.title",
+      "text": "tutorial.hero_page.intro.text"
+    },
+    {
+      "id": "open",
+      "title": "tutorial.hero_page.open.title",
+      "text": "tutorial.hero_page.open.text",
+      "words": {
+        "hero": "workbench.hero_section",
+        "open": "common.open"
+      },
+      "anchor": "workbench.hero",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "HeroPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_hero",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_hero",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "portraits",
+      "title": "tutorial.hero_page.portraits.title",
+      "text": "tutorial.hero_page.portraits.text",
+      "words": {
+        "hero": "workbench.hero_section"
+      },
+      "anchor": "hero.portraits",
+      "where": "tutorial.hero_page.where"
+    },
+    {
+      "id": "picture",
+      "title": "tutorial.hero_page.picture.title",
+      "text": "tutorial.hero_page.picture.text",
+      "words": {
+        "hero": "workbench.hero_section",
+        "use_picture": "hero.portraits.use_picture"
+      },
+      "anchor": "hero.use_picture",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "HeroPictureDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.hero_page.where"
+    },
+    {
+      "id": "roster",
+      "title": "tutorial.hero_page.roster.title",
+      "text": "tutorial.hero_page.roster.text",
+      "words": {
+        "hero": "workbench.hero_section",
+        "yes": "hero.roster.on_yes"
+      },
+      "anchor": "hero.roster",
+      "where": "tutorial.hero_page.where"
+    },
+    {
+      "id": "challenges",
+      "title": "tutorial.hero_page.challenges.title",
+      "text": "tutorial.hero_page.challenges.text",
+      "words": {
+        "hero": "workbench.hero_section",
+        "social": "hero.skill.ct_social"
+      },
+      "anchor": "hero.challenges",
+      "where": "tutorial.hero_page.where"
+    },
+    {
+      "id": "recruit",
+      "title": "tutorial.hero_page.recruit.title",
+      "text": "tutorial.hero_page.recruit.text",
+      "words": {
+        "hero": "workbench.hero_section"
+      },
+      "anchor": "hero.recruit",
+      "where": "tutorial.hero_page.where"
+    },
+    {
+      "id": "story",
+      "title": "tutorial.hero_page.story.title",
+      "text": "tutorial.hero_page.story.text",
+      "words": {
+        "hero": "workbench.hero_section"
+      },
+      "anchor": "hero.story",
+      "where": "tutorial.hero_page.where"
+    },
+    {
+      "id": "save",
+      "title": "tutorial.hero_page.save.title",
+      "text": "tutorial.hero_page.save.text",
+      "words": {
+        "hero": "workbench.hero_section",
+        "save": "workbench.save"
+      },
+      "anchor": "hero.save",
+      "done": {
+        "event": "character.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.hero_page.where"
+    }
+  ]
+}

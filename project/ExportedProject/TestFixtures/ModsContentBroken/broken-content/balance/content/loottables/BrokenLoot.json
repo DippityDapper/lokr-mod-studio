@@ -1,0 +1,9 @@
+[
+	{
+		"id": "fixture-broken-loot",
+		"items": [
+			{ "type": "item", "id": "noSuchItem", "quantity": 1 },
+			{ "type": "gold", "quantity": 5 }
+		]
+	}
+]

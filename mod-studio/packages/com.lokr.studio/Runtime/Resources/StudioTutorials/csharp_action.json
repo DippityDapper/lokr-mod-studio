@@ -1,0 +1,139 @@
+{
+  "group": "abilities",
+  "order": 4,
+  "title": "tutorial.csharp_action.title",
+  "summary": "tutorial.csharp_action.summary",
+  "written": "docs/tutorials/46-your-own-csharp-action.md",
+  "needs": [
+    "first_ability"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.csharp_action.intro.title",
+      "text": "tutorial.csharp_action.intro.text"
+    },
+    {
+      "id": "open",
+      "title": "tutorial.csharp_action.open.title",
+      "text": "tutorial.csharp_action.open.text",
+      "words": {
+        "abilities": "mod.abilities"
+      },
+      "anchor": "mod.abilities",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "AbilitySentenceScreen"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.csharp_action.where_mod",
+      "where_anchors": [
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "advanced",
+      "title": "tutorial.csharp_action.advanced.title",
+      "text": "tutorial.csharp_action.advanced.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "advanced": "ability_advanced.view.advanced"
+      },
+      "anchor": "ability.view.advanced",
+      "done": {
+        "event": "ability.advanced_shown"
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "add",
+      "title": "tutorial.csharp_action.add.title",
+      "text": "tutorial.csharp_action.add.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "add": "ability_advanced.tree.add_action",
+        "csharp": "csharp.add.row",
+        "make": "csharp.add.make"
+      },
+      "anchor": "ability.sentence",
+      "done": {
+        "event": "ability.csharp_added"
+      },
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "read",
+      "title": "tutorial.csharp_action.read.title",
+      "text": "tutorial.csharp_action.read.text"
+    },
+    {
+      "id": "mistake",
+      "title": "tutorial.csharp_action.mistake.title",
+      "text": "tutorial.csharp_action.mistake.text",
+      "words": {
+        "abilities": "mod.abilities"
+      },
+      "anchor": "ability.sentence",
+      "done": {
+        "event": "ability.csharp_compiled"
+      },
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "tutorial.csharp_action.fix.title",
+      "text": "tutorial.csharp_action.fix.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "show": "csharp.card.show"
+      },
+      "anchor": "ability.sentence",
+      "done": {
+        "event": "ability.csharp_compiled"
+      },
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "new_script",
+      "title": "tutorial.csharp_action.new_script.title",
+      "text": "tutorial.csharp_action.new_script.text",
+      "words": {
+        "new_script": "csharp.new.button",
+        "make": "csharp.new.make"
+      },
+      "anchor": "mod.new_script",
+      "done": {
+        "event": "mod.script_made"
+      },
+      "where": "tutorial.csharp_action.where_mod",
+      "where_anchors": [
+        "mods.open",
+        "page.back"
+      ]
+    }
+  ]
+}

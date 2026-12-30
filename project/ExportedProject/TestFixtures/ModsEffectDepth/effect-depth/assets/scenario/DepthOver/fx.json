@@ -1,0 +1,11 @@
+{
+	"attachPoint": "Base",
+	"pixelsPerUnit": 4,
+	"stages": [
+		{
+			"name": "over",
+			"frames": "over",
+			"sortingOrder": 1200
+		}
+	]
+}

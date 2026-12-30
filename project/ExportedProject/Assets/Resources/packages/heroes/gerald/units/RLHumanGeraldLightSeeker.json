@@ -1,0 +1,79 @@
+{
+	"characters": {
+		"RLHumanGeraldLightSeeker": {
+			"base": "Hero",
+			"levels": {
+				"RLHumanGeraldLightSeekerLvl1": {
+					"UniqueId": "Gerald",
+					"Model": "HumanGeraldLightSeeker",
+					"MetaExo": "ExoSkeletonHumanGeraldLightSeeker_MetaDataAsset",
+					"Name": "GERALD_LIGHTSEEKER",
+					"cinematicTags": "Hero|Legend|GoodLegend|Gerald|Male|ct_legend|ct_holy|ct_might|ct_wisdom|ct_social|UPGRADES_mighty",
+					"Icon": "Asst_Banner_Lightseeker",
+					"Background": "hero_roster_legend_bg_forest",
+					"UnitOnMap": "Asst_Party_Gerald",
+					"AttackType": "PHYSICAL",
+					"PortraitBackgroundColor": "f5ee93",
+					"stats": {
+						"level": 1,
+						"health_max": 8,
+						"armor_max": 5,
+						"baseDamage": 4,
+						"armor_regen_per_turn": 2,
+						"armor_gain_passTurn": 2,
+						"rangedAttackRange": 3,
+						"walkSpeed": 2
+					},
+					"skills": ["gerald_ajaxs_blessing", "mighty_endturn_trait"],
+					"skillProgression": {
+						"1": ["shield_of_retribution"],
+						"2": ["gerald_divine_blade", "gerald_glorious_swipe", "gerald_avenging_blade"],
+						"3": ["gerald_martyrs_prayer", "gerald_martyrs_inspiration", "gerald_rally"]
+					},
+					"defaultSkill": "gerald_swing",
+					"states": {
+						"LEGEND": 1
+					},
+					"soundConfig": {
+						"assetId": "DynamicSoundGroupGeraldSounds",
+						"sounds": {
+							"receiveDamage": "krl_va_combatGerald_hit",
+							"receiveArmorDamage": "krl_sfx_combatGeneric_armorHit",
+							"death": "krl_va_combatGerald_death",
+							"useSkill": "krl_va_combatGerald_action",
+							"startTurn": "krl_va_combatGerald_turnStart",
+							"promote": "krl_va_combatGerald_promote",
+							"victory": "krl_va_combatGerald_victory",
+							"selectHero": "krl_va_combatGerald_select"
+						}
+					}
+				},
+				"RLHumanGeraldLightSeekerLvl2": {
+					"stats": {
+						"level": 2,
+						"health_max": 10,
+						"armor_max": 5,
+						"baseDamage": 6,
+						"armor_regen_per_turn": 2,
+						"armor_gain_passTurn": 2,
+						"rangedAttackRange": 3,
+						"walkSpeed": 2
+					}
+				},
+				"RLHumanGeraldLightSeekerLvl3": {
+					"InheritsFrom": "RLHumanGeraldLightSeekerLvl1",
+					"stats": {
+						"level": 3,
+						"health_max": 12,
+						"armor_max": 6,
+						"baseDamage": 8,
+						"armor_regen_per_turn": 3,
+						"armor_gain_passTurn": 2,
+						"rangedAttackRange": 3,
+						"walkSpeed": 2
+					}
+				}
+			}
+		}
+	}
+}

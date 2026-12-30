@@ -1,0 +1,7 @@
+{
+	"base": "combat_swampInvaders",
+	"floor": [
+		{ "image": "halfred", "pixelsPerUnit": 200, "pivot": [0.25, 0.5], "cells": [[9, -12]] },
+		{ "image": "blue", "pixelsPerUnit": 200, "cells": [[20, -12]] }
+	]
+}

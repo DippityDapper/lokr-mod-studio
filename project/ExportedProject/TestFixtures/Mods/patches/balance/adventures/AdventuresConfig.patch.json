@@ -1,0 +1,6 @@
+{
+	"adventures" : [
+	{ "id" : "forest", "victoryAchievements" : ["fixture_forest_done"] },
+	{ "id" : "fixture-adventure", "unlockAchievement" : "after_tutorial", "victoryAchievements" : [] }
+	]
+}

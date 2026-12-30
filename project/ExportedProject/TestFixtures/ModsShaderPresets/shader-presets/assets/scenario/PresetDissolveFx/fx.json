@@ -1,0 +1,15 @@
+{
+	"attachPoint": "Chest",
+	"loops": true,
+	"fps": 6,
+	"duration": 60,
+	"pixelsPerUnit": 110,
+	"sortingOrder": 40,
+	"shader": {
+		"preset": "dissolve",
+		"amount": 0.5,
+		"edgeColor": "#FFE14D",
+		"edgeWidth": 0.12,
+		"scale": 5
+	}
+}

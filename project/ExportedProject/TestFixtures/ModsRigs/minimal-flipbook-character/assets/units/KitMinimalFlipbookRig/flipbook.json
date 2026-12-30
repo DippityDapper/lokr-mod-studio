@@ -1,0 +1,18 @@
+{
+	"fps": 12,
+	"pixelsPerUnit": 320,
+	"pivot": [0.5, 0],
+	"attachPoints": {
+		"Base": [0.5, 0],
+		"Chest": [0.5, 0.28],
+		"Head": [0.5, 0.55],
+		"CastPoint": [0.78, 0.32]
+	},
+	"animations": {
+		"Stand": {"events": {}},
+		"Attack": {"events": {"AbilityStart": 0, "AbilityAction": 3, "AbilityEnd": 7}},
+		"Death": {"events": {"AbilityStart": 0, "AbilityEnd": 7}},
+		"TakeDamage": {"events": {"AbilityStart": 0, "AbilityEnd": 3}},
+		"Walk": {"events": {}}
+	}
+}

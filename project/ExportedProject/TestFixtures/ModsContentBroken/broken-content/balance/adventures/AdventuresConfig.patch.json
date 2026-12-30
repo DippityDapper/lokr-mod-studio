@@ -1,0 +1,5 @@
+{
+	"adventures": [
+		{ "id": "brokenAdventure", "unlockAchievement": "no_such_achievement", "victoryAchievements": [] }
+	]
+}

@@ -1,0 +1,1 @@
+{ "id": "fixture-needs-missing", "dependencies": ["fixture-missing-dependency"] }

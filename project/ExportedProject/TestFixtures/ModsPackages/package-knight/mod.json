@@ -1,0 +1,6 @@
+{
+  "id" : "package-knight",
+  "name" : "Package knight",
+  "version" : "0.1.0",
+  "gameApi" : "3.1"
+}

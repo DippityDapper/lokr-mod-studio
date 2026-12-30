@@ -1,0 +1,13 @@
+{
+	"attachPoint": "Chest",
+	"loops": true,
+	"fps": 6,
+	"duration": 60,
+	"pixelsPerUnit": 110,
+	"sortingOrder": 40,
+	"shader": {
+		"preset": "outline",
+		"color": "#1A1A1A",
+		"width": 3
+	}
+}

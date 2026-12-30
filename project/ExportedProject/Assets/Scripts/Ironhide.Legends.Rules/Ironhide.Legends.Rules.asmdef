@@ -1,0 +1,15 @@
+{
+  "name": "Ironhide.Legends.Rules",
+  "references": [
+    "Ironhide.Legends.Data",
+    "DOTween",
+    "SmartFormat",
+    "Antlr4.Runtime"
+  ],
+  "precompiledReferences": [
+    "Microsoft.CodeAnalysis.dll",
+    "Microsoft.CodeAnalysis.CSharp.dll",
+    "System.Collections.Immutable.dll"
+  ],
+  "overrideReferences": true
+}

@@ -1,0 +1,8 @@
+{
+	"id": "fixture-hooks",
+	"name": "Fixture hooks",
+	"version": "1.2.0",
+	"gameApi": "3.15",
+	"author": "The hooks fixture",
+	"credits": ["Icon: drawn by the fixture", "Thanks to every tester"]
+}

@@ -1,0 +1,12 @@
+// The game's own atlas, the table its adventures are picked on (the format is docs/modding/atlas-json.md): the box its camera keeps inside and its polaroids, each the adventure it starts, where it is from the middle of the table and which of the game's polaroids it looks like. A mod adds polaroids with atlases/main.patch.json, or an atlas of its own with atlases/<id>.json.
+{
+	"id": "main",
+	"bounds": [-6.545, -2.8194, 6.5532, 2.8234],
+	"polaroids": [
+		{ "id": "tutorial", "position": [-3.296, 0.9264], "look": "tutorial" },
+		{ "id": "forest", "position": [-1.6461, -0.2467] },
+		{ "id": "mountain", "position": [0.2554, 1.72], "look": "mountain" },
+		{ "id": "wasteland", "position": [3.8336, 0.2627], "look": "wasteland" },
+		{ "id": "silveroak", "position": [-4.2598, 0.063], "look": "silveroak" }
+	]
+}

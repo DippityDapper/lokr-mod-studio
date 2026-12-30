@@ -1,0 +1,22 @@
+{
+	"base": "combat_swampInvaders",
+	"background": "ground",
+	"variants": [
+		{
+			"name": "stones",
+			"heroes": [
+				{ "position": [3.85, -6.32225], "legend": true, "config": { "cinematicIds": "legend", "isHeroSpawn": "True", "isLegendSpawn": "True" } },
+				{ "position": [2.75, -5.324], "config": { "cinematicIds": "hero01", "isHeroSpawn": "True" } }
+			],
+			"enemies": [
+				{ "unit": "OrcWarrior", "position": [7.15, -7.3205] }
+			],
+			"cinematicUnits": [],
+			"objects": [
+				{ "image": "stone", "position": [6.05, -4.82] },
+				{ "image": "stone", "position": [8.25, -6.82], "flipX": true },
+				{ "prefab": "Forest_Deco_Generic_Rock_1x1_04", "position": [9.9, -4.3] }
+			]
+		}
+	]
+}

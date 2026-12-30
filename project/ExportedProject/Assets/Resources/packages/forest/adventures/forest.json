@@ -1,0 +1,5 @@
+{
+	"id" : "forest",
+	"unlockAchievement" : "after_tutorial",
+	"victoryAchievements" : ["adventure_completed_forest"]
+}

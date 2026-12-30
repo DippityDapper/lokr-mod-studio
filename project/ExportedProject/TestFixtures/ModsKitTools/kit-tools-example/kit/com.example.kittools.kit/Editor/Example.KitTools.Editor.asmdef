@@ -1,0 +1,9 @@
+{
+  "name": "Example.KitTools.Editor",
+  "references": [
+    "Lokr.Kit.Core.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

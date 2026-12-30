@@ -1,0 +1,6 @@
+{
+	"id": "fixture-csharp-uses-good",
+	"name": "Fixture: C# compiled against another mod's C#",
+	"version": "1.0.0",
+	"dependencies": ["fixture-csharp-good"]
+}

@@ -1,0 +1,148 @@
+{
+  "group": "abilities",
+  "order": 2,
+  "title": "tutorial.copy_ability.title",
+  "summary": "tutorial.copy_ability.summary",
+  "written": "docs/tutorials/33-copy-a-game-ability.md",
+  "next": "enemy_ai",
+  "needs": [
+    "first_ability"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.copy_ability.intro.title",
+      "text": "tutorial.copy_ability.intro.text"
+    },
+    {
+      "id": "open",
+      "title": "tutorial.copy_ability.open.title",
+      "text": "tutorial.copy_ability.open.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "copy": "copy_ability.entry"
+      },
+      "anchor": "ability.library",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "AbilityLibraryPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "search",
+      "title": "tutorial.copy_ability.search.title",
+      "text": "tutorial.copy_ability.search.text",
+      "words": {
+        "copy": "copy_ability.entry"
+      },
+      "anchor": "library.search",
+      "show_me": {
+        "type": "tutorial.copy_ability.search.example"
+      },
+      "where": "tutorial.copy_ability.where",
+      "where_anchors": [
+        "ability.library",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ],
+      "clear": [
+        "library.preview"
+      ]
+    },
+    {
+      "id": "pick",
+      "title": "tutorial.copy_ability.pick.title",
+      "text": "tutorial.copy_ability.pick.text",
+      "words": {
+        "copy": "copy_ability.entry"
+      },
+      "anchor": "library.list",
+      "where": "tutorial.copy_ability.where",
+      "where_anchors": [
+        "ability.library",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ],
+      "clear": [
+        "library.preview"
+      ]
+    },
+    {
+      "id": "make",
+      "title": "tutorial.copy_ability.make.title",
+      "text": "tutorial.copy_ability.make.text",
+      "words": {
+        "copy": "copy_ability.entry",
+        "make": "copy_ability.make"
+      },
+      "anchor": "library.details",
+      "done": {
+        "event": "ability.copied"
+      },
+      "where": "tutorial.copy_ability.where",
+      "where_anchors": [
+        "ability.library",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ],
+      "clear": [
+        "library.preview"
+      ]
+    },
+    {
+      "id": "change",
+      "title": "tutorial.copy_ability.change.title",
+      "text": "tutorial.copy_ability.change.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "advanced": "ability_advanced.view.advanced"
+      },
+      "anchor": "ability.sentence",
+      "done": {
+        "event": "ability.changed"
+      },
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "ability.view.sentence",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ],
+      "clear": [
+        "ability.stage"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.copy_ability.save.title",
+      "text": "tutorial.copy_ability.save.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "save": "ability_screen.save"
+      },
+      "anchor": "ability.save",
+      "done": {
+        "event": "ability.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    }
+  ]
+}

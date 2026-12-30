@@ -1,0 +1,4 @@
+{
+	"base": "combat_swampInvaders",
+	"variants": [ { "heroes": [], "enemies": [ { "unit": "OrcWarrior", "position": [7, -7] } ], "objects": [ { "prefab": "NoSuchProp", "position": [1, 1] } ] } ]
+}

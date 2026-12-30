@@ -1,0 +1,148 @@
+{
+  "group": "characters",
+  "order": 11,
+  "title": "tutorial.change_game_own.title",
+  "summary": "tutorial.change_game_own.summary",
+  "written": "docs/tutorials/47-change-the-games-own.md",
+  "next": "recolour_body",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.change_game_own.intro.title",
+      "text": "tutorial.change_game_own.intro.text"
+    },
+    {
+      "id": "new",
+      "title": "tutorial.start_from_hero.new.title",
+      "text": "tutorial.start_from_hero.new.text",
+      "words": {
+        "new_character": "mod.new_character",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.new_character",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "NewCharacterDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "offer",
+      "title": "tutorial.start_from_hero.offer.title",
+      "text": "tutorial.start_from_hero.offer.text",
+      "words": {
+        "new_character": "mod.new_character",
+        "pick_one": "start_from.offer_button"
+      },
+      "anchor": "new_character.start_from",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "StartFromPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.first_character.name.where"
+    },
+    {
+      "id": "pick",
+      "title": "tutorial.change_game_own.pick.title",
+      "text": "tutorial.change_game_own.pick.text",
+      "words": {
+        "new_character": "mod.new_character",
+        "pick_one": "start_from.offer_button"
+      },
+      "anchor": "start_from.cards",
+      "where": "tutorial.start_from_hero.where"
+    },
+    {
+      "id": "change",
+      "title": "tutorial.change_game_own.change.title",
+      "text": "tutorial.change_game_own.change.text",
+      "words": {
+        "change": "game_changes.change",
+        "make": "start_from.make",
+        "new_character": "mod.new_character",
+        "pick_one": "start_from.offer_button"
+      },
+      "anchor": "game_changes.change",
+      "done": {
+        "event": "character.game_change"
+      },
+      "show_me": true,
+      "where": "tutorial.start_from_hero.where"
+    },
+    {
+      "id": "differences",
+      "title": "tutorial.change_game_own.differences.title",
+      "text": "tutorial.change_game_own.differences.text",
+      "words": {
+        "changes": "game_changes.save_changes",
+        "whole": "game_changes.save_whole"
+      },
+      "anchor": "workbench.differences",
+      "where": "tutorial.change_game_own.where_workbench",
+      "where_anchors": [
+        "mod.game_change.open",
+        "mod.open_started",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.change_game_own.save.title",
+      "text": "tutorial.change_game_own.save.text",
+      "words": {
+        "save": "workbench.save"
+      },
+      "anchor": "workbench.save",
+      "done": {
+        "event": "character.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.change_game_own.where_workbench",
+      "where_anchors": [
+        "mod.game_change.open",
+        "mod.open_started",
+        "page.back"
+      ]
+    },
+    {
+      "id": "mod_page",
+      "title": "tutorial.change_game_own.mod_page.title",
+      "text": "tutorial.change_game_own.mod_page.text",
+      "words": {
+        "open": "common.open",
+        "undo": "game_changes.undo_all"
+      },
+      "anchor": "mod.game_change.open",
+      "where": "tutorial.change_game_own.where_mod",
+      "where_anchors": [
+        "page.back",
+        "mods.open"
+      ]
+    },
+    {
+      "id": "abilities",
+      "title": "tutorial.change_game_own.abilities.title",
+      "text": "tutorial.change_game_own.abilities.text",
+      "words": {
+        "copy": "copy_ability.entry",
+        "change": "game_changes.change",
+        "variant": "copy_ability.variant"
+      }
+    }
+  ]
+}

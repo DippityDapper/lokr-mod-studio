@@ -1,0 +1,9 @@
+{
+	"attachPoint": "CastPoint",
+	"stages": [
+		{ "name": "charge", "frames": "charge", "castCreateEvent": "AbilityStart", "removeEvent": "AbilityAction", "loops": true, "fps": 16, "soundId": "krl_sfx_combatArcaneMage_spellCharge" },
+		{ "name": "release", "frames": "release", "castCreateEvent": "AbilityAction", "removeEvent": "AbilityEnd", "loops": true, "shake": { "strength": 0.5, "length": 0.2 }, "holdsTurn": 1.5 },
+		{ "name": "spark", "frames": "spark", "attachPoint": "Chest", "castCreateEvent": "AbilityAction", "delay": 0.1, "removeEvent": "", "duration": 0.3, "loops": true },
+		{ "name": "embers", "particles": "StageEmbers", "createEvent": "", "castCreateEvent": "AbilityStart", "removeEvent": "Charged" }
+	]
+}

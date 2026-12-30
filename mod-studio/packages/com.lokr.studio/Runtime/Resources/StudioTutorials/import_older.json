@@ -1,0 +1,126 @@
+{
+  "group": "getting_started",
+  "order": 2,
+  "title": "tutorial.import_older.title",
+  "summary": "tutorial.import_older.summary",
+  "written": "docs/tutorials/44-import-older-mods.md",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.import_older.intro.title",
+      "text": "tutorial.import_older.intro.text"
+    },
+    {
+      "id": "open",
+      "title": "tutorial.import_older.open.title",
+      "text": "tutorial.import_older.open.text",
+      "words": {
+        "import": "import.button"
+      },
+      "anchor": "mods.import",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "ImportPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.import_older.where_mods",
+      "where_anchors": [
+        "page.back"
+      ]
+    },
+    {
+      "id": "pick",
+      "title": "tutorial.import_older.pick.title",
+      "text": "tutorial.import_older.pick.text",
+      "words": {
+        "pick": "import.pick.folder",
+        "import": "import.button"
+      },
+      "anchor": "import.pick_folder",
+      "done": {
+        "event": "import.read"
+      },
+      "where": "tutorial.import_older.where_import",
+      "where_anchors": [
+        "mods.import",
+        "page.back"
+      ]
+    },
+    {
+      "id": "list",
+      "title": "tutorial.import_older.list.title",
+      "text": "tutorial.import_older.list.text",
+      "words": {
+        "import": "import.button"
+      },
+      "anchor": "import.list",
+      "where": "tutorial.import_older.where_import",
+      "where_anchors": [
+        "mods.import",
+        "page.back"
+      ]
+    },
+    {
+      "id": "options",
+      "title": "tutorial.import_older.options.title",
+      "text": "tutorial.import_older.options.text",
+      "words": {
+        "each": "import.where.each",
+        "one": "import.where.one",
+        "replace": "import.taken.replace",
+        "rename": "import.taken.rename",
+        "import": "import.button"
+      },
+      "anchor": "import.options",
+      "where": "tutorial.import_older.where_import",
+      "where_anchors": [
+        "mods.import",
+        "page.back"
+      ]
+    },
+    {
+      "id": "go",
+      "title": "tutorial.import_older.go.title",
+      "text": "tutorial.import_older.go.text",
+      "words": {
+        "import": "import.button"
+      },
+      "anchor": "import.go",
+      "done": {
+        "event": "import.done"
+      },
+      "show_me": true,
+      "where": "tutorial.import_older.where_import",
+      "where_anchors": [
+        "mods.import",
+        "page.back"
+      ]
+    },
+    {
+      "id": "report",
+      "title": "tutorial.import_older.report.title",
+      "text": "tutorial.import_older.report.text",
+      "words": {
+        "open_mod": "import.report.open_mod"
+      },
+      "anchor": "import.open_mod",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "ModPage"
+        }
+      },
+      "show_me": true
+    },
+    {
+      "id": "again",
+      "title": "tutorial.import_older.again.title",
+      "text": "tutorial.import_older.again.text"
+    }
+  ]
+}

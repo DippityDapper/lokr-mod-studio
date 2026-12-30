@@ -1,0 +1,83 @@
+# Unity's own generated folders and files in the project.
+ExportedProject/Library/
+ExportedProject/Temp/
+ExportedProject/Logs/
+ExportedProject/obj/
+ExportedProject/UserSettings/
+ExportedProject/*.csproj
+ExportedProject/*.sln
+ExportedProject/.vs/
+ExportedProject/.vscode/
+ExportedProject/.idea/
+
+# The asset bundles: the shipped Windows ones come from the install, the Linux ones are built
+# (tools/build-linux.sh bundles). The folder's .meta stays tracked.
+ExportedProject/Assets/StreamingAssets/AssetBundles/
+
+# The kit's templates of the game's content (made from the game on demand), and what its
+# tests make in the project when a run is interrupted.
+ExportedProject/Assets/KitTemplates/
+ExportedProject/Assets/KitTemplates.meta
+ExportedProject/Assets/KitAuthoringTests*
+ExportedProject/Assets/KitTemplatesTests*
+ExportedProject/Assets/KitUnitPartsTests*
+ExportedProject/Assets/KitUnitInspectorTests*
+ExportedProject/Assets/KitUnitRigViewTests*
+ExportedProject/Assets/KitUnitChecksTests*
+ExportedProject/Assets/KitUnitRosterTests*
+ExportedProject/Assets/KitUnitRecruitTests*
+ExportedProject/Assets/KitUnitRanksTests*
+ExportedProject/Assets/KitUnitRolesTests*
+ExportedProject/Assets/KitUnitPortraitsTests*
+ExportedProject/Assets/KitCharacterChecksTests*
+ExportedProject/Assets/KitRigsTests*
+ExportedProject/Assets/KitRigBakeTests*
+ExportedProject/Assets/KitUnitOwnRigTests*
+ExportedProject/Assets/KitRigChecksTests*
+ExportedProject/Assets/KitMinimalRigTests*
+ExportedProject/Assets/KitFlipbooksTests*
+ExportedProject/Assets/KitMinimalFlipbookTests*
+ExportedProject/Assets/KitFlipbookImportTests*
+ExportedProject/Assets/KitAbilityPrefabsTests*
+ExportedProject/Assets/KitAbilityInspectorTests*
+ExportedProject/Assets/KitAbilityChecksTests*
+ExportedProject/Assets/KitMinimalAbilitiesTests*
+ExportedProject/Assets/KitSpriteFramesTests*
+ExportedProject/Assets/KitParticleEffectsTests*
+ExportedProject/Assets/KitParticleBundlesTests*
+ExportedProject/Assets/KitBattlefieldsTests*
+ExportedProject/Assets/KitEncountersTests*
+ExportedProject/Assets/KitEncounterSpawnsTests*
+ExportedProject/Assets/KitSceneDropsTests*
+ExportedProject/Assets/KitEncounterMovesTests*
+ExportedProject/Assets/KitBattlefieldFloorsTests*
+ExportedProject/Assets/KitEncounterDialogsTests*
+ExportedProject/Assets/KitEncounterExplorationTests*
+ExportedProject/Assets/KitQuestsTests*
+ExportedProject/Assets/KitMapsTests*
+ExportedProject/Assets/KitAdventuresTests*
+ExportedProject/Assets/KitFightRoomsTests*
+ExportedProject/Assets/KitSoundsTests*
+ExportedProject/Assets/KitDataTests*
+ExportedProject/Assets/KitExportToGameTests*
+
+# Scenes the test runner leaves behind when a run is interrupted.
+ExportedProject/Assets/InitTestScene*.unity
+ExportedProject/Assets/InitTestScene*.unity.meta
+
+# Generated output: player builds and test results.
+builds/
+test-output/
+
+# Archives taken before the project was under version control (kept on disk, not in git).
+backups/
+
+# Python caches.
+__pycache__/
+*.pyc
+ExportedProject/Assets/KitImportTests*
+ExportedProject/Assets/KitOfficialPackTests*
+ExportedProject/Assets/KitOldLuaTests*
+ExportedProject/Assets/KitLabPlayTests*
+ExportedProject/Assets/KitWholeModTests*
+ExportedProject/TestFixtures/ModsBundles/*/bundles/Windows/

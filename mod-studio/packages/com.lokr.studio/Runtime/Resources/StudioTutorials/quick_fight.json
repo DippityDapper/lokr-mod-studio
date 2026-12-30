@@ -1,0 +1,175 @@
+{
+  "group": "testing",
+  "order": 1,
+  "title": "tutorial.quick_fight.title",
+  "summary": "tutorial.quick_fight.summary",
+  "written": "docs/tutorials/40-quick-fight.md",
+  "next": "try_in_game",
+  "needs": [
+    "first_character"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.quick_fight.intro.title",
+      "text": "tutorial.quick_fight.intro.text"
+    },
+    {
+      "id": "open",
+      "title": "tutorial.quick_fight.open.title",
+      "text": "tutorial.quick_fight.open.text",
+      "words": {
+        "open": "common.open",
+        "quick_fight": "quick_fight.open"
+      },
+      "anchor": "workbench.quick_fight",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "QuickFightPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "stage",
+      "title": "tutorial.quick_fight.stage.title",
+      "text": "tutorial.quick_fight.stage.text",
+      "words": {
+        "quick_fight": "quick_fight.open"
+      },
+      "anchor": "quick_fight.stage",
+      "where": "tutorial.quick_fight.where"
+    },
+    {
+      "id": "turn_order",
+      "title": "tutorial.quick_fight.turn_order.title",
+      "text": "tutorial.quick_fight.turn_order.text",
+      "words": {
+        "ai_plays_it": "quick_fight.menu.ai_plays",
+        "now": "quick_fight.menu.now",
+        "quick_fight": "quick_fight.open",
+        "up_to": "quick_fight.menu.up_to"
+      },
+      "anchor": "quick_fight.turn_bar",
+      "where": "tutorial.quick_fight.where",
+      "clear": [
+        "quick_fight.stage"
+      ]
+    },
+    {
+      "id": "cards",
+      "title": "tutorial.quick_fight.cards.title",
+      "text": "tutorial.quick_fight.cards.text",
+      "words": {
+        "quick_fight": "quick_fight.open"
+      },
+      "anchor": "quick_fight.cards",
+      "done": {
+        "event": "quick_fight.ordered"
+      },
+      "where": "tutorial.quick_fight.where",
+      "clear": [
+        "quick_fight.stage"
+      ]
+    },
+    {
+      "id": "end_turn",
+      "title": "tutorial.quick_fight.end_turn.title",
+      "text": "tutorial.quick_fight.end_turn.text",
+      "words": {
+        "end_turn": "quick_fight.end_turn",
+        "quick_fight": "quick_fight.open"
+      },
+      "anchor": "quick_fight.cards",
+      "where": "tutorial.quick_fight.where",
+      "clear": [
+        "quick_fight.stage"
+      ]
+    },
+    {
+      "id": "controls",
+      "title": "tutorial.quick_fight.controls.title",
+      "text": "tutorial.quick_fight.controls.text",
+      "words": {
+        "ai_plays": "quick_fight.ai_plays",
+        "one_turn": "quick_fight.step",
+        "pause": "quick_fight.pause",
+        "quick_fight": "quick_fight.open"
+      },
+      "anchor": "quick_fight.controls",
+      "where": "tutorial.quick_fight.where",
+      "clear": [
+        "quick_fight.stage"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "tutorial.quick_fight.tools.title",
+      "text": "tutorial.quick_fight.tools.text",
+      "words": {
+        "quick_fight": "quick_fight.open",
+        "restart_turn": "quick_fight.tools.restart_turn",
+        "tools": "quick_fight.tools"
+      },
+      "anchor": "quick_fight.tools_button",
+      "where": "tutorial.quick_fight.where",
+      "clear": [
+        "quick_fight.stage"
+      ]
+    },
+    {
+      "id": "happened",
+      "title": "tutorial.quick_fight.happened.title",
+      "text": "tutorial.quick_fight.happened.text",
+      "words": {
+        "quick_fight": "quick_fight.open"
+      },
+      "anchor": "quick_fight.happened",
+      "where": "tutorial.quick_fight.where",
+      "clear": [
+        "quick_fight.stage"
+      ]
+    },
+    {
+      "id": "change",
+      "title": "tutorial.quick_fight.change.title",
+      "text": "tutorial.quick_fight.change.text",
+      "words": {
+        "change": "quick_fight.change",
+        "quick_fight": "quick_fight.open"
+      },
+      "anchor": "quick_fight.change",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "QuickFightSetupDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.quick_fight.where"
+    },
+    {
+      "id": "again",
+      "title": "tutorial.quick_fight.again.title",
+      "text": "tutorial.quick_fight.again.text",
+      "words": {
+        "new_seed": "quick_fight.new_seed",
+        "quick_fight": "quick_fight.open",
+        "restart": "quick_fight.restart"
+      },
+      "anchor": "quick_fight.restart",
+      "where": "tutorial.quick_fight.where",
+      "clear": [
+        "quick_fight.stage"
+      ]
+    }
+  ]
+}

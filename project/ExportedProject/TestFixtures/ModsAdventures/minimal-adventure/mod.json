@@ -1,0 +1,6 @@
+{
+  "id" : "minimal-adventure",
+  "name" : "Minimal adventure",
+  "version" : "0.1.0",
+  "gameApi" : "3.8"
+}

@@ -1,0 +1,240 @@
+{
+  "group": "effects",
+  "order": 2,
+  "title": "tutorial.effects_layers.title",
+  "summary": "tutorial.effects_layers.summary",
+  "written": "docs/tutorials/56-layered-particles.md",
+  "next": "quick_fight",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.effects_layers.intro.title",
+      "text": "tutorial.effects_layers.intro.text",
+      "copy": "docs/tutorials/art/arcane-burst"
+    },
+    {
+      "id": "effects",
+      "title": "tutorial.effects_layers.effects.title",
+      "text": "tutorial.effects_layers.effects.text",
+      "words": {
+        "effects": "mod.effects",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.effects",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "EffectsScreen"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "new_particles",
+      "title": "tutorial.effects_layers.new_particles.title",
+      "text": "tutorial.effects_layers.new_particles.text",
+      "words": {
+        "new_particles": "effects.picker.new_particles"
+      },
+      "anchor": "effects.new_particles",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "NewParticlesDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.effects_layers.where",
+      "where_anchors": [
+        "mod.effects",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "make",
+      "title": "tutorial.effects_layers.make.title",
+      "text": "tutorial.effects_layers.make.text",
+      "words": {
+        "layered": "effects.particles.start.layered",
+        "make": "effects.new.make"
+      },
+      "anchor": "new_particles.make",
+      "done": {
+        "event": "look.made"
+      },
+      "where": "tutorial.effects_layers.where_new",
+      "where_anchors": [
+        "effects.new_particles"
+      ],
+      "clear": [
+        "new_particles.starts"
+      ]
+    },
+    {
+      "id": "add_layer",
+      "title": "tutorial.effects_layers.add_layer.title",
+      "text": "tutorial.effects_layers.add_layer.text",
+      "words": {
+        "add": "effects.layers.add",
+        "hide": "effects.layers.hide",
+        "sparks": "effects.layers.preset.sparks"
+      },
+      "anchor": "effects.layers.add",
+      "done": {
+        "event": "particles.layer_added"
+      },
+      "where": "tutorial.effects_layers.where",
+      "where_anchors": [
+        "effects.new_particles",
+        "mod.effects"
+      ],
+      "clear": [
+        "effects.layers.first"
+      ]
+    },
+    {
+      "id": "size",
+      "title": "tutorial.effects_layers.size.title",
+      "text": "tutorial.effects_layers.size.text",
+      "words": {
+        "grows_shrinks": "effects.curve.size.up_down"
+      },
+      "anchor": "effects.particles.size_life",
+      "done": {
+        "event": "particles.size_changed"
+      },
+      "where": "tutorial.effects_layers.where",
+      "where_anchors": [
+        "effects.new_particles",
+        "mod.effects"
+      ]
+    },
+    {
+      "id": "colour",
+      "title": "tutorial.effects_layers.colour.title",
+      "text": "tutorial.effects_layers.colour.text",
+      "words": {
+        "white_blue": "effects.gradient.preset.white_blue"
+      },
+      "anchor": "effects.particles.colour_life",
+      "done": {
+        "event": "particles.colour_changed"
+      },
+      "where": "tutorial.effects_layers.where",
+      "where_anchors": [
+        "effects.new_particles",
+        "mod.effects"
+      ]
+    },
+    {
+      "id": "sheet",
+      "title": "tutorial.effects_layers.sheet.title",
+      "text": "tutorial.effects_layers.sheet.text",
+      "words": {
+        "sheet": "effects.sheet.make",
+        "use": "common.use"
+      },
+      "anchor": "effects.particles.sheet",
+      "done": {
+        "event": "particles.sheet_made"
+      },
+      "where": "tutorial.effects_layers.where",
+      "where_anchors": [
+        "effects.new_particles",
+        "mod.effects"
+      ]
+    },
+    {
+      "id": "new_effect",
+      "title": "tutorial.effects_layers.new_effect.title",
+      "text": "tutorial.effects_layers.new_effect.text",
+      "words": {
+        "new_effect": "effects.list.new_effect"
+      },
+      "anchor": "effects.new_effect",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "NewLookDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.effects_layers.where",
+      "where_anchors": [
+        "mod.effects",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "make_art",
+      "title": "tutorial.effects_layers.make_art.title",
+      "text": "tutorial.effects_layers.make_art.text",
+      "words": {
+        "browse": "picker.browse",
+        "make": "effects.new.make"
+      },
+      "anchor": "new_look.make",
+      "done": {
+        "event": "look.made"
+      },
+      "where": "tutorial.effects_layers.where_art",
+      "where_anchors": [
+        "effects.new_effect"
+      ],
+      "clear": [
+        "new_look.art"
+      ]
+    },
+    {
+      "id": "stages",
+      "title": "tutorial.effects_layers.stages.title",
+      "text": "tutorial.effects_layers.stages.text",
+      "words": {
+        "make_staged": "effects.stages.make"
+      },
+      "anchor": "effects.stages.make",
+      "done": {
+        "event": "look.staged"
+      },
+      "show_me": true,
+      "where": "tutorial.effects_layers.where_art",
+      "where_anchors": [
+        "effects.new_effect",
+        "mod.effects"
+      ]
+    },
+    {
+      "id": "stage_particles",
+      "title": "tutorial.effects_layers.stage_particles.title",
+      "text": "tutorial.effects_layers.stage_particles.text",
+      "words": {
+        "use_particles": "effects.stages.use_particles"
+      },
+      "anchor": "effects.stage.particles",
+      "done": {
+        "event": "stage.particles"
+      },
+      "where": "tutorial.effects_layers.where_art",
+      "where_anchors": [
+        "effects.stages.make",
+        "effects.new_effect",
+        "mod.effects"
+      ],
+      "clear": [
+        "effects.stage"
+      ]
+    }
+  ]
+}

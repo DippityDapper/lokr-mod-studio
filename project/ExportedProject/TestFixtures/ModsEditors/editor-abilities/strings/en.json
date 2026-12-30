@@ -1,0 +1,6 @@
+{
+	"SKILL_editor_guarding_swing_NAME": "Guarding swing",
+	"SKILL_editor_guarding_swing_DESCRIPTION": "Strikes an enemy, then raises its guard.",
+	"COMBAT_MODIFIER_editor_guarded_TITLE": "Guarded",
+	"COMBAT_MODIFIER_editor_guarded_DESCRIPTION": "More armour until its next turn."
+}

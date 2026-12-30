@@ -1,0 +1,7 @@
+{
+	// The mod's English: a new unit's name (names take numbered variants) and a change to a base game text.
+	"UNIT_FIXTURE_NAMED_ORC_NAME_0001": "Fixture Orc",
+	"FIXTURE_GREETING": "Hello from a mod",
+	"FIXTURE_FAREWELL": "Goodbye from a mod",
+	"OPTIONS_TITLE": "Fixture options"
+}

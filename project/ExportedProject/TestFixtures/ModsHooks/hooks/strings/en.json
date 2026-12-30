@@ -1,0 +1,19 @@
+{
+	"FIXTURE_HOOKS_LOUD": "Loud messages",
+	"FIXTURE_HOOKS_SPEED": "Speed",
+	"FIXTURE_HOOKS_COLOR": "Colour",
+	"FIXTURE_HOOKS_PANEL_KEY": "Panel key",
+	"FIXTURE_HOOKS_HELLO": "Hello",
+	"FIXTURE_HOOKS_WINDOW": "Fixture window",
+	"FIXTURE_HOOKS_TOAST": "Hello from the hooks fixture",
+	"FIXTURE_HOOKS_PAUSE": "Fixture",
+	"FIXTURE_HOOKS_ATLAS": "Fixture",
+	"FIXTURE_HOOKS_MAP": "Fixture",
+	"FIXTURE_HOOKS_NOTES": "Notes",
+	"FIXTURE_HOOKS_SHOW_POWER": "Show power",
+	"FIXTURE_HOOKS_POWER": "Power",
+	"FIXTURE_HOOKS_MODE": "Mode",
+	"FIXTURE_HOOKS_DATA_BUTTON": "Data button",
+	"FIXTURE_HOOKS_DATA_TOAST": "Power is {power}",
+	"FIXTURE_HOOKS_POWER_LINE": "Power {power} ({mode})"
+}

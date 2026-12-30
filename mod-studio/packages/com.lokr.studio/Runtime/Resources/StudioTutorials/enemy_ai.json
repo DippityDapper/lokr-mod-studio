@@ -1,0 +1,190 @@
+{
+  "group": "abilities",
+  "order": 3,
+  "title": "tutorial.enemy_ai.title",
+  "summary": "tutorial.enemy_ai.summary",
+  "written": "docs/tutorials/35-how-enemies-fight.md",
+  "next": "effects_arcane_bolt",
+  "needs": [
+    "first_character",
+    "first_ability"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.enemy_ai.intro.title",
+      "text": "tutorial.enemy_ai.intro.text"
+    },
+    {
+      "id": "open",
+      "title": "tutorial.enemy_ai.open.title",
+      "text": "tutorial.enemy_ai.open.text",
+      "words": {
+        "how": "ai.character.button",
+        "open": "common.open"
+      },
+      "anchor": "workbench.ai",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "CharacterAiDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_enemy",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_enemy",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "moves",
+      "title": "tutorial.enemy_ai.moves.title",
+      "text": "tutorial.enemy_ai.moves.text",
+      "words": {
+        "how": "ai.character.button"
+      },
+      "anchor": "ai.fights",
+      "done": {
+        "event": "ai.changed"
+      },
+      "where": "tutorial.enemy_ai.where"
+    },
+    {
+      "id": "abilities",
+      "title": "tutorial.enemy_ai.abilities.title",
+      "text": "tutorial.enemy_ai.abilities.text",
+      "words": {
+        "abilities": "ai.character.abilities",
+        "how": "ai.character.button"
+      },
+      "anchor": "ai.fights",
+      "where": "tutorial.enemy_ai.where"
+    },
+    {
+      "id": "retreat",
+      "title": "tutorial.enemy_ai.retreat.title",
+      "text": "tutorial.enemy_ai.retreat.text",
+      "words": {
+        "retreat": "ai.retreat.label",
+        "own": "ai.character.own_moves",
+        "how": "ai.character.button"
+      },
+      "anchor": "ai.retreat",
+      "done": {
+        "event": "ai.changed"
+      },
+      "where": "tutorial.enemy_ai.where"
+    },
+    {
+      "id": "watch",
+      "title": "tutorial.enemy_ai.watch.title",
+      "text": "tutorial.enemy_ai.watch.text",
+      "words": {
+        "how": "ai.character.button"
+      },
+      "anchor": "ai.watch",
+      "where": "tutorial.enemy_ai.where"
+    },
+    {
+      "id": "rounds",
+      "title": "tutorial.enemy_ai.rounds.title",
+      "text": "tutorial.enemy_ai.rounds.text",
+      "words": {
+        "how": "ai.character.button",
+        "play": "ai.watch.play"
+      },
+      "anchor": "ai.watch",
+      "where": "tutorial.enemy_ai.where"
+    },
+    {
+      "id": "ability",
+      "title": "tutorial.enemy_ai.ability.title",
+      "text": "tutorial.enemy_ai.ability.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "card": "ai.card.title",
+        "change": "ai.card.change"
+      },
+      "anchor": "ability.ai",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "AbilityAiDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "preset",
+      "title": "tutorial.enemy_ai.preset.title",
+      "text": "tutorial.enemy_ai.preset.text",
+      "words": {
+        "card": "ai.card.title",
+        "change": "ai.card.change",
+        "start_from": "ai.ability.start_from"
+      },
+      "anchor": "ai.presets",
+      "done": {
+        "event": "ai.changed"
+      },
+      "where": "tutorial.enemy_ai.preset.where"
+    },
+    {
+      "id": "like",
+      "title": "tutorial.enemy_ai.like.title",
+      "text": "tutorial.enemy_ai.like.text",
+      "words": {
+        "like": "ai.choice.like",
+        "use": "ai.like.use",
+        "card": "ai.card.title",
+        "change": "ai.card.change"
+      },
+      "anchor": "ai.presets",
+      "done": {
+        "event": "ai.changed"
+      },
+      "where": "tutorial.enemy_ai.preset.where"
+    },
+    {
+      "id": "score",
+      "title": "tutorial.enemy_ai.score.title",
+      "text": "tutorial.enemy_ai.score.text",
+      "words": {
+        "card": "ai.card.title",
+        "change": "ai.card.change",
+        "score": "ai.ability.score"
+      },
+      "anchor": "ai.score",
+      "where": "tutorial.enemy_ai.preset.where"
+    },
+    {
+      "id": "save",
+      "title": "tutorial.enemy_ai.save.title",
+      "text": "tutorial.enemy_ai.save.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "done": "ai.ability.close",
+        "save": "ability_screen.save"
+      },
+      "anchor": "ability.save",
+      "done": {
+        "event": "ability.saved"
+      },
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    }
+  ]
+}

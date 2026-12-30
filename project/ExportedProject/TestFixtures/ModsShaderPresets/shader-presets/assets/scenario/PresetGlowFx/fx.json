@@ -1,0 +1,14 @@
+{
+	"attachPoint": "Chest",
+	"loops": true,
+	"fps": 6,
+	"duration": 60,
+	"pixelsPerUnit": 110,
+	"sortingOrder": 40,
+	"shader": {
+		"preset": "glow",
+		"color": "#2E9BFF",
+		"width": 10,
+		"intensity": 2.5
+	}
+}

@@ -1,0 +1,37 @@
+[
+	{
+		"id": "kitLoot",
+		"items": [
+			{
+				"type": "oneOf",
+				"quantity": 1,
+				"items": [
+					{
+						"type": "item",
+						"id": "healthPotion",
+						"quantity": 1,
+						"slots": 3
+					},
+					{
+						"type": "item",
+						"id": "bandage",
+						"quantity": 2,
+						"slots": 1
+					}
+				]
+			},
+			{
+				"type": "anyOf",
+				"quantity": 1,
+				"items": [
+					{
+						"type": "item",
+						"id": "torch",
+						"quantity": 1,
+						"chance": 0.5
+					}
+				]
+			}
+		]
+	}
+]

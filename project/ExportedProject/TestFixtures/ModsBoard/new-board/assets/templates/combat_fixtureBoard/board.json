@@ -1,0 +1,18 @@
+{
+	"base": "combat_swampInvaders",
+	"variants": [
+		{
+			"name": "orcs",
+			"heroes": [
+				{"position": [3.85000014, -6.32225], "legend": true, "config": {"cinematicIds": "legend", "isHeroSpawn": "True", "isLegendSpawn": "True"}},
+				{"position": [2.75, -5.324], "config": {"cinematicIds": "hero01", "isHeroSpawn": "True"}},
+				{"position": [3.30000019, -6.821375], "config": {"cinematicIds": "hero02", "isHeroSpawn": "True"}},
+				{"position": [3.30000019, -5.823125], "config": {"cinematicIds": "hero03", "isHeroSpawn": "True"}}
+			],
+			"enemies": [
+				{"unit": "OrcWarrior", "position": [7.15, -7.3205]},
+				{"unit": "OrcWarrior", "position": [9.900001, -5.823125], "flipped": true}
+			]
+		}
+	]
+}

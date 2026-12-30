@@ -1,0 +1,12 @@
+{
+  "fps": 10,
+  "animations": {
+    "Attack": {
+      "events": {
+        "AbilityStart": 0,
+        "AbilityAction": 3,
+        "AbilityEnd": 5
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+	"particle_fixture_fireball": {
+		"InheritsFrom": "fireball",
+		"CastFXId": "FixtureCastGlow",
+		"AnimationID": "Attack",
+		"AbilityCooldown": 0,
+		"OnAbilityAction": [
+			{ "TrackingProjectile": {
+				"SourcePos": "unitPosition(%SOURCE, #CastPoint)",
+				"TargetPos": "%TARGET",
+				"Model": "FixtureGreenFireball"
+			} }
+		],
+		"OnProjectileHitUnit": [
+			{ "AttachEffect": {
+				"EffectName": "FixtureGreenBurst",
+				"Target": "%TARGET"
+			} },
+			{ "AttachEffect": {
+				"EffectName": "FixtureEmbers",
+				"Target": "%TARGET"
+			} }
+		]
+	}
+}

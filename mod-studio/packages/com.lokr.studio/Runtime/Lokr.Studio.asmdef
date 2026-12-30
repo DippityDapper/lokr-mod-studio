@@ -1,0 +1,22 @@
+{
+  "name": "Lokr.Studio",
+  "references": [
+    "Ironhide.Legends.Data",
+    "Ironhide.Legends",
+    "Ironhide.Legends.Rules",
+    "Unity.TextMeshPro",
+    "UnityEngine.UI",
+    "Ironhide.Legends.FightView",
+    "Ironhide.Legends.Checks",
+    "Antlr4.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

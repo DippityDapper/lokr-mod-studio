@@ -1,0 +1,9 @@
+{
+	"base": "",
+	"boards": [
+		{ "width": 4, "height": 4, "walkable": [[0, 1], [1, 1], [0, 2], [1, 2]], "blocked": [] }
+	],
+	"things": [
+		{ "name": "door", "hexes": [[1, 1]], "script": "NoSuchThingScript" }
+	]
+}

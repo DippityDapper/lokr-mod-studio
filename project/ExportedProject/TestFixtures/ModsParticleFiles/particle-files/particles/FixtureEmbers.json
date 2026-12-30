@@ -1,0 +1,51 @@
+{
+	"attachPoint": "Chest",
+	"scale": 1.1,
+	"systems": [
+		{
+			"name": "Embers",
+			"main": {
+				"duration": 1.2,
+				"startLifetime": [0.6, 1.2],
+				"startSpeed": [1.5, 3],
+				"startSize": [0.25, 0.5],
+				"startRotation": [0, 360],
+				"startColor": { "between": ["#ffb050", "#ff6020"] },
+				"gravityModifier": -0.15,
+				"simulationSpace": "world",
+				"maxParticles": 200
+			},
+			"emission": {
+				"rateOverTime": 0,
+				"bursts": [
+					{ "time": 0, "count": [28, 36] },
+					{ "time": 0.25, "count": 10, "cycles": 2, "interval": 0.2, "probability": 0.8 }
+				]
+			},
+			"shape": { "type": "cone", "angle": 35, "radius": 0.15, "arc": 360 },
+			"velocityOverLifetime": { "y": { "curve": [[0, 0], [1, 0.8]] }, "space": "world" },
+			"limitVelocityOverLifetime": { "limit": 3, "dampen": 0.2 },
+			"colorOverLifetime": { "color": { "gradient": [[0, "#fff0c0"], [0.5, "#ffa040"], [1, "#c02808"]], "alpha": [[0, 1], [0.7, 0.8], [1, 0]] } },
+			"sizeOverLifetime": { "size": { "curve": [[0, 1], [1, 0.2]] } },
+			"rotationOverLifetime": { "angularVelocity": [-180, 180] },
+			"noise": { "strength": 0.6, "frequency": 1.2, "scrollSpeed": 0.5, "octaves": 2, "quality": "medium" },
+			"textureSheetAnimation": { "frames": ["embers/ember_1.png", "embers/ember_2.png", "embers/ember_3.png", "embers/ember_4.png"], "startFrame": "random", "fps": 10 },
+			"trails": { "ratio": 0.5, "lifetime": 0.12, "widthOverTrail": { "curve": [[0, 0.35], [1, 0]] }, "inheritParticleColor": true, "blend": "alpha" },
+			"subEmitters": [
+				{ "type": "death", "particles": "FixtureSparkle", "inherit": "color", "probability": 0.5 }
+			],
+			"renderer": { "blend": "alpha", "mode": "billboard", "sortingOrder": 22 }
+		},
+		{
+			"name": "Glow",
+			"burst": 1,
+			"lifetime": 0.6,
+			"speed": 0,
+			"size": 2.4,
+			"color": [1, 0.55, 0.15, 0.9],
+			"blend": "additive",
+			"fade": true,
+			"sortingOrder": 21
+		}
+	]
+}

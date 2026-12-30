@@ -1,0 +1,6 @@
+{
+	"$remove" : { "companions" : ["Ranger"] },
+	"legends" : [
+	{ "id" : "Gerald", "locked" : true, "unlockAchievement" : "fixture_unlock" }
+	]
+}

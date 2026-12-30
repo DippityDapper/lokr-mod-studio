@@ -1,0 +1,22 @@
+{
+	"units": {
+		"FixtureCaster": {
+			"InheritsFrom": "Base",
+			"Model": "HumanGeraldLightSeeker",
+			"MetaExo": "FixtureCasterBody",
+			"Name": "FIXTURE_CASTER",
+			"stats": {
+				"level": 1,
+				"health_max": 40,
+				"armor_max": 0,
+				"baseDamage": 3,
+				"walkSpeed": 3,
+				"initiativeModifier": 0,
+				"rangedAttackRange": 5,
+				"rangedAttackMinRange": 1
+			},
+			"skills": ["abyssal_blast"],
+			"defaultSkill": "arcane_ray"
+		}
+	}
+}

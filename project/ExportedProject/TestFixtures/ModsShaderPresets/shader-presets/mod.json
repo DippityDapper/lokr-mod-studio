@@ -1,0 +1,6 @@
+{
+  "id" : "shader-presets",
+  "name" : "Shader presets",
+  "version" : "0.1.0",
+  "gameApi" : "3.14"
+}

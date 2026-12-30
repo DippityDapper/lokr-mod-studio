@@ -1,0 +1,277 @@
+{
+  "group": "abilities",
+  "order": 5,
+  "title": "tutorial.more_kinds.title",
+  "summary": "tutorial.more_kinds.summary",
+  "written": "docs/tutorials/50-more-sentence-kinds.md",
+  "next": "copy_ability",
+  "needs": [
+    "first_ability"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.more_kinds.intro.title",
+      "text": "tutorial.more_kinds.intro.text"
+    },
+    {
+      "id": "open",
+      "title": "tutorial.more_kinds.open.title",
+      "text": "tutorial.more_kinds.open.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.abilities",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "AbilitySentenceScreen"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "new",
+      "title": "tutorial.more_kinds.new.title",
+      "text": "tutorial.more_kinds.new.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "new_ability": "ability_screen.list.new",
+        "summon": "abilities.choice.kind.summon"
+      },
+      "anchor": "ability.new",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "AbilityKindDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.first_ability.screen.where",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "summon",
+      "title": "tutorial.more_kinds.summon.title",
+      "text": "tutorial.more_kinds.summon.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "summon": "abilities.choice.kind.summon",
+        "next_to": "abilities.choice.summon.itself",
+        "on_hex": "abilities.choice.summon.hex"
+      },
+      "anchor": "ability.kinds",
+      "done": {
+        "event": "ability.kind_chosen"
+      },
+      "show_me": true,
+      "where": "tutorial.first_ability.screen.where",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "unit",
+      "title": "tutorial.more_kinds.unit.title",
+      "text": "tutorial.more_kinds.unit.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "next_to": "abilities.choice.summon.itself",
+        "on_hex": "abilities.choice.summon.hex"
+      },
+      "anchor": "ability.sentence",
+      "done": {
+        "event": "ability.changed",
+        "with": {
+          "part": "Unit"
+        }
+      },
+      "where": "tutorial.first_ability.screen.where",
+      "where_anchors": [
+        "ability.view.sentence",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "play",
+      "title": "tutorial.more_kinds.play.title",
+      "text": "tutorial.more_kinds.play.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "play": "ability_screen.stage.play"
+      },
+      "anchor": "ability.play",
+      "done": {
+        "event": "ability.played"
+      },
+      "show_me": true,
+      "where": "tutorial.first_ability.screen.where",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "strike",
+      "title": "tutorial.more_kinds.strike.title",
+      "text": "tutorial.more_kinds.strike.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "strike": "abilities.choice.kind.strike"
+      },
+      "anchor": "ability.chip.kind",
+      "done": {
+        "event": "ability.changed",
+        "with": {
+          "part": "Kind"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.first_ability.screen.where",
+      "where_anchors": [
+        "ability.view.sentence",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "times",
+      "title": "tutorial.more_kinds.times.title",
+      "text": "tutorial.more_kinds.times.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "add_then": "abilities.add_then",
+        "times": "ability_screen.add.times"
+      },
+      "anchor": "ability.then",
+      "done": {
+        "event": "ability.changed",
+        "with": {
+          "part": "Times"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.first_ability.screen.where",
+      "where_anchors": [
+        "ability.view.sentence",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "if",
+      "title": "tutorial.more_kinds.if.title",
+      "text": "tutorial.more_kinds.if.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "add_then": "abilities.add_then",
+        "if": "ability_screen.add.if",
+        "one_of": "ability_screen.add.one_of"
+      },
+      "anchor": "ability.then",
+      "done": {
+        "event": "ability.changed",
+        "with": {
+          "part": "Condition"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.first_ability.screen.where",
+      "where_anchors": [
+        "ability.view.sentence",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "formula",
+      "title": "tutorial.more_kinds.formula.title",
+      "text": "tutorial.more_kinds.formula.text",
+      "words": {
+        "abilities": "mod.abilities"
+      },
+      "anchor": "ability.chip.amount",
+      "done": {
+        "event": "ability.changed",
+        "with": {
+          "part": "Amount"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.first_ability.screen.where",
+      "where_anchors": [
+        "ability.view.sentence",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "always",
+      "title": "tutorial.more_kinds.always.title",
+      "text": "tutorial.more_kinds.always.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "always_on": "abilities.choice.kind.passive",
+        "new_status": "ability_screen.status.new"
+      },
+      "anchor": "ability.chip.kind",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "StatusCardDialog"
+        }
+      },
+      "where": "tutorial.first_ability.screen.where",
+      "where_anchors": [
+        "ability.view.sentence",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.more_kinds.save.title",
+      "text": "tutorial.more_kinds.save.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "ability_save": "ability_screen.save"
+      },
+      "anchor": "ability.save",
+      "done": {
+        "event": "ability.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.first_ability.screen.where",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ],
+      "clear": [
+        "ability.stage"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "group": "testing",
+  "order": 2,
+  "title": "tutorial.try_in_game.title",
+  "summary": "tutorial.try_in_game.summary",
+  "written": "docs/tutorials/21-link-to-the-game.md",
+  "next": "share_mod",
+  "needs": [
+    "first_character"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.try_in_game.intro.title",
+      "text": "tutorial.try_in_game.intro.text"
+    },
+    {
+      "id": "start",
+      "title": "tutorial.try_in_game.start.title",
+      "text": "tutorial.try_in_game.start.text",
+      "words": {
+        "start_game": "link.start_game"
+      },
+      "anchor": "bar.start_game",
+      "done": {
+        "event": "game.connected"
+      },
+      "show_me": true,
+      "where": "tutorial.try_in_game.start.where"
+    },
+    {
+      "id": "strip",
+      "title": "tutorial.try_in_game.strip.title",
+      "text": "tutorial.try_in_game.strip.text",
+      "words": {
+        "game": "game.button.label"
+      },
+      "anchor": "bar.game_menu"
+    },
+    {
+      "id": "profiles",
+      "title": "tutorial.try_in_game.profiles.title",
+      "text": "tutorial.try_in_game.profiles.text",
+      "words": {
+        "game": "game.button.label",
+        "more": "game.more.open",
+        "profiles": "profiles.title"
+      },
+      "anchor": "game.more",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "ProfilesDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.try_in_game.panel.where",
+      "where_anchors": [
+        "bar.game_menu"
+      ]
+    },
+    {
+      "id": "throwaway",
+      "title": "tutorial.try_in_game.throwaway.title",
+      "text": "tutorial.try_in_game.throwaway.text",
+      "words": {
+        "game": "game.button.label",
+        "more": "game.more.open",
+        "profiles": "profiles.title",
+        "throwaway": "profiles.use_throwaway",
+        "leave": "profiles.leave_throwaway"
+      },
+      "anchor": "profiles.throwaway",
+      "where": "tutorial.try_in_game.throwaway.where"
+    },
+    {
+      "id": "live",
+      "title": "tutorial.try_in_game.live.title",
+      "text": "tutorial.try_in_game.live.text",
+      "words": {
+        "open": "common.open"
+      },
+      "anchor": "workbench.stats",
+      "done": {
+        "event": "live.refreshed"
+      },
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "play_test",
+      "title": "tutorial.try_in_game.play_test.title",
+      "text": "tutorial.try_in_game.play_test.text",
+      "words": {
+        "game": "game.button.label",
+        "game_play_test": "game.playtest.button"
+      },
+      "anchor": "game.play_test",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "PlayTestDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.try_in_game.panel.where",
+      "where_anchors": [
+        "bar.game_menu"
+      ]
+    },
+    {
+      "id": "go",
+      "title": "tutorial.try_in_game.go.title",
+      "text": "tutorial.try_in_game.go.text",
+      "words": {
+        "game": "game.button.label",
+        "game_play_test": "game.playtest.button",
+        "go": "playtest.go"
+      },
+      "anchor": "playtest.go",
+      "done": {
+        "event": "fight.started"
+      },
+      "show_me": true,
+      "where": "tutorial.try_in_game.go.where"
+    },
+    {
+      "id": "send",
+      "title": "tutorial.try_in_game.send.title",
+      "text": "tutorial.try_in_game.send.text",
+      "words": {
+        "open": "common.open",
+        "send": "workbench.send"
+      },
+      "anchor": "workbench.send",
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_hero",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "reload",
+      "title": "tutorial.try_in_game.reload.title",
+      "text": "tutorial.try_in_game.reload.text",
+      "words": {
+        "reload": "link.reload"
+      },
+      "anchor": "bar.reload",
+      "where": "tutorial.try_in_game.reload.where"
+    }
+  ]
+}

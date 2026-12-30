@@ -1,0 +1,8 @@
+[
+	{
+		"id": "FixtureDanglingQuest",
+		"encounters": [],
+		// "FixtureCommentedUnit" is only named in this comment
+		"recruit": "FixtureDangler"
+	}
+]

@@ -1,0 +1,5 @@
+{
+	"id": "fixture-csharp-broken",
+	"name": "Fixture: C# with a compile error",
+	"version": "1.0.0"
+}

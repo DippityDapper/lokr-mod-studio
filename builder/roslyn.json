@@ -1,0 +1,75 @@
+{
+ "about": "The Roslyn compiler the moddable game compiles mods' C# with (Assets/Plugins/Roslyn/), fetched by the builder from NuGet: each DLL from its package's lib/netstandard2.0/, accepted only when its SHA-256 is the one here (the project's own copy). Versions read from the DLLs' file versions; a wrong guess fails the hash check.",
+ "files": [
+  {
+   "file": "Microsoft.CodeAnalysis.CSharp.dll",
+   "package": "Microsoft.CodeAnalysis.CSharp",
+   "version": "3.3.1",
+   "path": "lib/netstandard2.0/Microsoft.CodeAnalysis.CSharp.dll",
+   "sha256": "d0144eb8f2bf7a73350590ab6e46c549960bb0c791cb186be49b5a4ed290adc3"
+  },
+  {
+   "file": "Microsoft.CodeAnalysis.dll",
+   "package": "Microsoft.CodeAnalysis.Common",
+   "version": "3.3.1",
+   "path": "lib/netstandard2.0/Microsoft.CodeAnalysis.dll",
+   "sha256": "7f46392911ce9740de23f4cf4bc4a526d2633eacb6d3dbd90d18048b5c2d1d39"
+  },
+  {
+   "file": "System.Buffers.dll",
+   "package": "System.Buffers",
+   "version": "4.4.0",
+   "path": "lib/netstandard2.0/System.Buffers.dll",
+   "sha256": "9444b5a41a816b193c033bec199d74cdfc8298ed8300a3c39a4e953dec137494"
+  },
+  {
+   "file": "System.Collections.Immutable.dll",
+   "package": "System.Collections.Immutable",
+   "version": "1.5.0",
+   "path": "lib/netstandard2.0/System.Collections.Immutable.dll",
+   "sha256": "2f05a2c489c2d30a6cca346d4ce184323d70eb4f5afa6bed34d5800274444e57"
+  },
+  {
+   "file": "System.Memory.dll",
+   "package": "System.Memory",
+   "version": "4.5.3",
+   "path": "lib/netstandard2.0/System.Memory.dll",
+   "sha256": "41b5e1a4c59abdb1ce1467f58c3d9fd06d39dff4fc61d500a2410fece8037f4b"
+  },
+  {
+   "file": "System.Numerics.Vectors.dll",
+   "package": "System.Numerics.Vectors",
+   "version": "4.4.0",
+   "path": "lib/net46/System.Numerics.Vectors.dll",
+   "sha256": "a044d77edb6e8db4053bf67cc671e7687c226c1b9b0963a81ebe359ce79dfdf7"
+  },
+  {
+   "file": "System.Reflection.Metadata.dll",
+   "package": "System.Reflection.Metadata",
+   "version": "1.6.0",
+   "path": "lib/netstandard2.0/System.Reflection.Metadata.dll",
+   "sha256": "2e180767f1415cb5bbed14450e1d4003cf56a9da6aeaf91ce969a4b9d2a54314"
+  },
+  {
+   "file": "System.Runtime.CompilerServices.Unsafe.dll",
+   "package": "System.Runtime.CompilerServices.Unsafe",
+   "version": "4.5.2",
+   "path": "lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll",
+   "sha256": "1ad2dd7225d5162a0fd3a3b337a1949448520e3130a4bc8e010ec02f76097500"
+  },
+  {
+   "file": "System.Text.Encoding.CodePages.dll",
+   "package": "System.Text.Encoding.CodePages",
+   "version": "4.5.1",
+   "path": "lib/net461/System.Text.Encoding.CodePages.dll",
+   "sha256": "e1091b3af6cbc71bba27cb5ab0c9bc204f1af128fd3681fe60f6ec4a9d3b5345"
+  },
+  {
+   "file": "System.Threading.Tasks.Extensions.dll",
+   "package": "System.Threading.Tasks.Extensions",
+   "version": "4.5.3",
+   "path": "lib/netstandard2.0/System.Threading.Tasks.Extensions.dll",
+   "sha256": "1f54718bbab6e7a649e460f5097ed444f33452b1451841f67e2e194641d5fccd"
+  }
+ ]
+}

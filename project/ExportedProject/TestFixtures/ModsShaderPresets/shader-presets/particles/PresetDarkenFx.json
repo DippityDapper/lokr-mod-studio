@@ -1,0 +1,6 @@
+{
+	"attachPoint": "Chest",
+	"systems": [
+		{ "name": "Shade", "burst": 1, "speed": 0, "size": 2.5, "lifetime": 60, "duration": 60, "color": "#808080", "blend": "multiply", "sortingOrder": 40, "texture": "fx-soft-light", "shape": { "radius": 0.0001 } }
+	]
+}

@@ -1,0 +1,11 @@
+{
+	"attachPoint": "Base",
+	"pixelsPerUnit": 4,
+	"stages": [
+		{
+			"name": "back",
+			"frames": "back",
+			"sortingOrder": -30
+		}
+	]
+}

@@ -1,0 +1,10 @@
+{
+	"achievements": [
+		{
+			"id": "kitFirstSteps",
+			"scope": 1,
+			"notificationLocation": 0,
+			"totals": [3]
+		}
+	]
+}

@@ -1,0 +1,90 @@
+{
+	"characters": {
+		"RLBruxa": {
+			"base": "Hero",
+			"levels": {
+				"RLBruxaLvl1": {
+					"UniqueId": "Bruxa",
+					"Model": "HumanBruxa",
+					"MetaExo": "ExoSkeletonHumanBruxa_MetaDataAsset",
+					"Name": "BRUXA_VOODOO",
+					"cinematicTags": "Hero|Legend|NeutralLegend|Bruxa|Female|ct_legend|ct_ranged|ct_knowledge|ct_wisdom|ct_magic|UPGRADES_magic",
+					"Background": "hero_roster_legend_bg_forest",
+					"Icon": "Asst_Banner_Asra",
+					"AttackType": "MAGIC",
+					"UnitOnMap": "Asst_Party_Bruxa",
+					"PortraitBackgroundColor": "a65acc",
+					"stats": {
+						"level": 1,
+						"health_max": 5,
+						"armor_max": 0,
+						"armor_regen_per_turn": 0,
+						"baseDamage": 4,
+						"rangedAttackRange": 4,
+						"rangedAttackMinRange": 2,
+						"visualMoveSpeed": 2,
+						"visualRunSpeed": 2,
+						"walkSpeed": 2,
+						"skulls": 0,
+						"initialSkulls": 0,
+						"skulls_max": 1
+					},
+					"skills": ["bruxa_laughing_skulls_trait", "magic_endturn_trait"],
+					"skillProgression": {
+						"1": ["bruxa_graveyard_kiss"],
+						"2": ["bruxa_voodoo_blow", "bruxa_voodoo_ritual", "bruxa_voodoo_bomb"],
+						"3": ["bruxa_skull_sacrifice", "bruxa_skull_dance", "bruxa_voodoo_doll"]
+					},
+					"defaultSkill": "bruxa_voodoo_blast",
+					"states": {
+						"LEGEND": 1
+					},
+					"soundConfig": {
+						"assetId": "DynamicSoundGroupBruxaSounds",
+						"sounds": {
+							"receiveDamage": "krl_va_combatBruxa_hit",
+							"receiveArmorDamage": "krl_sfx_combatGeneric_armorHit",
+							"death": "krl_va_combatBruxa_death",
+							"useSkill": "krl_va_combatBruxa_action",
+							"startTurn": "krl_va_combatBruxa_turnStart",
+							"promote": "krl_va_combatBruxa_promote",
+							"victory": "krl_va_combatBruxa_victory",
+							"selectHero": "krl_va_combatBruxa_select"
+						}
+					}
+				},
+				"RLBruxaLvl2": {
+					"stats": {
+						"level": 2,
+						"health_max": 7,
+						"armor_max": 0,
+						"armor_regen_per_turn": 0,
+						"baseDamage": 5,
+						"rangedAttackRange": 4,
+						"rangedAttackMinRange": 2,
+						"visualMoveSpeed": 2,
+						"visualRunSpeed": 2,
+						"walkSpeed": 2,
+						"skulls_max": 2
+					}
+				},
+				"RLBruxaLvl3": {
+					"InheritsFrom": "RLBruxaLvl1",
+					"stats": {
+						"level": 3,
+						"health_max": 9,
+						"armor_max": 0,
+						"armor_regen_per_turn": 0,
+						"baseDamage": 7,
+						"rangedAttackRange": 5,
+						"rangedAttackMinRange": 2,
+						"visualMoveSpeed": 2,
+						"visualRunSpeed": 2,
+						"walkSpeed": 2,
+						"skulls_max": 3
+					}
+				}
+			}
+		}
+	}
+}

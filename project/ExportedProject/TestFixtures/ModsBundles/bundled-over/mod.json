@@ -1,0 +1,1 @@
+{ "id": "fixture-bundled-over", "name": "Fixture bundled over", "version": "1.0.0", "loadAfter": ["fixture-bundled"] }

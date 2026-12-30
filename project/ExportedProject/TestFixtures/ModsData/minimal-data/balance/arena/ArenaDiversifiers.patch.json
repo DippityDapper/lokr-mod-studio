@@ -1,0 +1,10 @@
+{
+	"diversifiers": [
+		{
+			"id": "kitTwist",
+			"impact": 1,
+			"blocks": [],
+			"mainSkill": "arenaDiversifier_sols_guidance_trait"
+		}
+	]
+}

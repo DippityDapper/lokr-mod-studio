@@ -1,0 +1,140 @@
+{
+  "group": "sharing",
+  "order": 1,
+  "title": "tutorial.share_mod.title",
+  "summary": "tutorial.share_mod.summary",
+  "written": "docs/tutorials/49-share-this-mod.md",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.share_mod.intro.title",
+      "text": "tutorial.share_mod.intro.text"
+    },
+    {
+      "id": "folder",
+      "title": "tutorial.share_mod.folder.title",
+      "text": "tutorial.share_mod.folder.text",
+      "words": {
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.folder",
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "open",
+      "title": "tutorial.share_mod.open.title",
+      "text": "tutorial.share_mod.open.text",
+      "words": {
+        "share": "share.button",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.share",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "SharePage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "version",
+      "title": "tutorial.share_mod.version.title",
+      "text": "tutorial.share_mod.version.text",
+      "words": {
+        "share": "share.button"
+      },
+      "anchor": "share.version",
+      "where": "tutorial.share_mod.where_share",
+      "where_anchors": [
+        "mod.share",
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "checks",
+      "title": "tutorial.share_mod.checks.title",
+      "text": "tutorial.share_mod.checks.text",
+      "words": {
+        "share": "share.button",
+        "again": "share.checks.again",
+        "open": "common.open"
+      },
+      "anchor": "share.checks",
+      "where": "tutorial.share_mod.where_share",
+      "where_anchors": [
+        "mod.share",
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "languages",
+      "title": "tutorial.share_mod.languages.title",
+      "text": "tutorial.share_mod.languages.text",
+      "words": {
+        "languages": "translations.open",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.languages",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "TranslationsPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "zip",
+      "title": "tutorial.share_mod.zip.title",
+      "text": "tutorial.share_mod.zip.text",
+      "words": {
+        "share": "share.button",
+        "make": "share.zip.make"
+      },
+      "anchor": "share.make",
+      "done": {
+        "event": "mod.shared"
+      },
+      "where": "tutorial.share_mod.where_share",
+      "where_anchors": [
+        "mod.share",
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "never",
+      "title": "tutorial.share_mod.never.title",
+      "text": "tutorial.share_mod.never.text"
+    }
+  ]
+}

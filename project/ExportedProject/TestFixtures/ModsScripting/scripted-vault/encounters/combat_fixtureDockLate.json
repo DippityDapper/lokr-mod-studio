@@ -1,0 +1,5 @@
+{
+	"id": "combat_fixtureDockLate",
+	"battlefield": "combat_fixtureThings",
+	"scripts": ["FixtureDockLate"]
+}

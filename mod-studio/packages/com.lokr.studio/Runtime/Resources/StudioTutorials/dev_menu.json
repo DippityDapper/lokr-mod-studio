@@ -1,0 +1,150 @@
+{
+  "group": "testing",
+  "order": 4,
+  "title": "tutorial.dev_menu.title",
+  "summary": "tutorial.dev_menu.summary",
+  "written": "docs/tutorials/54-your-own-developer-menu.md",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.dev_menu.intro.title",
+      "text": "tutorial.dev_menu.intro.text"
+    },
+    {
+      "id": "open",
+      "title": "tutorial.dev_menu.open.title",
+      "text": "tutorial.dev_menu.open.text",
+      "words": {
+        "hooks": "hooks.open",
+        "open": "common.open",
+        "new_mod": "mods.new_mod"
+      },
+      "anchor": "mod.hooks",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "HooksPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "section",
+      "title": "tutorial.dev_menu.section.title",
+      "text": "tutorial.dev_menu.section.text",
+      "words": {
+        "add": "hooks.add",
+        "section": "hooks.offer.dev_section"
+      },
+      "anchor": "hooks.add",
+      "where": "tutorial.hooks.where_page",
+      "where_anchors": [
+        "mod.hooks",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "command",
+      "title": "tutorial.dev_menu.command.title",
+      "text": "tutorial.dev_menu.command.text",
+      "anchor": "hooks.command",
+      "where": "tutorial.dev_menu.where_command",
+      "where_anchors": [
+        "hooks.add",
+        "mod.hooks",
+        "page.back"
+      ]
+    },
+    {
+      "id": "key",
+      "title": "tutorial.dev_menu.key.title",
+      "text": "tutorial.dev_menu.key.text",
+      "words": {
+        "add": "hooks.add",
+        "key": "hooks.offer.key"
+      },
+      "anchor": "hooks.add",
+      "where": "tutorial.hooks.where_page",
+      "where_anchors": [
+        "mod.hooks",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "show",
+      "title": "tutorial.dev_menu.show.title",
+      "text": "tutorial.dev_menu.show.text",
+      "words": {
+        "show": "hooks.show"
+      },
+      "anchor": "hooks.section_show",
+      "where": "tutorial.dev_menu.where_section",
+      "where_anchors": [
+        "hooks.add",
+        "mod.hooks",
+        "page.back"
+      ]
+    },
+    {
+      "id": "press",
+      "title": "tutorial.dev_menu.press.title",
+      "text": "tutorial.dev_menu.press.text",
+      "words": {
+        "press": "hooks.press"
+      },
+      "anchor": "hooks.press",
+      "where": "tutorial.dev_menu.where_command",
+      "where_anchors": [
+        "hooks.add",
+        "mod.hooks",
+        "page.back"
+      ]
+    },
+    {
+      "id": "commands",
+      "title": "tutorial.dev_menu.commands.title",
+      "text": "tutorial.dev_menu.commands.text",
+      "words": {
+        "game": "game.button.label",
+        "commands": "game.commands.button"
+      },
+      "anchor": "game.commands",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "CommandsDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.try_in_game.panel.where",
+      "where_anchors": [
+        "bar.game_menu"
+      ]
+    },
+    {
+      "id": "run",
+      "title": "tutorial.dev_menu.run.title",
+      "text": "tutorial.dev_menu.run.text",
+      "words": {
+        "run": "commands.run"
+      },
+      "anchor": "commands.list",
+      "where": "tutorial.dev_menu.where_dialog",
+      "where_anchors": [
+        "game.commands",
+        "bar.game_menu"
+      ]
+    }
+  ]
+}

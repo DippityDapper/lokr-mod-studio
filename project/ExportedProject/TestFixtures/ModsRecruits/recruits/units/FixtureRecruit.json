@@ -1,0 +1,15 @@
+{
+	"characters": {
+		"FixtureRecruit": {
+			"base": "MinionRanger",
+			"levels": {
+				"FixtureRecruit": {
+					"UniqueId": "FixtureRecruit",
+					"Name": "FIXTURE_RECRUIT",
+					"cinematicTags": "Hero|Minion|Male|FixtureRecruit"
+				},
+				"FixtureRecruitLvl2": {}
+			}
+		}
+	}
+}

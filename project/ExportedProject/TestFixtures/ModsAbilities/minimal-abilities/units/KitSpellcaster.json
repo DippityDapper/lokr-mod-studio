@@ -1,0 +1,20 @@
+{
+	"units": {
+		"KitSpellcaster": {
+			"InheritsFrom": "Base",
+			"Model": "OrcWarrior",
+			"MetaExo": "KitSpellcasterRig",
+			"Name": "KIT_SPELLCASTER",
+			"stats": {
+				"level": 1,
+				"health_max": 10,
+				"armor_max": 0,
+				"baseDamage": 3,
+				"walkSpeed": 3,
+				"initiativeModifier": 0
+			},
+			"skills": ["kit_minimal_ranged", "kit_minimal_buff", "kit_minimal_trait"],
+			"defaultSkill": "kit_minimal_melee"
+		}
+	}
+}

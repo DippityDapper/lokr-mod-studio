@@ -1,0 +1,59 @@
+"BogHero"
+{
+	"UniqueId"	"BogHero"
+	"Model"	"HumanGeraldLightSeeker"
+	"MetaExo"	"ExoSkeletonHumanGeraldLightSeeker_MetaDataAsset"
+	"Name"	"BOG_HERO"
+	"InheritsFrom"	"Hero"
+	"nextLevelArchetype"	"BogHeroLvl2"
+	"PortraitBackgroundColor"	"466e5a"
+	"stats"
+	{
+		"level"	"1"
+		"health_max"	"6"
+		"armor_max"	"2"
+		"baseDamage"	"3"
+		"walkSpeed"	"2"
+	}
+	"skills"
+	{
+		"10"	"oportunity_attack"
+	}
+	"skillProgression"
+	{
+		"1"
+		{
+			"1"	"bog_splash"
+		}
+		"2"
+		{
+			"1"	"bog_splash"
+		}
+		"3"
+		{
+			"1"	"bog_splash"
+		}
+	}
+	"defaultSkill"	"common_melee_attack"
+}
+"BogHeroLvl2"
+{
+	"InheritsFrom"	"BogHero"
+	"nextLevelArchetype"	"BogHeroLvl3"
+	"stats"
+	{
+		"level"	"2"
+		"health_max"	"8"
+		"baseDamage"	"4"
+	}
+}
+"BogHeroLvl3"
+{
+	"InheritsFrom"	"BogHeroLvl2"
+	"stats"
+	{
+		"level"	"3"
+		"health_max"	"10"
+		"baseDamage"	"5"
+	}
+}

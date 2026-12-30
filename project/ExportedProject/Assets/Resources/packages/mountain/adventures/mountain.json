@@ -1,0 +1,5 @@
+{
+	"id" : "mountain",
+	"unlockAchievement" : "adventure_completed_forest",
+	"victoryAchievements" : ["adventure_completed_mountain"]
+}

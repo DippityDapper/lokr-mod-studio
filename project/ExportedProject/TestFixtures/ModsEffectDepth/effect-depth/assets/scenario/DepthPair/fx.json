@@ -1,0 +1,16 @@
+{
+	"attachPoint": "Base",
+	"pixelsPerUnit": 4,
+	"stages": [
+		{
+			"name": "high",
+			"frames": "high",
+			"sortingOrder": 31
+		},
+		{
+			"name": "low",
+			"frames": "low",
+			"sortingOrder": 30
+		}
+	]
+}

@@ -1,0 +1,28 @@
+{
+	"infos": [
+		{
+			"combatId": "combat_allthatglitters",
+			"category": "Combats",
+			"partyVariants": [
+				{
+					"variantId": "partyVariant=1",
+					"party": [
+						{
+							"level": 2,
+							"legend": true
+						},
+						{
+							"level": 2,
+							"legend": false
+						},
+						{
+							"level": 1,
+							"legend": false
+						}
+					]
+				}
+			],
+			"variants": []
+		}
+	]
+}

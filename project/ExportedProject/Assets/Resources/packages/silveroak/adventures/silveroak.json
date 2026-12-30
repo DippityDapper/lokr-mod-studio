@@ -1,0 +1,5 @@
+{
+	"id" : "silveroak",
+	"unlockAchievement" : "adventure_completed_wasteland",
+	"victoryAchievements" : ["adventure_completed_silveroak"]
+}

@@ -1,0 +1,168 @@
+{
+  "group": "testing",
+  "order": 3,
+  "title": "tutorial.hooks.title",
+  "summary": "tutorial.hooks.summary",
+  "written": "docs/tutorials/51-adds-to-the-game.md",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.hooks.intro.title",
+      "text": "tutorial.hooks.intro.text"
+    },
+    {
+      "id": "open",
+      "title": "tutorial.hooks.open.title",
+      "text": "tutorial.hooks.open.text",
+      "words": {
+        "hooks": "hooks.open",
+        "open": "common.open",
+        "new_mod": "mods.new_mod"
+      },
+      "anchor": "mod.hooks",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "HooksPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "add",
+      "title": "tutorial.hooks.add.title",
+      "text": "tutorial.hooks.add.text",
+      "words": {
+        "add": "hooks.add",
+        "title_button": "hooks.offer.title_button"
+      },
+      "anchor": "hooks.add",
+      "where": "tutorial.hooks.where_page",
+      "where_anchors": [
+        "mod.hooks",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "fields",
+      "title": "tutorial.hooks.fields.title",
+      "text": "tutorial.hooks.fields.text",
+      "words": {
+        "advanced": "hooks.advanced"
+      },
+      "anchor": "hooks.show",
+      "where": "tutorial.hooks.where_card",
+      "where_anchors": [
+        "hooks.add",
+        "mod.hooks",
+        "page.back"
+      ]
+    },
+    {
+      "id": "setting",
+      "title": "tutorial.hooks.setting.title",
+      "text": "tutorial.hooks.setting.text",
+      "words": {
+        "add": "hooks.add",
+        "setting": "hooks.offer.setting",
+        "copy": "hooks.copy_formula"
+      },
+      "anchor": "hooks.add",
+      "where": "tutorial.hooks.where_page",
+      "where_anchors": [
+        "mod.hooks",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "show",
+      "title": "tutorial.hooks.show.title",
+      "text": "tutorial.hooks.show.text",
+      "words": {
+        "show": "hooks.show",
+        "press": "hooks.press"
+      },
+      "anchor": "hooks.show",
+      "where": "tutorial.hooks.where_card",
+      "where_anchors": [
+        "hooks.add",
+        "mod.hooks",
+        "page.back"
+      ]
+    },
+    {
+      "id": "csharp",
+      "title": "tutorial.hooks.csharp.title",
+      "text": "tutorial.hooks.csharp.text",
+      "words": {
+        "new_script": "hooks.new_script"
+      },
+      "anchor": "hooks.csharp",
+      "where": "tutorial.hooks.where_page",
+      "where_anchors": [
+        "mod.hooks",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "credits",
+      "title": "tutorial.hooks.credits.title",
+      "text": "tutorial.hooks.credits.text",
+      "words": {
+        "edit": "hooks.credits.edit"
+      },
+      "anchor": "hooks.credits",
+      "where": "tutorial.hooks.where_page",
+      "where_anchors": [
+        "mod.hooks",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "tavern",
+      "title": "tutorial.hooks.tavern.title",
+      "text": "tutorial.hooks.tavern.text",
+      "words": {
+        "game": "game.button.label",
+        "more": "game.more.open",
+        "tavern": "tavern.more",
+        "meet": "tavern.meet"
+      },
+      "anchor": "game.more",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "TavernDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.try_in_game.panel.where",
+      "where_anchors": [
+        "bar.game_menu"
+      ]
+    },
+    {
+      "id": "level",
+      "title": "tutorial.hooks.level.title",
+      "text": "tutorial.hooks.level.text",
+      "words": {
+        "game": "game.button.label",
+        "level": "game.unit.level_label"
+      },
+      "anchor": "bar.game_menu"
+    }
+  ]
+}

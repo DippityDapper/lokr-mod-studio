@@ -1,0 +1,242 @@
+{
+  "group": "characters",
+  "order": 1,
+  "title": "tutorial.first_character.title",
+  "summary": "tutorial.first_character.summary",
+  "written": "docs/tutorials/03-first-character.md",
+  "next": "first_ability",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.first_character.intro.title",
+      "text": "tutorial.first_character.intro.text"
+    },
+    {
+      "id": "new",
+      "title": "tutorial.first_character.new.title",
+      "text": "tutorial.first_character.new.text",
+      "words": {
+        "new_character": "mod.new_character",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.new_character",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "NewCharacterDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "name",
+      "title": "tutorial.first_character.name.title",
+      "text": "tutorial.first_character.name.text",
+      "words": {
+        "enemy": "characters.kind.enemy",
+        "hero": "characters.kind.hero",
+        "new_character": "mod.new_character"
+      },
+      "anchor": "new_character.name",
+      "show_me": {
+        "type": "tutorial.first_character.name.example"
+      },
+      "where": "tutorial.first_character.name.where"
+    },
+    {
+      "id": "make",
+      "title": "tutorial.first_character.make.title",
+      "text": "tutorial.first_character.make.text",
+      "words": {
+        "make": "workbench.new.make",
+        "new_character": "mod.new_character"
+      },
+      "anchor": "new_character.make",
+      "done": {
+        "event": "character.created"
+      },
+      "show_me": true,
+      "where": "tutorial.first_character.name.where"
+    },
+    {
+      "id": "stage",
+      "title": "tutorial.first_character.stage.title",
+      "text": "tutorial.first_character.stage.text",
+      "words": {
+        "open": "common.open"
+      },
+      "anchor": "workbench.stage",
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "body",
+      "title": "tutorial.first_character.body.title",
+      "text": "tutorial.first_character.body.text",
+      "words": {
+        "change": "workbench.body.change",
+        "show": "workbench.show"
+      },
+      "anchor": "workbench.body.change",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "BodyDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.body_folded",
+      "where_anchors": [
+        "workbench.body.folded",
+        "mods.open",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "game_body",
+      "title": "tutorial.first_character.game_body.title",
+      "text": "tutorial.first_character.game_body.text",
+      "words": {
+        "change": "workbench.body.change",
+        "choose_game": "workbench.body.choose_game"
+      },
+      "anchor": "body.game",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "CataloguePicker"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.first_character.game_body.where"
+    },
+    {
+      "id": "pick",
+      "title": "tutorial.first_character.pick.title",
+      "text": "tutorial.first_character.pick.text",
+      "words": {
+        "change": "workbench.body.change"
+      },
+      "anchor": "picker.list",
+      "done": {
+        "event": "body.chosen",
+        "with": {
+          "from": "game"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.first_character.game_body.where"
+    },
+    {
+      "id": "animations",
+      "title": "tutorial.first_character.animations.title",
+      "text": "tutorial.first_character.animations.text",
+      "words": {
+        "show": "workbench.show"
+      },
+      "anchor": "workbench.animations",
+      "done": {
+        "event": "animation.played"
+      },
+      "show_me": true,
+      "where": "tutorial.common.body_folded",
+      "where_anchors": [
+        "workbench.body.folded",
+        "mods.open",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ],
+      "clear": [
+        "workbench.stage"
+      ]
+    },
+    {
+      "id": "stats",
+      "title": "tutorial.first_character.stats.title",
+      "text": "tutorial.first_character.stats.text",
+      "words": {
+        "less_stat": "workbench.stats.less",
+        "more_stat": "workbench.stats.more",
+        "open": "common.open"
+      },
+      "anchor": "workbench.stats",
+      "done": {
+        "event": "stat.changed"
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ],
+      "clear": [
+        "workbench.stage"
+      ]
+    },
+    {
+      "id": "abilities",
+      "title": "tutorial.first_character.abilities.title",
+      "text": "tutorial.first_character.abilities.text",
+      "words": {
+        "new_ability_card": "workbench.abilities.new",
+        "open": "common.open"
+      },
+      "anchor": "workbench.abilities",
+      "done": {
+        "event": "ability.tried"
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ],
+      "clear": [
+        "workbench.stage"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.first_character.save.title",
+      "text": "tutorial.first_character.save.text",
+      "words": {
+        "open": "common.open",
+        "save": "workbench.save"
+      },
+      "anchor": "workbench.save",
+      "done": {
+        "event": "character.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    }
+  ]
+}

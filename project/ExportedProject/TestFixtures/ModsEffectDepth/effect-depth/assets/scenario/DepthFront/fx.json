@@ -1,0 +1,11 @@
+{
+	"attachPoint": "Base",
+	"pixelsPerUnit": 4,
+	"stages": [
+		{
+			"name": "front",
+			"frames": "front",
+			"sortingOrder": 30
+		}
+	]
+}

@@ -1,0 +1,1225 @@
+namespace Lokr.Studio
+{
+	/// <summary>The advanced ability editor's names for the game's words, through StudioText (en.json's ability_advanced.*): actions and what they do, their groups, parameters (an action's own wording first), the ability's and modifiers' fields, events and when they run, flag and enum values, value types, the game's %NAMES and the functions formulas call; null for a game word the program has no words for (a mod's action), which the screen shows as the game writes it.</summary>
+	public static class AdvancedNames
+	{
+		/// <summary>An action's name in plain words, or null for one the program has no words for (a mod's).</summary>
+		public static string Action(string name)
+		{
+			switch (name)
+			{
+				case "Damage":
+					return StudioText.Get("ability_advanced.action.damage.name");
+				case "AddDamage":
+					return StudioText.Get("ability_advanced.action.add_damage.name");
+				case "Hit":
+					return StudioText.Get("ability_advanced.action.hit.name");
+				case "QueueHit":
+					return StudioText.Get("ability_advanced.action.queue_hit.name");
+				case "Heal":
+					return StudioText.Get("ability_advanced.action.heal.name");
+				case "GiveArmor":
+					return StudioText.Get("ability_advanced.action.give_armor.name");
+				case "RemoveHealth":
+					return StudioText.Get("ability_advanced.action.remove_health.name");
+				case "KillUnit":
+					return StudioText.Get("ability_advanced.action.kill_unit.name");
+				case "CancelHit":
+					return StudioText.Get("ability_advanced.action.cancel_hit.name");
+				case "MarkHitLegendary":
+					return StudioText.Get("ability_advanced.action.mark_hit_legendary.name");
+				case "HitLegendaryTriggered":
+					return StudioText.Get("ability_advanced.action.hit_legendary_triggered.name");
+				case "AddHitTag":
+					return StudioText.Get("ability_advanced.action.add_hit_tag.name");
+				case "ApplyModifier":
+					return StudioText.Get("ability_advanced.action.apply_modifier.name");
+				case "RemoveModifier":
+					return StudioText.Get("ability_advanced.action.remove_modifier.name");
+				case "SetStat":
+					return StudioText.Get("ability_advanced.action.set_stat.name");
+				case "SetState":
+					return StudioText.Get("ability_advanced.action.set_state.name");
+				case "OffsetCooldown":
+					return StudioText.Get("ability_advanced.action.offset_cooldown.name");
+				case "ResetCooldown":
+					return StudioText.Get("ability_advanced.action.reset_cooldown.name");
+				case "InterruptUnit":
+					return StudioText.Get("ability_advanced.action.interrupt_unit.name");
+				case "MoveUnit":
+					return StudioText.Get("ability_advanced.action.move_unit.name");
+				case "Knockback":
+					return StudioText.Get("ability_advanced.action.knockback.name");
+				case "LookAt":
+					return StudioText.Get("ability_advanced.action.look_at.name");
+				case "ModifyHexPassable":
+					return StudioText.Get("ability_advanced.action.modify_hex_passable.name");
+				case "ReturnStep":
+					return StudioText.Get("ability_advanced.action.return_step.name");
+				case "SpawnUnit":
+					return StudioText.Get("ability_advanced.action.spawn_unit.name");
+				case "TrackingProjectile":
+					return StudioText.Get("ability_advanced.action.tracking_projectile.name");
+				case "KeepProjectileGoing":
+					return StudioText.Get("ability_advanced.action.keep_projectile_going.name");
+				case "DestroyGO":
+					return StudioText.Get("ability_advanced.action.destroy_go.name");
+				case "ActOnTargets":
+					return StudioText.Get("ability_advanced.action.act_on_targets.name");
+				case "ActOnHexas":
+					return StudioText.Get("ability_advanced.action.act_on_hexas.name");
+				case "AddAsAffected":
+					return StudioText.Get("ability_advanced.action.add_as_affected.name");
+				case "EachInList":
+					return StudioText.Get("ability_advanced.action.each_in_list.name");
+				case "Times":
+					return StudioText.Get("ability_advanced.action.times.name");
+				case "CreateObjectList":
+					return StudioText.Get("ability_advanced.action.create_object_list.name");
+				case "AddObjectToList":
+					return StudioText.Get("ability_advanced.action.add_object_to_list.name");
+				case "AreaControl":
+					return StudioText.Get("ability_advanced.action.area_control.name");
+				case "Conditional":
+					return StudioText.Get("ability_advanced.action.conditional.name");
+				case "Delay":
+					return StudioText.Get("ability_advanced.action.delay.name");
+				case "TriggerSkill":
+					return StudioText.Get("ability_advanced.action.trigger_skill.name");
+				case "QueueAttackUnit":
+					return StudioText.Get("ability_advanced.action.queue_attack_unit.name");
+				case "SetToContext":
+					return StudioText.Get("ability_advanced.action.set_to_context.name");
+				case "InvokeCallback":
+					return StudioText.Get("ability_advanced.action.invoke_callback.name");
+				case "StartLogicTick":
+					return StudioText.Get("ability_advanced.action.start_logic_tick.name");
+				case "CallFunction":
+					return StudioText.Get("ability_advanced.action.call_function.name");
+				case "Hook":
+					return StudioText.Get("ability_advanced.action.hook.name");
+				case "AttachEffect":
+					return StudioText.Get("ability_advanced.action.attach_effect.name");
+				case "PlayAnimation":
+					return StudioText.Get("ability_advanced.action.play_animation.name");
+				case "PlayActivityAnimation":
+					return StudioText.Get("ability_advanced.action.play_activity_animation.name");
+				case "OverrideAnimation":
+					return StudioText.Get("ability_advanced.action.override_animation.name");
+				case "RemoveOverrideAnimation":
+					return StudioText.Get("ability_advanced.action.remove_override_animation.name");
+				case "PlaySound":
+					return StudioText.Get("ability_advanced.action.play_sound.name");
+				case "StopSound":
+					return StudioText.Get("ability_advanced.action.stop_sound.name");
+				case "UnitRaiseMessage":
+					return StudioText.Get("ability_advanced.action.unit_raise_message.name");
+				case "CameraControl":
+					return StudioText.Get("ability_advanced.action.camera_control.name");
+				case "ForceFXMegaWithTagToFinish":
+					return StudioText.Get("ability_advanced.action.force_fx_mega_with_tag_to_finish.name");
+				case "QueueCinematic":
+					return StudioText.Get("ability_advanced.action.queue_cinematic.name");
+				case "HideInitiativeBar":
+					return StudioText.Get("ability_advanced.action.hide_initiative_bar.name");
+				case "GetCloseToUnitAI":
+					return StudioText.Get("ability_advanced.action.get_close_to_unit_ai.name");
+				case "GetInRangeAI":
+					return StudioText.Get("ability_advanced.action.get_in_range_ai.name");
+				case "KeepDistanceAI":
+					return StudioText.Get("ability_advanced.action.keep_distance_ai.name");
+				case "KeepDistanceAI2":
+					return StudioText.Get("ability_advanced.action.keep_distance_ai2.name");
+				case "RetreatIfWeakAI":
+					return StudioText.Get("ability_advanced.action.retreat_if_weak_ai.name");
+				case "RunThisSkillAI":
+					return StudioText.Get("ability_advanced.action.run_this_skill_ai.name");
+				case "AchievementClearProgress":
+					return StudioText.Get("ability_advanced.action.achievement_clear_progress.name");
+				case "AchievementIncrement":
+					return StudioText.Get("ability_advanced.action.achievement_increment.name");
+				case "AdventureSummaryIncrement":
+					return StudioText.Get("ability_advanced.action.adventure_summary_increment.name");
+				case "UseThing":
+					return StudioText.Get("ability_advanced.action.use_thing.name");
+				case "Debug":
+					return StudioText.Get("ability_advanced.action.debug.name");
+				case "DebugGolemize":
+					return StudioText.Get("ability_advanced.action.debug_golemize.name");
+				case "DebugRange":
+					return StudioText.Get("ability_advanced.action.debug_range.name");
+				case "PauseUnity":
+					return StudioText.Get("ability_advanced.action.pause_unity.name");
+				default:
+					return null;
+			}
+		}
+
+		/// <summary>What an action does, in a line, or null.</summary>
+		public static string ActionText(string name)
+		{
+			switch (name)
+			{
+				case "Damage":
+					return StudioText.Get("ability_advanced.action.damage.text");
+				case "AddDamage":
+					return StudioText.Get("ability_advanced.action.add_damage.text");
+				case "Hit":
+					return StudioText.Get("ability_advanced.action.hit.text");
+				case "QueueHit":
+					return StudioText.Get("ability_advanced.action.queue_hit.text");
+				case "Heal":
+					return StudioText.Get("ability_advanced.action.heal.text");
+				case "GiveArmor":
+					return StudioText.Get("ability_advanced.action.give_armor.text");
+				case "RemoveHealth":
+					return StudioText.Get("ability_advanced.action.remove_health.text");
+				case "KillUnit":
+					return StudioText.Get("ability_advanced.action.kill_unit.text");
+				case "CancelHit":
+					return StudioText.Get("ability_advanced.action.cancel_hit.text");
+				case "MarkHitLegendary":
+					return StudioText.Get("ability_advanced.action.mark_hit_legendary.text");
+				case "HitLegendaryTriggered":
+					return StudioText.Get("ability_advanced.action.hit_legendary_triggered.text");
+				case "AddHitTag":
+					return StudioText.Get("ability_advanced.action.add_hit_tag.text");
+				case "ApplyModifier":
+					return StudioText.Get("ability_advanced.action.apply_modifier.text");
+				case "RemoveModifier":
+					return StudioText.Get("ability_advanced.action.remove_modifier.text");
+				case "SetStat":
+					return StudioText.Get("ability_advanced.action.set_stat.text");
+				case "SetState":
+					return StudioText.Get("ability_advanced.action.set_state.text");
+				case "OffsetCooldown":
+					return StudioText.Get("ability_advanced.action.offset_cooldown.text");
+				case "ResetCooldown":
+					return StudioText.Get("ability_advanced.action.reset_cooldown.text");
+				case "InterruptUnit":
+					return StudioText.Get("ability_advanced.action.interrupt_unit.text");
+				case "MoveUnit":
+					return StudioText.Get("ability_advanced.action.move_unit.text");
+				case "Knockback":
+					return StudioText.Get("ability_advanced.action.knockback.text");
+				case "LookAt":
+					return StudioText.Get("ability_advanced.action.look_at.text");
+				case "ModifyHexPassable":
+					return StudioText.Get("ability_advanced.action.modify_hex_passable.text");
+				case "ReturnStep":
+					return StudioText.Get("ability_advanced.action.return_step.text");
+				case "SpawnUnit":
+					return StudioText.Get("ability_advanced.action.spawn_unit.text");
+				case "TrackingProjectile":
+					return StudioText.Get("ability_advanced.action.tracking_projectile.text");
+				case "KeepProjectileGoing":
+					return StudioText.Get("ability_advanced.action.keep_projectile_going.text");
+				case "DestroyGO":
+					return StudioText.Get("ability_advanced.action.destroy_go.text");
+				case "ActOnTargets":
+					return StudioText.Get("ability_advanced.action.act_on_targets.text");
+				case "ActOnHexas":
+					return StudioText.Get("ability_advanced.action.act_on_hexas.text");
+				case "AddAsAffected":
+					return StudioText.Get("ability_advanced.action.add_as_affected.text");
+				case "EachInList":
+					return StudioText.Get("ability_advanced.action.each_in_list.text");
+				case "Times":
+					return StudioText.Get("ability_advanced.action.times.text");
+				case "CreateObjectList":
+					return StudioText.Get("ability_advanced.action.create_object_list.text");
+				case "AddObjectToList":
+					return StudioText.Get("ability_advanced.action.add_object_to_list.text");
+				case "AreaControl":
+					return StudioText.Get("ability_advanced.action.area_control.text");
+				case "Conditional":
+					return StudioText.Get("ability_advanced.action.conditional.text");
+				case "Delay":
+					return StudioText.Get("ability_advanced.action.delay.text");
+				case "TriggerSkill":
+					return StudioText.Get("ability_advanced.action.trigger_skill.text");
+				case "QueueAttackUnit":
+					return StudioText.Get("ability_advanced.action.queue_attack_unit.text");
+				case "SetToContext":
+					return StudioText.Get("ability_advanced.action.set_to_context.text");
+				case "InvokeCallback":
+					return StudioText.Get("ability_advanced.action.invoke_callback.text");
+				case "StartLogicTick":
+					return StudioText.Get("ability_advanced.action.start_logic_tick.text");
+				case "CallFunction":
+					return StudioText.Get("ability_advanced.action.call_function.text");
+				case "Hook":
+					return StudioText.Get("ability_advanced.action.hook.text");
+				case "AttachEffect":
+					return StudioText.Get("ability_advanced.action.attach_effect.text");
+				case "PlayAnimation":
+					return StudioText.Get("ability_advanced.action.play_animation.text");
+				case "PlayActivityAnimation":
+					return StudioText.Get("ability_advanced.action.play_activity_animation.text");
+				case "OverrideAnimation":
+					return StudioText.Get("ability_advanced.action.override_animation.text");
+				case "RemoveOverrideAnimation":
+					return StudioText.Get("ability_advanced.action.remove_override_animation.text");
+				case "PlaySound":
+					return StudioText.Get("ability_advanced.action.play_sound.text");
+				case "StopSound":
+					return StudioText.Get("ability_advanced.action.stop_sound.text");
+				case "UnitRaiseMessage":
+					return StudioText.Get("ability_advanced.action.unit_raise_message.text");
+				case "CameraControl":
+					return StudioText.Get("ability_advanced.action.camera_control.text");
+				case "ForceFXMegaWithTagToFinish":
+					return StudioText.Get("ability_advanced.action.force_fx_mega_with_tag_to_finish.text");
+				case "QueueCinematic":
+					return StudioText.Get("ability_advanced.action.queue_cinematic.text");
+				case "HideInitiativeBar":
+					return StudioText.Get("ability_advanced.action.hide_initiative_bar.text");
+				case "GetCloseToUnitAI":
+					return StudioText.Get("ability_advanced.action.get_close_to_unit_ai.text");
+				case "GetInRangeAI":
+					return StudioText.Get("ability_advanced.action.get_in_range_ai.text");
+				case "KeepDistanceAI":
+					return StudioText.Get("ability_advanced.action.keep_distance_ai.text");
+				case "KeepDistanceAI2":
+					return StudioText.Get("ability_advanced.action.keep_distance_ai2.text");
+				case "RetreatIfWeakAI":
+					return StudioText.Get("ability_advanced.action.retreat_if_weak_ai.text");
+				case "RunThisSkillAI":
+					return StudioText.Get("ability_advanced.action.run_this_skill_ai.text");
+				case "AchievementClearProgress":
+					return StudioText.Get("ability_advanced.action.achievement_clear_progress.text");
+				case "AchievementIncrement":
+					return StudioText.Get("ability_advanced.action.achievement_increment.text");
+				case "AdventureSummaryIncrement":
+					return StudioText.Get("ability_advanced.action.adventure_summary_increment.text");
+				case "UseThing":
+					return StudioText.Get("ability_advanced.action.use_thing.text");
+				case "Debug":
+					return StudioText.Get("ability_advanced.action.debug.text");
+				case "DebugGolemize":
+					return StudioText.Get("ability_advanced.action.debug_golemize.text");
+				case "DebugRange":
+					return StudioText.Get("ability_advanced.action.debug_range.text");
+				case "PauseUnity":
+					return StudioText.Get("ability_advanced.action.pause_unity.text");
+				default:
+					return null;
+			}
+		}
+
+		/// <summary>A group of actions' name.</summary>
+		public static string Group(string group)
+		{
+			switch (group)
+			{
+				case "Damage":
+					return StudioText.Get("ability_advanced.group.damage");
+				case "Statuses":
+					return StudioText.Get("ability_advanced.group.statuses");
+				case "Movement":
+					return StudioText.Get("ability_advanced.group.movement");
+				case "Spawning":
+					return StudioText.Get("ability_advanced.group.spawning");
+				case "Targets":
+					return StudioText.Get("ability_advanced.group.targets");
+				case "Flow":
+					return StudioText.Get("ability_advanced.group.flow");
+				case "Look":
+					return StudioText.Get("ability_advanced.group.look");
+				case "AI":
+					return StudioText.Get("ability_advanced.group.ai");
+				case "Progress":
+					return StudioText.Get("ability_advanced.group.progress");
+				case "Debug":
+					return StudioText.Get("ability_advanced.group.debug");
+				case "Mods":
+					return StudioText.Get("ability_advanced.group.mods");
+				default:
+					return null;
+			}
+		}
+
+		/// <summary>A parameter's name in plain words (an action's own wording first), or null for one the program has no words for.</summary>
+		public static string Param(string action, string param)
+		{
+			switch (action + "." + param)
+			{
+				case "ApplyModifier.Duration":
+					return StudioText.Get("ability_advanced.param.apply_modifier.duration");
+				case "ApplyModifier.Source":
+					return StudioText.Get("ability_advanced.param.apply_modifier.source");
+				case "Delay.Params":
+					return StudioText.Get("ability_advanced.param.delay.params");
+				case "TrackingProjectile.Params":
+					return StudioText.Get("ability_advanced.param.tracking_projectile.params");
+				case "SetToContext.Type":
+					return StudioText.Get("ability_advanced.param.set_to_context.type");
+				case "Knockback.Center":
+					return StudioText.Get("ability_advanced.param.knockback.center");
+				case "Knockback.Animation":
+					return StudioText.Get("ability_advanced.param.knockback.animation");
+				case "DebugRange.Duration":
+					return StudioText.Get("ability_advanced.param.debug_range.duration");
+				case "Conditional.Actions":
+					return StudioText.Get("ability_advanced.param.conditional.actions");
+				case "Hit.Actions":
+					return StudioText.Get("ability_advanced.param.hit.actions");
+				case "QueueHit.Actions":
+					return StudioText.Get("ability_advanced.param.queue_hit.actions");
+				case "UnitRaiseMessage.Unit":
+					return StudioText.Get("ability_advanced.param.unit_raise_message.unit");
+				case "TrackingProjectile.Target":
+					return StudioText.Get("ability_advanced.param.tracking_projectile.target");
+				case "SetStat.Value":
+					return StudioText.Get("ability_advanced.param.set_stat.value");
+				case "SetState.Value":
+					return StudioText.Get("ability_advanced.param.set_state.value");
+				case "CreateObjectList.Name":
+					return StudioText.Get("ability_advanced.param.create_object_list.name");
+				case "RunThisSkillAI.Name":
+					return StudioText.Get("ability_advanced.param.run_this_skill_ai.name");
+				case "SetToContext.Key":
+					return StudioText.Get("ability_advanced.param.set_to_context.key");
+				case "AddObjectToList.Value":
+					return StudioText.Get("ability_advanced.param.add_object_to_list.value");
+				case "UseThing.Action":
+					return StudioText.Get("ability_advanced.param.use_thing.action");
+				case "Hook.Action":
+					return StudioText.Get("ability_advanced.param.hook.action");
+				case "RemoveHealth.Source":
+					return StudioText.Get("ability_advanced.param.remove_health.source");
+				case "KillUnit.Source":
+					return StudioText.Get("ability_advanced.param.kill_unit.source");
+				case "ActOnHexas.Range":
+					return StudioText.Get("ability_advanced.param.act_on_hexas.range");
+				case "AreaControl.Range":
+					return StudioText.Get("ability_advanced.param.area_control.range");
+			}
+			switch (param)
+			{
+				case "Ability":
+					return StudioText.Get("ability_advanced.param.ability");
+				case "Achievement":
+					return StudioText.Get("ability_advanced.param.achievement");
+				case "Action":
+					return StudioText.Get("ability_advanced.param.action");
+				case "Actions":
+					return StudioText.Get("ability_advanced.param.actions");
+				case "ActionsIfEmpty":
+					return StudioText.Get("ability_advanced.param.actions_if_empty");
+				case "ActionsIfFound":
+					return StudioText.Get("ability_advanced.param.actions_if_found");
+				case "ActionsIfNotFound":
+					return StudioText.Get("ability_advanced.param.actions_if_not_found");
+				case "AddToInitiativeOrder":
+					return StudioText.Get("ability_advanced.param.add_to_initiative_order");
+				case "AllyFactor":
+					return StudioText.Get("ability_advanced.param.ally_factor");
+				case "AlwaysActions":
+					return StudioText.Get("ability_advanced.param.always_actions");
+				case "Animation":
+					return StudioText.Get("ability_advanced.param.animation");
+				case "ArmorAmount":
+					return StudioText.Get("ability_advanced.param.armor_amount");
+				case "AttackTarget":
+					return StudioText.Get("ability_advanced.param.attack_target");
+				case "Backstab":
+					return StudioText.Get("ability_advanced.param.backstab");
+				case "Base":
+					return StudioText.Get("ability_advanced.param.base");
+				case "BaseAnimationId":
+					return StudioText.Get("ability_advanced.param.base_animation_id");
+				case "BrainId":
+					return StudioText.Get("ability_advanced.param.brain_id");
+				case "Callback":
+					return StudioText.Get("ability_advanced.param.callback");
+				case "Center":
+					return StudioText.Get("ability_advanced.param.center");
+				case "Cinematic":
+					return StudioText.Get("ability_advanced.param.cinematic");
+				case "CinematicIds":
+					return StudioText.Get("ability_advanced.param.cinematic_ids");
+				case "ConcreteAbility":
+					return StudioText.Get("ability_advanced.param.concrete_ability");
+				case "Condition":
+					return StudioText.Get("ability_advanced.param.condition");
+				case "Context":
+					return StudioText.Get("ability_advanced.param.context");
+				case "CustomFilter":
+					return StudioText.Get("ability_advanced.param.custom_filter");
+				case "Damage":
+					return StudioText.Get("ability_advanced.param.damage");
+				case "Dependant":
+					return StudioText.Get("ability_advanced.param.dependant");
+				case "DistanceToTravel":
+					return StudioText.Get("ability_advanced.param.distance_to_travel");
+				case "Duration":
+					return StudioText.Get("ability_advanced.param.duration");
+				case "EffectName":
+					return StudioText.Get("ability_advanced.param.effect_name");
+				case "ElseActions":
+					return StudioText.Get("ability_advanced.param.else_actions");
+				case "End":
+					return StudioText.Get("ability_advanced.param.end");
+				case "EnemyFactor":
+					return StudioText.Get("ability_advanced.param.enemy_factor");
+				case "Enqueue":
+					return StudioText.Get("ability_advanced.param.enqueue");
+				case "EnterActions":
+					return StudioText.Get("ability_advanced.param.enter_actions");
+				case "Events":
+					return StudioText.Get("ability_advanced.param.events");
+				case "ExcludedUnits":
+					return StudioText.Get("ability_advanced.param.excluded_units");
+				case "ExitActions":
+					return StudioText.Get("ability_advanced.param.exit_actions");
+				case "Expression":
+					return StudioText.Get("ability_advanced.param.expression");
+				case "FindFreeHexaInRange":
+					return StudioText.Get("ability_advanced.param.find_free_hexa_in_range");
+				case "Flags":
+					return StudioText.Get("ability_advanced.param.flags");
+				case "Flipped":
+					return StudioText.Get("ability_advanced.param.flipped");
+				case "From":
+					return StudioText.Get("ability_advanced.param.from");
+				case "Function":
+					return StudioText.Get("ability_advanced.param.function");
+				case "HealAmount":
+					return StudioText.Get("ability_advanced.param.heal_amount");
+				case "HealthToRemove":
+					return StudioText.Get("ability_advanced.param.health_to_remove");
+				case "Hex":
+					return StudioText.Get("ability_advanced.param.hex");
+				case "Hexa":
+					return StudioText.Get("ability_advanced.param.hexa");
+				case "Hit":
+					return StudioText.Get("ability_advanced.param.hit");
+				case "Icon":
+					return StudioText.Get("ability_advanced.param.icon");
+				case "Id":
+					return StudioText.Get("ability_advanced.param.id");
+				case "InRangeActionsEntered":
+					return StudioText.Get("ability_advanced.param.in_range_actions_entered");
+				case "InRangeActionsLeaving":
+					return StudioText.Get("ability_advanced.param.in_range_actions_leaving");
+				case "Increment":
+					return StudioText.Get("ability_advanced.param.increment");
+				case "Index":
+					return StudioText.Get("ability_advanced.param.index");
+				case "InheritsInitiative":
+					return StudioText.Get("ability_advanced.param.inherits_initiative");
+				case "InitActions":
+					return StudioText.Get("ability_advanced.param.init_actions");
+				case "InitialVelocity":
+					return StudioText.Get("ability_advanced.param.initial_velocity");
+				case "InstaKill":
+					return StudioText.Get("ability_advanced.param.insta_kill");
+				case "Interruptible":
+					return StudioText.Get("ability_advanced.param.interruptible");
+				case "IsAI":
+					return StudioText.Get("ability_advanced.param.is_ai");
+				case "IsFlipped":
+					return StudioText.Get("ability_advanced.param.is_flipped");
+				case "IteratorIndexName":
+					return StudioText.Get("ability_advanced.param.iterator_index_name");
+				case "IteratorName":
+					return StudioText.Get("ability_advanced.param.iterator_name");
+				case "Key":
+					return StudioText.Get("ability_advanced.param.key");
+				case "Kind":
+					return StudioText.Get("ability_advanced.param.kind");
+				case "Last":
+					return StudioText.Get("ability_advanced.param.last");
+				case "List":
+					return StudioText.Get("ability_advanced.param.list");
+				case "LookAt":
+					return StudioText.Get("ability_advanced.param.look_at");
+				case "Max":
+					return StudioText.Get("ability_advanced.param.max");
+				case "MaxDistance":
+					return StudioText.Get("ability_advanced.param.max_distance");
+				case "MaxTargets":
+					return StudioText.Get("ability_advanced.param.max_targets");
+				case "MinDistance":
+					return StudioText.Get("ability_advanced.param.min_distance");
+				case "MinRadius":
+					return StudioText.Get("ability_advanced.param.min_radius");
+				case "MinRange":
+					return StudioText.Get("ability_advanced.param.min_range");
+				case "MissPosition":
+					return StudioText.Get("ability_advanced.param.miss_position");
+				case "Model":
+					return StudioText.Get("ability_advanced.param.model");
+				case "Modifier":
+					return StudioText.Get("ability_advanced.param.modifier");
+				case "ModifierName":
+					return StudioText.Get("ability_advanced.param.modifier_name");
+				case "ModifierTag":
+					return StudioText.Get("ability_advanced.param.modifier_tag");
+				case "Name":
+					return StudioText.Get("ability_advanced.param.name");
+				case "NewAnimation":
+					return StudioText.Get("ability_advanced.param.new_animation");
+				case "Nick":
+					return StudioText.Get("ability_advanced.param.nick");
+				case "Object":
+					return StudioText.Get("ability_advanced.param.object");
+				case "Offset":
+					return StudioText.Get("ability_advanced.param.offset");
+				case "OnSpawn":
+					return StudioText.Get("ability_advanced.param.on_spawn");
+				case "Optional":
+					return StudioText.Get("ability_advanced.param.optional");
+				case "Origin":
+					return StudioText.Get("ability_advanced.param.origin");
+				case "OverrideId":
+					return StudioText.Get("ability_advanced.param.override_id");
+				case "Params":
+					return StudioText.Get("ability_advanced.param.params");
+				case "Passable":
+					return StudioText.Get("ability_advanced.param.passable");
+				case "Position":
+					return StudioText.Get("ability_advanced.param.position");
+				case "PossibleActions":
+					return StudioText.Get("ability_advanced.param.possible_actions");
+				case "Prefab":
+					return StudioText.Get("ability_advanced.param.prefab");
+				case "Priority":
+					return StudioText.Get("ability_advanced.param.priority");
+				case "Projectile":
+					return StudioText.Get("ability_advanced.param.projectile");
+				case "Radius":
+					return StudioText.Get("ability_advanced.param.radius");
+				case "Random":
+					return StudioText.Get("ability_advanced.param.random");
+				case "Range":
+					return StudioText.Get("ability_advanced.param.range");
+				case "Refresh":
+					return StudioText.Get("ability_advanced.param.refresh");
+				case "RemoveAllMatchingName":
+					return StudioText.Get("ability_advanced.param.remove_all_matching_name");
+				case "ReplaceAttach":
+					return StudioText.Get("ability_advanced.param.replace_attach");
+				case "RequireEmpty":
+					return StudioText.Get("ability_advanced.param.require_empty");
+				case "Skill":
+					return StudioText.Get("ability_advanced.param.skill");
+				case "Sound":
+					return StudioText.Get("ability_advanced.param.sound");
+				case "Source":
+					return StudioText.Get("ability_advanced.param.source");
+				case "SourcePos":
+					return StudioText.Get("ability_advanced.param.source_pos");
+				case "Stat":
+					return StudioText.Get("ability_advanced.param.stat");
+				case "State":
+					return StudioText.Get("ability_advanced.param.state");
+				case "Step":
+					return StudioText.Get("ability_advanced.param.step");
+				case "Strength":
+					return StudioText.Get("ability_advanced.param.strength");
+				case "Tag":
+					return StudioText.Get("ability_advanced.param.tag");
+				case "Tags":
+					return StudioText.Get("ability_advanced.param.tags");
+				case "TakeOver":
+					return StudioText.Get("ability_advanced.param.take_over");
+				case "Target":
+					return StudioText.Get("ability_advanced.param.target");
+				case "TargetAttach":
+					return StudioText.Get("ability_advanced.param.target_attach");
+				case "TargetFilter":
+					return StudioText.Get("ability_advanced.param.target_filter");
+				case "TargetPos":
+					return StudioText.Get("ability_advanced.param.target_pos");
+				case "Teams":
+					return StudioText.Get("ability_advanced.param.teams");
+				case "Text":
+					return StudioText.Get("ability_advanced.param.text");
+				case "TextColor":
+					return StudioText.Get("ability_advanced.param.text_color");
+				case "Thing":
+					return StudioText.Get("ability_advanced.param.thing");
+				case "TickType":
+					return StudioText.Get("ability_advanced.param.tick_type");
+				case "Time":
+					return StudioText.Get("ability_advanced.param.time");
+				case "Times":
+					return StudioText.Get("ability_advanced.param.times");
+				case "TmpStates":
+					return StudioText.Get("ability_advanced.param.tmp_states");
+				case "TmpStatesDuration":
+					return StudioText.Get("ability_advanced.param.tmp_states_duration");
+				case "To":
+					return StudioText.Get("ability_advanced.param.to");
+				case "Type":
+					return StudioText.Get("ability_advanced.param.type");
+				case "Unit":
+					return StudioText.Get("ability_advanced.param.unit");
+				case "UnitGroup":
+					return StudioText.Get("ability_advanced.param.unit_group");
+				case "UnitName":
+					return StudioText.Get("ability_advanced.param.unit_name");
+				case "Value":
+					return StudioText.Get("ability_advanced.param.value");
+				case "Width":
+					return StudioText.Get("ability_advanced.param.width");
+				case "WillHit":
+					return StudioText.Get("ability_advanced.param.will_hit");
+				default:
+					return null;
+			}
+		}
+
+		/// <summary>An ability field's name in plain words, or null.</summary>
+		public static string Field(string field)
+		{
+			switch (field)
+			{
+				case "AbilityBehavior":
+					return StudioText.Get("ability_advanced.field.ability_behavior");
+				case "AbilityTeamFilter":
+					return StudioText.Get("ability_advanced.field.ability_team_filter");
+				case "AbilityTargetFilterFlags":
+					return StudioText.Get("ability_advanced.field.ability_target_filter_flags");
+				case "AbilityCustomTargetFilter":
+					return StudioText.Get("ability_advanced.field.ability_custom_target_filter");
+				case "AbilityCanExecute":
+					return StudioText.Get("ability_advanced.field.ability_can_execute");
+				case "HitChanceModifier":
+					return StudioText.Get("ability_advanced.field.hit_chance_modifier");
+				case "AbilityShowDetailFilter":
+					return StudioText.Get("ability_advanced.field.ability_show_detail_filter");
+				case "AbilityCastRange":
+					return StudioText.Get("ability_advanced.field.ability_cast_range");
+				case "AbilityCastMinRange":
+					return StudioText.Get("ability_advanced.field.ability_cast_min_range");
+				case "AbilityAOEKind":
+					return StudioText.Get("ability_advanced.field.ability_aoe_kind");
+				case "AbilityAOERange":
+					return StudioText.Get("ability_advanced.field.ability_aoe_range");
+				case "AbilityAOEMinRange":
+					return StudioText.Get("ability_advanced.field.ability_aoe_min_range");
+				case "AbilityAOEWidth":
+					return StudioText.Get("ability_advanced.field.ability_aoe_width");
+				case "AbilityAOETeamFilter":
+					return StudioText.Get("ability_advanced.field.ability_aoe_team_filter");
+				case "AbilityAOECenterOnCaster":
+					return StudioText.Get("ability_advanced.field.ability_aoe_center_on_caster");
+				case "AbilityAOEAffectsCaster":
+					return StudioText.Get("ability_advanced.field.ability_aoe_affects_caster");
+				case "AbilityAOECustomTargetFilter":
+					return StudioText.Get("ability_advanced.field.ability_aoe_custom_target_filter");
+				case "AbilityCooldown":
+					return StudioText.Get("ability_advanced.field.ability_cooldown");
+				case "AbilityPrewarmCooldown":
+					return StudioText.Get("ability_advanced.field.ability_prewarm_cooldown");
+				case "AbilityAPCost":
+					return StudioText.Get("ability_advanced.field.ability_ap_cost");
+				case "AnimationID":
+					return StudioText.Get("ability_advanced.field.animation_id");
+				case "CastFXId":
+					return StudioText.Get("ability_advanced.field.cast_fx_id");
+				case "Icon":
+					return StudioText.Get("ability_advanced.field.icon");
+				case "LocalizationId":
+					return StudioText.Get("ability_advanced.field.localization_id");
+				case "InheritsFrom":
+					return StudioText.Get("ability_advanced.field.inherits_from");
+				default:
+					return null;
+			}
+		}
+
+		/// <summary>A modifier field's name in plain words, or null.</summary>
+		public static string ModifierField(string field)
+		{
+			switch (field)
+			{
+				case "Passive":
+					return StudioText.Get("ability_advanced.modifier_field.passive");
+				case "Icon":
+					return StudioText.Get("ability_advanced.modifier_field.icon");
+				case "IconPriority":
+					return StudioText.Get("ability_advanced.modifier_field.icon_priority");
+				case "LocalizationId":
+					return StudioText.Get("ability_advanced.modifier_field.localization_id");
+				case "EffectName":
+					return StudioText.Get("ability_advanced.modifier_field.effect_name");
+				case "PropertiesAdd":
+					return StudioText.Get("ability_advanced.modifier_field.properties_add");
+				case "PropertiesMult":
+					return StudioText.Get("ability_advanced.modifier_field.properties_mult");
+				case "States":
+					return StudioText.Get("ability_advanced.modifier_field.states");
+				case "Tags":
+					return StudioText.Get("ability_advanced.modifier_field.tags");
+				case "AutoRemoveTags":
+					return StudioText.Get("ability_advanced.modifier_field.auto_remove_tags");
+				case "AutoRemoveModifierIds":
+					return StudioText.Get("ability_advanced.modifier_field.auto_remove_modifier_ids");
+				case "IncompatibleStates":
+					return StudioText.Get("ability_advanced.modifier_field.incompatible_states");
+				case "IncompatibleIcon":
+					return StudioText.Get("ability_advanced.modifier_field.incompatible_icon");
+				case "AnimationOverride":
+					return StudioText.Get("ability_advanced.modifier_field.animation_override");
+				case "AnimationOverridePriority":
+					return StudioText.Get("ability_advanced.modifier_field.animation_override_priority");
+				case "StayOnDeath":
+					return StudioText.Get("ability_advanced.modifier_field.stay_on_death");
+				case "MapMapping":
+					return StudioText.Get("ability_advanced.modifier_field.map_mapping");
+				default:
+					return null;
+			}
+		}
+
+		/// <summary>An ability event's name in plain words, or null.</summary>
+		public static string AbilityEvent(string name)
+		{
+			switch (name)
+			{
+				case "OnAbilityStart":
+					return StudioText.Get("ability_advanced.event.on_ability_start.name");
+				case "OnAbilityAction":
+					return StudioText.Get("ability_advanced.event.on_ability_action.name");
+				case "OnAbilityCustomEvent":
+					return StudioText.Get("ability_advanced.event.on_ability_custom_event.name");
+				case "OnAttackStart":
+					return StudioText.Get("ability_advanced.event.on_attack_start.name");
+				case "OnAttackAction":
+					return StudioText.Get("ability_advanced.event.on_attack_action.name");
+				case "OnProjectileHitUnit":
+					return StudioText.Get("ability_advanced.event.on_projectile_hit_unit.name");
+				case "OnProjectileMissedUnit":
+					return StudioText.Get("ability_advanced.event.on_projectile_missed_unit.name");
+				case "OnProjectileDestinationReached":
+					return StudioText.Get("ability_advanced.event.on_projectile_destination_reached.name");
+				case "OnAttacked":
+					return StudioText.Get("ability_advanced.event.on_attacked.name");
+				case "OnCustomTargeting":
+					return StudioText.Get("ability_advanced.event.on_custom_targeting.name");
+				case "OnThink":
+					return StudioText.Get("ability_advanced.event.on_think.name");
+				default:
+					return null;
+			}
+		}
+
+		/// <summary>When an ability event runs, in a line, or null.</summary>
+		public static string AbilityEventText(string name)
+		{
+			switch (name)
+			{
+				case "OnAbilityStart":
+					return StudioText.Get("ability_advanced.event.on_ability_start.text");
+				case "OnAbilityAction":
+					return StudioText.Get("ability_advanced.event.on_ability_action.text");
+				case "OnAbilityCustomEvent":
+					return StudioText.Get("ability_advanced.event.on_ability_custom_event.text");
+				case "OnAttackStart":
+					return StudioText.Get("ability_advanced.event.on_attack_start.text");
+				case "OnAttackAction":
+					return StudioText.Get("ability_advanced.event.on_attack_action.text");
+				case "OnProjectileHitUnit":
+					return StudioText.Get("ability_advanced.event.on_projectile_hit_unit.text");
+				case "OnProjectileMissedUnit":
+					return StudioText.Get("ability_advanced.event.on_projectile_missed_unit.text");
+				case "OnProjectileDestinationReached":
+					return StudioText.Get("ability_advanced.event.on_projectile_destination_reached.text");
+				case "OnAttacked":
+					return StudioText.Get("ability_advanced.event.on_attacked.text");
+				case "OnCustomTargeting":
+					return StudioText.Get("ability_advanced.event.on_custom_targeting.text");
+				case "OnThink":
+					return StudioText.Get("ability_advanced.event.on_think.text");
+				default:
+					return null;
+			}
+		}
+
+		/// <summary>A modifier event's name in plain words, or null.</summary>
+		public static string ModifierEvent(string name)
+		{
+			switch (name)
+			{
+				case "OnAbilityStart":
+					return StudioText.Get("ability_advanced.modifier_event.on_ability_start.name");
+				case "OnAbilityAction":
+					return StudioText.Get("ability_advanced.modifier_event.on_ability_action.name");
+				case "OnAbilityEnd":
+					return StudioText.Get("ability_advanced.modifier_event.on_ability_end.name");
+				case "OnAttackStart":
+					return StudioText.Get("ability_advanced.modifier_event.on_attack_start.name");
+				case "OnAttackAction":
+					return StudioText.Get("ability_advanced.modifier_event.on_attack_action.name");
+				case "OnAttackEnd":
+					return StudioText.Get("ability_advanced.modifier_event.on_attack_end.name");
+				case "OnAdded":
+					return StudioText.Get("ability_advanced.modifier_event.on_added.name");
+				case "OnRemoved":
+					return StudioText.Get("ability_advanced.modifier_event.on_removed.name");
+				case "OnAttacked":
+					return StudioText.Get("ability_advanced.modifier_event.on_attacked.name");
+				case "OnDamaged":
+					return StudioText.Get("ability_advanced.modifier_event.on_damaged.name");
+				case "OnUnitDamaged":
+					return StudioText.Get("ability_advanced.modifier_event.on_unit_damaged.name");
+				case "OnTurnStarted":
+					return StudioText.Get("ability_advanced.modifier_event.on_turn_started.name");
+				case "OnTurnFinished":
+					return StudioText.Get("ability_advanced.modifier_event.on_turn_finished.name");
+				case "OnTurnStartedGlobal":
+					return StudioText.Get("ability_advanced.modifier_event.on_turn_started_global.name");
+				case "OnTurnFinishedGlobal":
+					return StudioText.Get("ability_advanced.modifier_event.on_turn_finished_global.name");
+				case "OnEndTurnSkillCheck":
+					return StudioText.Get("ability_advanced.modifier_event.on_end_turn_skill_check.name");
+				case "OnPreAttack":
+					return StudioText.Get("ability_advanced.modifier_event.on_pre_attack.name");
+				case "OnPostAttack":
+					return StudioText.Get("ability_advanced.modifier_event.on_post_attack.name");
+				case "OnAttack":
+					return StudioText.Get("ability_advanced.modifier_event.on_attack.name");
+				case "OnUnitMoved":
+					return StudioText.Get("ability_advanced.modifier_event.on_unit_moved.name");
+				case "OnUnitLeavingNode":
+					return StudioText.Get("ability_advanced.modifier_event.on_unit_leaving_node.name");
+				case "OnUnitEnteredNode":
+					return StudioText.Get("ability_advanced.modifier_event.on_unit_entered_node.name");
+				case "OnPreHitGlobal":
+					return StudioText.Get("ability_advanced.modifier_event.on_pre_hit_global.name");
+				case "OnPreHit":
+					return StudioText.Get("ability_advanced.modifier_event.on_pre_hit.name");
+				case "OnHitStart":
+					return StudioText.Get("ability_advanced.modifier_event.on_hit_start.name");
+				case "OnHitPreProcessDamages":
+					return StudioText.Get("ability_advanced.modifier_event.on_hit_pre_process_damages.name");
+				case "OnHitPreProcessDamagesGlobal":
+					return StudioText.Get("ability_advanced.modifier_event.on_hit_pre_process_damages_global.name");
+				case "OnHitPreResult":
+					return StudioText.Get("ability_advanced.modifier_event.on_hit_pre_result.name");
+				case "OnHitPreResultGlobal":
+					return StudioText.Get("ability_advanced.modifier_event.on_hit_pre_result_global.name");
+				case "OnHitEnd":
+					return StudioText.Get("ability_advanced.modifier_event.on_hit_end.name");
+				case "OnPostHit":
+					return StudioText.Get("ability_advanced.modifier_event.on_post_hit.name");
+				case "OnPostHitGlobal":
+					return StudioText.Get("ability_advanced.modifier_event.on_post_hit_global.name");
+				case "OnUnitDiedGlobal":
+					return StudioText.Get("ability_advanced.modifier_event.on_unit_died_global.name");
+				case "OnUnitHealedGlobal":
+					return StudioText.Get("ability_advanced.modifier_event.on_unit_healed_global.name");
+				case "OnProjectileHitUnit":
+					return StudioText.Get("ability_advanced.modifier_event.on_projectile_hit_unit.name");
+				case "OnProjectileMissedUnit":
+					return StudioText.Get("ability_advanced.modifier_event.on_projectile_missed_unit.name");
+				case "OnProjectileDestinationReached":
+					return StudioText.Get("ability_advanced.modifier_event.on_projectile_destination_reached.name");
+				case "OnVictory":
+					return StudioText.Get("ability_advanced.modifier_event.on_victory.name");
+				case "OnDefeat":
+					return StudioText.Get("ability_advanced.modifier_event.on_defeat.name");
+				case "OnFightFinished":
+					return StudioText.Get("ability_advanced.modifier_event.on_fight_finished.name");
+				case "OnStartFight":
+					return StudioText.Get("ability_advanced.modifier_event.on_start_fight.name");
+				case "OnUnitSpawnedGlobal":
+					return StudioText.Get("ability_advanced.modifier_event.on_unit_spawned_global.name");
+				default:
+					return null;
+			}
+		}
+
+		/// <summary>When a modifier event runs, in a line, or null.</summary>
+		public static string ModifierEventText(string name)
+		{
+			switch (name)
+			{
+				case "OnAbilityEnd":
+					return StudioText.Get("ability_advanced.modifier_event.on_ability_end.text");
+				case "OnAttackStart":
+					return StudioText.Get("ability_advanced.modifier_event.on_attack_start.text");
+				case "OnAttackAction":
+					return StudioText.Get("ability_advanced.modifier_event.on_attack_action.text");
+				case "OnAttackEnd":
+					return StudioText.Get("ability_advanced.modifier_event.on_attack_end.text");
+				case "OnAdded":
+					return StudioText.Get("ability_advanced.modifier_event.on_added.text");
+				case "OnRemoved":
+					return StudioText.Get("ability_advanced.modifier_event.on_removed.text");
+				case "OnAttacked":
+					return StudioText.Get("ability_advanced.modifier_event.on_attacked.text");
+				case "OnEndTurnSkillCheck":
+					return StudioText.Get("ability_advanced.modifier_event.on_end_turn_skill_check.text");
+				case "OnPreAttack":
+					return StudioText.Get("ability_advanced.modifier_event.on_pre_attack.text");
+				case "OnPostAttack":
+					return StudioText.Get("ability_advanced.modifier_event.on_post_attack.text");
+				case "OnAttack":
+					return StudioText.Get("ability_advanced.modifier_event.on_attack.text");
+				case "OnUnitMoved":
+					return StudioText.Get("ability_advanced.modifier_event.on_unit_moved.text");
+				case "OnUnitLeavingNode":
+					return StudioText.Get("ability_advanced.modifier_event.on_unit_leaving_node.text");
+				case "OnUnitEnteredNode":
+					return StudioText.Get("ability_advanced.modifier_event.on_unit_entered_node.text");
+				case "OnPreHit":
+					return StudioText.Get("ability_advanced.modifier_event.on_pre_hit.text");
+				case "OnHitStart":
+					return StudioText.Get("ability_advanced.modifier_event.on_hit_start.text");
+				case "OnHitPreProcessDamages":
+					return StudioText.Get("ability_advanced.modifier_event.on_hit_pre_process_damages.text");
+				case "OnHitPreResult":
+					return StudioText.Get("ability_advanced.modifier_event.on_hit_pre_result.text");
+				case "OnHitPreResultGlobal":
+					return StudioText.Get("ability_advanced.modifier_event.on_hit_pre_result_global.text");
+				case "OnUnitDiedGlobal":
+					return StudioText.Get("ability_advanced.modifier_event.on_unit_died_global.text");
+				default:
+					return null;
+			}
+		}
+
+		/// <summary>A flag or enum value in plain words (its enum's name and the value), or null.</summary>
+		public static string Flag(string enumName, string value)
+		{
+			switch (enumName + "." + value)
+			{
+				case "AbilityBehavior.NONE":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.none");
+				case "AbilityBehavior.MELEE":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.melee");
+				case "AbilityBehavior.UNIT_TARGET":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.unit_target");
+				case "AbilityBehavior.POINT_TARGET":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.point_target");
+				case "AbilityBehavior.SELF_TARGET":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.self_target");
+				case "AbilityBehavior.AOE":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.aoe");
+				case "AbilityBehavior.POSITIVE_EFFECT":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.positive_effect");
+				case "AbilityBehavior.NEGATIVE_EFFECT":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.negative_effect");
+				case "AbilityBehavior.PASSIVE":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.passive");
+				case "AbilityBehavior.NEEDS_CLEAR_TERRAIN":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.needs_clear_terrain");
+				case "AbilityBehavior.NEEDS_CLEAR_LINE_OF_SIGHT_EXCEPT_UNITS":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.needs_clear_line_of_sight_except_units");
+				case "AbilityBehavior.CINEMATIC":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.cinematic");
+				case "AbilityBehavior.HAS_CHANCE_TO_HIT":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.has_chance_to_hit");
+				case "AbilityBehavior.DOESNT_CONSUME_MOVE":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.doesnt_consume_move");
+				case "AbilityBehavior.FAKE_ACTION":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.fake_action");
+				case "AbilityBehavior.NEEDS_VALID_TERRAIN":
+					return StudioText.Get("ability_advanced.flag.ability_behavior.needs_valid_terrain");
+				case "TeamFilter.TEAM_ALL":
+					return StudioText.Get("ability_advanced.flag.team_filter.team_all");
+				case "TeamFilter.TEAM_FRIENDLY":
+					return StudioText.Get("ability_advanced.flag.team_filter.team_friendly");
+				case "TeamFilter.TEAM_ENEMY":
+					return StudioText.Get("ability_advanced.flag.team_filter.team_enemy");
+				case "AOEKind.RANGE_CIRCLE":
+					return StudioText.Get("ability_advanced.flag.aoe_kind.range_circle");
+				case "AOEKind.RANGE_TUNNEL":
+					return StudioText.Get("ability_advanced.flag.aoe_kind.range_tunnel");
+				case "AOEKind.RANGE_CONE":
+					return StudioText.Get("ability_advanced.flag.aoe_kind.range_cone");
+				case "DamageType.DAMAGE_PHYSICAL":
+					return StudioText.Get("ability_advanced.flag.damage_type.damage_physical");
+				case "DamageType.DAMAGE_MAGICAL":
+					return StudioText.Get("ability_advanced.flag.damage_type.damage_magical");
+				case "DamageType.DAMAGE_TRUE":
+					return StudioText.Get("ability_advanced.flag.damage_type.damage_true");
+				case "DamageType.DAMAGE_ARMOR":
+					return StudioText.Get("ability_advanced.flag.damage_type.damage_armor");
+				case "ParamTypeEnum.FIELD_FLOAT":
+					return StudioText.Get("ability_advanced.flag.param_type_enum.field_float");
+				case "ParamTypeEnum.FIELD_INTEGER":
+					return StudioText.Get("ability_advanced.flag.param_type_enum.field_integer");
+				case "ParamTypeEnum.FIELD_EXPRESSION":
+					return StudioText.Get("ability_advanced.flag.param_type_enum.field_expression");
+				case "ParamTypeEnum.FIELD_OBJECT":
+					return StudioText.Get("ability_advanced.flag.param_type_enum.field_object");
+				case "UnitFilterFlag.NONE":
+					return StudioText.Get("ability_advanced.flag.unit_filter_flag.none");
+				case "UnitFilterFlag.INCLUDE_NON_TARGETABLE":
+					return StudioText.Get("ability_advanced.flag.unit_filter_flag.include_non_targetable");
+				case "UnitGroup.GoodSide":
+					return StudioText.Get("ability_advanced.flag.unit_group.goodside");
+				case "UnitGroup.BadSide":
+					return StudioText.Get("ability_advanced.flag.unit_group.badside");
+				case "UnitGroup.OwnSide":
+					return StudioText.Get("ability_advanced.flag.unit_group.ownside");
+				case "UnitGroup.CinematicSide":
+					return StudioText.Get("ability_advanced.flag.unit_group.cinematicside");
+				case "UnitGroup.TurnMaker":
+					return StudioText.Get("ability_advanced.flag.unit_group.turnmaker");
+				default:
+					return null;
+			}
+		}
+
+		/// <summary>A value type's name in plain words, or null.</summary>
+		public static string ValueType(string type)
+		{
+			switch (type)
+			{
+				case "FIELD_FLOAT":
+					return StudioText.Get("ability_advanced.value_type.field_float");
+				case "FIELD_INTEGER":
+					return StudioText.Get("ability_advanced.value_type.field_integer");
+				case "FIELD_EXPRESSION":
+					return StudioText.Get("ability_advanced.value_type.field_expression");
+				case "FIELD_STRING":
+					return StudioText.Get("ability_advanced.value_type.field_string");
+				default:
+					return null;
+			}
+		}
+
+		/// <summary>What one of the game's names (%NAME) stands for, or null.</summary>
+		public static string Variable(string name)
+		{
+			switch (name)
+			{
+				case "CASTER":
+					return StudioText.Get("ability_advanced.variable.caster");
+				case "TARGET":
+					return StudioText.Get("ability_advanced.variable.target");
+				case "SOURCE":
+					return StudioText.Get("ability_advanced.variable.source");
+				case "UNIT":
+					return StudioText.Get("ability_advanced.variable.unit");
+				case "ABILITY":
+					return StudioText.Get("ability_advanced.variable.ability");
+				case "HIT":
+					return StudioText.Get("ability_advanced.variable.hit");
+				case "HITTARGET":
+					return StudioText.Get("ability_advanced.variable.hittarget");
+				case "HITSOURCE":
+					return StudioText.Get("ability_advanced.variable.hitsource");
+				case "ATTACKER":
+					return StudioText.Get("ability_advanced.variable.attacker");
+				case "ATTACKED":
+					return StudioText.Get("ability_advanced.variable.attacked");
+				case "HITEXECUTION":
+					return StudioText.Get("ability_advanced.variable.hitexecution");
+				case "HITCONNECTED":
+					return StudioText.Get("ability_advanced.variable.hitconnected");
+				case "MODIFIERINSTANCE":
+					return StudioText.Get("ability_advanced.variable.modifierinstance");
+				case "projectile":
+					return StudioText.Get("ability_advanced.variable.projectile");
+				case "DEAD":
+					return StudioText.Get("ability_advanced.variable.dead");
+				case "INSTIGATOR":
+					return StudioText.Get("ability_advanced.variable.instigator");
+				case "customEvent":
+					return StudioText.Get("ability_advanced.variable.custom_event");
+				case "DESTINATIONHEXA":
+					return StudioText.Get("ability_advanced.variable.destinationhexa");
+				case "POSSIBLEACTIONS":
+					return StudioText.Get("ability_advanced.variable.possibleactions");
+				case "BACKSTAB":
+					return StudioText.Get("ability_advanced.variable.backstab");
+				case "from":
+					return StudioText.Get("ability_advanced.variable.from");
+				case "to":
+					return StudioText.Get("ability_advanced.variable.to");
+				case "step":
+					return StudioText.Get("ability_advanced.variable.step");
+				case "UNIT_HEALED":
+					return StudioText.Get("ability_advanced.variable.unit_healed");
+				case "HEALED_ACTUALLY":
+					return StudioText.Get("ability_advanced.variable.healed_actually");
+				default:
+					return null;
+			}
+		}
+
+		/// <summary>A function with what it gives, or null.</summary>
+		public static string Function(string name)
+		{
+			switch (name)
+			{
+				case "stat":
+					return StudioText.Get("ability_advanced.function.stat");
+				case "expr":
+					return StudioText.Get("ability_advanced.function.expr");
+				case "unitPosition":
+					return StudioText.Get("ability_advanced.function.unit_position");
+				case "unitHex":
+					return StudioText.Get("ability_advanced.function.unit_hex");
+				case "hexPosition":
+					return StudioText.Get("ability_advanced.function.hex_position");
+				case "hexDistance":
+					return StudioText.Get("ability_advanced.function.hex_distance");
+				case "hexNeighbour":
+					return StudioText.Get("ability_advanced.function.hex_neighbour");
+				case "isOnState":
+					return StudioText.Get("ability_advanced.function.is_on_state");
+				case "hasModifier":
+					return StudioText.Get("ability_advanced.function.has_modifier");
+				case "hasModifierByTag":
+					return StudioText.Get("ability_advanced.function.has_modifier_by_tag");
+				case "randomBetween":
+					return StudioText.Get("ability_advanced.function.random_between");
+				case "randomI":
+					return StudioText.Get("ability_advanced.function.random_i");
+				case "min":
+					return StudioText.Get("ability_advanced.function.min");
+				case "max":
+					return StudioText.Get("ability_advanced.function.max");
+				case "ceil":
+					return StudioText.Get("ability_advanced.function.ceil");
+				case "floor":
+					return StudioText.Get("ability_advanced.function.floor");
+				case "round":
+					return StudioText.Get("ability_advanced.function.round");
+				case "not":
+					return StudioText.Get("ability_advanced.function.not");
+				case "equal":
+					return StudioText.Get("ability_advanced.function.equal");
+				case "isNull":
+					return StudioText.Get("ability_advanced.function.is_null");
+				case "unitGroup":
+					return StudioText.Get("ability_advanced.function.unit_group");
+				case "matchesTeam":
+					return StudioText.Get("ability_advanced.function.matches_team");
+				case "listCount":
+					return StudioText.Get("ability_advanced.function.list_count");
+				case "hitTags":
+					return StudioText.Get("ability_advanced.function.hit_tags");
+				case "hasTags":
+					return StudioText.Get("ability_advanced.function.has_tags");
+				case "hitConnected":
+					return StudioText.Get("ability_advanced.function.hit_connected");
+				case "hitIsLegendary":
+					return StudioText.Get("ability_advanced.function.hit_is_legendary");
+				case "isAI":
+					return StudioText.Get("ability_advanced.function.is_ai");
+				case "activeUnit":
+					return StudioText.Get("ability_advanced.function.active_unit");
+				case "abilityCooldown":
+					return StudioText.Get("ability_advanced.function.ability_cooldown");
+				case "power":
+					return StudioText.Get("ability_advanced.function.power");
+				case "modifierTurnsRemaining":
+					return StudioText.Get("ability_advanced.function.modifier_turns_remaining");
+				case "lerp":
+					return StudioText.Get("ability_advanced.function.lerp");
+				default:
+					return null;
+			}
+		}
+	}
+}

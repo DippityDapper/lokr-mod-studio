@@ -1,0 +1,175 @@
+{
+  "group": "characters",
+  "order": 5,
+  "title": "tutorial.art_png.title",
+  "summary": "tutorial.art_png.summary",
+  "written": "docs/tutorials/07-art-png-frames.md",
+  "next": "first_ability",
+  "needs": [
+    "first_character"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.art_png.intro.title",
+      "text": "tutorial.art_png.intro.text",
+      "words": {
+        "t_first_character": "tutorial.first_character.title"
+      },
+      "copy": "docs/tutorials/art/proto-marksman"
+    },
+    {
+      "id": "folders",
+      "title": "tutorial.art_png.folders.title",
+      "text": "tutorial.art_png.folders.text"
+    },
+    {
+      "id": "loose",
+      "title": "tutorial.art_png.loose.title",
+      "text": "tutorial.art_png.loose.text"
+    },
+    {
+      "id": "speed",
+      "title": "tutorial.art_png.speed.title",
+      "text": "tutorial.art_png.speed.text"
+    },
+    {
+      "id": "source",
+      "title": "tutorial.art_png.source.title",
+      "text": "tutorial.art_png.source.text"
+    },
+    {
+      "id": "change",
+      "title": "tutorial.art_png.change.title",
+      "text": "tutorial.art_png.change.text",
+      "words": {
+        "change": "workbench.body.change",
+        "show": "workbench.show"
+      },
+      "anchor": "workbench.body.change",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "BodyDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.body_folded",
+      "where_anchors": [
+        "workbench.body.folded",
+        "mods.open",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "own",
+      "title": "tutorial.art_png.own.title",
+      "text": "tutorial.art_png.own.text",
+      "words": {
+        "change": "workbench.body.change",
+        "choose_own": "workbench.body.choose_own"
+      },
+      "anchor": "body.own",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "ArtSourceDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.art_png.own.where"
+    },
+    {
+      "id": "pick",
+      "title": "tutorial.art_png.pick.title",
+      "text": "tutorial.art_png.pick.text",
+      "words": {
+        "browse": "picker.browse",
+        "change": "workbench.body.change",
+        "choose_own": "workbench.body.choose_own"
+      },
+      "anchor": "art.source",
+      "done": {
+        "event": "art.imported",
+        "with": {
+          "format": "png"
+        }
+      },
+      "where": "tutorial.art_png.pick.where",
+      "where_anchors": [
+        "body.own",
+        "workbench.body.folded",
+        "workbench.body.change"
+      ]
+    },
+    {
+      "id": "live",
+      "title": "tutorial.art_png.live.title",
+      "text": "tutorial.art_png.live.text",
+      "words": {
+        "open": "common.open"
+      },
+      "anchor": "workbench.stage",
+      "done": {
+        "event": "art.updated",
+        "with": {
+          "format": "png"
+        }
+      },
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_own_art",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "check",
+      "title": "tutorial.art_png.check.title",
+      "text": "tutorial.art_png.check.text",
+      "words": {
+        "show": "workbench.show"
+      },
+      "anchor": "workbench.animations",
+      "done": {
+        "event": "animation.played"
+      },
+      "show_me": true,
+      "where": "tutorial.common.body_folded",
+      "where_anchors": [
+        "workbench.body.folded",
+        "mods.open",
+        "mod.open_own_art",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.art_png.save.title",
+      "text": "tutorial.art_png.save.text",
+      "words": {
+        "open": "common.open",
+        "save": "workbench.save"
+      },
+      "anchor": "workbench.save",
+      "done": {
+        "event": "character.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_own_art",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    }
+  ]
+}

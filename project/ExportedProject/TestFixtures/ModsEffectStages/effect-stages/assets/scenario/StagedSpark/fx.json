@@ -1,0 +1,7 @@
+{
+	"stages": [
+		{ "frames": "glow" },
+		{ "soundId": "krl_sfx_combatArcaneMage_spellCharge", "createEvent": "", "castCreateEvent": "AbilityEnd", "removeEvent": "" }
+	],
+	"finishEvent": "AbilityEnd"
+}

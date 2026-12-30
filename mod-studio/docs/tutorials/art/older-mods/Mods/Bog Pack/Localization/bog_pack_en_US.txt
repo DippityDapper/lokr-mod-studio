@@ -1,0 +1,4 @@
+"UNIT_BOG_HERO_NAME_0001" = "Bog Hero"
+"UNIT_BOG_HERO_LORE" = "A hero from the bog, made for the tutorials."
+"SKILL_bog_splash_NAME" = "Bog Splash"
+"SKILL_bog_splash_DESCRIPTION" = "Splashes an enemy with bog water."

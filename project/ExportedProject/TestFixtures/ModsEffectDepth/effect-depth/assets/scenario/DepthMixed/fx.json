@@ -1,0 +1,42 @@
+{
+	"attachPoint": "Base",
+	"pixelsPerUnit": 4,
+	"stages": [
+		{
+			"name": "front",
+			"frames": "front",
+			"sortingOrder": 20
+		},
+		{
+			"name": "level",
+			"frames": "front",
+			"sortingOrder": 0
+		},
+		{
+			"name": "back",
+			"frames": "back",
+			"sortingOrder": -20
+		},
+		{
+			"name": "later",
+			"frames": "back",
+			"sortingOrder": -5,
+			"delay": 0.05,
+			"detached": true
+		},
+		{
+			"name": "over",
+			"frames": "over",
+			"sortingOrder": 1200
+		},
+		{
+			"name": "under",
+			"frames": "back",
+			"sortingOrder": -1500
+		},
+		{
+			"name": "layers",
+			"particles": "DepthLayers"
+		}
+	]
+}

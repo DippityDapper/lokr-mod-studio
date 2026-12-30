@@ -1,0 +1,14 @@
+[
+	{
+		"id": "fixtureDoubleLoot",
+		"items": [
+			{
+				"type": "fixtureDouble",
+				"entry": {
+					"type": "item",
+					"id": "healthPotion"
+				}
+			}
+		]
+	}
+]

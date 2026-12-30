@@ -1,0 +1,6 @@
+{
+	"$remove" : { "companions" : ["Tesla"] },
+	"legends" : [
+		{ "id" : "Bruxa", "unlockAchievement" : "fixture_unlock" }
+	]
+}

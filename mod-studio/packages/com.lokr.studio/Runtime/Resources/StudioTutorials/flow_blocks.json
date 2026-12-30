@@ -1,0 +1,212 @@
+{
+  "group": "abilities",
+  "order": 6,
+  "title": "tutorial.flow_blocks.title",
+  "summary": "tutorial.flow_blocks.summary",
+  "written": "docs/tutorials/53-build-with-blocks.md",
+  "needs": [
+    "first_ability"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.flow_blocks.intro.title",
+      "text": "tutorial.flow_blocks.intro.text"
+    },
+    {
+      "id": "open",
+      "title": "tutorial.flow_blocks.open.title",
+      "text": "tutorial.flow_blocks.open.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.abilities",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "AbilitySentenceScreen"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "flow",
+      "title": "tutorial.flow_blocks.flow.title",
+      "text": "tutorial.flow_blocks.flow.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "flow": "ability_flow.view"
+      },
+      "anchor": "ability.view.flow",
+      "done": {
+        "event": "ability.flow_shown"
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "palette",
+      "title": "tutorial.flow_blocks.palette.title",
+      "text": "tutorial.flow_blocks.palette.text",
+      "words": {
+        "blocks": "ability_flow.palette.title",
+        "hits": "ability_flow.palette.group.hits",
+        "heal": "ability_advanced.action.heal.name",
+        "flow": "ability_flow.view"
+      },
+      "anchor": "ability.flow.palette",
+      "done": {
+        "event": "ability.flow_added"
+      },
+      "where": "tutorial.flow_blocks.where",
+      "where_anchors": [
+        "ability.view.flow",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "chip",
+      "title": "tutorial.flow_blocks.chip.title",
+      "text": "tutorial.flow_blocks.chip.text",
+      "words": {
+        "flow": "ability_flow.view"
+      },
+      "anchor": "ability.flow.canvas",
+      "done": {
+        "event": "ability.flow_chip_set"
+      },
+      "where": "tutorial.flow_blocks.where",
+      "where_anchors": [
+        "ability.view.flow",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "move",
+      "title": "tutorial.flow_blocks.move.title",
+      "text": "tutorial.flow_blocks.move.text",
+      "words": {
+        "flow": "ability_flow.view"
+      },
+      "anchor": "ability.flow.canvas",
+      "done": {
+        "event": "ability.flow_moved"
+      },
+      "where": "tutorial.flow_blocks.where",
+      "where_anchors": [
+        "ability.view.flow",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "lane",
+      "title": "tutorial.flow_blocks.lane.title",
+      "text": "tutorial.flow_blocks.lane.text",
+      "words": {
+        "when": "ability_flow.when",
+        "flow": "ability_flow.view"
+      },
+      "anchor": "ability.flow.when",
+      "done": {
+        "event": "ability.flow_lane_added"
+      },
+      "where": "tutorial.flow_blocks.where",
+      "where_anchors": [
+        "ability.view.flow",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "copy",
+      "title": "tutorial.flow_blocks.copy.title",
+      "text": "tutorial.flow_blocks.copy.text",
+      "words": {
+        "flow": "ability_flow.view"
+      },
+      "anchor": "ability.flow.canvas",
+      "done": {
+        "event": "ability.flow_pasted"
+      },
+      "where": "tutorial.flow_blocks.where",
+      "where_anchors": [
+        "ability.view.flow",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "step",
+      "title": "tutorial.flow_blocks.step.title",
+      "text": "tutorial.flow_blocks.step.text",
+      "words": {
+        "step": "ability_flow.step",
+        "play": "ability_flow.play",
+        "flow": "ability_flow.view"
+      },
+      "anchor": "ability.flow.step",
+      "done": {
+        "event": "ability.flow_stepped"
+      },
+      "where": "tutorial.flow_blocks.where",
+      "where_anchors": [
+        "ability.view.flow",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "delete",
+      "title": "tutorial.flow_blocks.delete.title",
+      "text": "tutorial.flow_blocks.delete.text",
+      "words": {
+        "blocks": "ability_flow.palette.title",
+        "undo": "ability_advanced.undo",
+        "flow": "ability_flow.view"
+      },
+      "anchor": "ability.flow.canvas",
+      "done": {
+        "event": "ability.flow_deleted"
+      },
+      "where": "tutorial.flow_blocks.where",
+      "where_anchors": [
+        "ability.view.flow",
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "views",
+      "title": "tutorial.flow_blocks.views.title",
+      "text": "tutorial.flow_blocks.views.text",
+      "words": {
+        "sentence": "ability_advanced.view.sentence",
+        "advanced": "ability_advanced.view.advanced",
+        "save": "ability_screen.save"
+      }
+    }
+  ]
+}

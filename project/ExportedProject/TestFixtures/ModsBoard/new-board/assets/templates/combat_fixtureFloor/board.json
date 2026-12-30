@@ -1,0 +1,8 @@
+{
+	"base": "combat_swampInvaders",
+	"floor": [
+		{ "tile": "DeepWaterTile", "cells": [[14, -12], [15, -12], [16, -12], [14, -11], [15, -11], [16, -11], [15, -10]] },
+		{ "tile": "SandTile", "cells": [[13, -12], [17, -12], [13, -11], [17, -11]] },
+		{ "image": "lava", "pixelsPerUnit": 200, "cells": [[9, -12], [10, -12]] }
+	]
+}

@@ -1,0 +1,6 @@
+{
+	"id": "fixturePackAdventure",
+	"unlockAchievement": "after_tutorial",
+	"victoryAchievements": [],
+	"startNode": "packStart"
+}

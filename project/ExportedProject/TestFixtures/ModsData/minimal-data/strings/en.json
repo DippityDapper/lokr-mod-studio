@@ -1,0 +1,10 @@
+{
+	"ITEM_kitDraught_NAME": "Healing draught",
+	"ITEM_kitDraught_DESCRIPTION": "Heals a hero's wounds by {health}.",
+	"MAPBUFF_kitRested_NAME": "Well rested",
+	"MAPBUFF_kitRested_DESCRIPTION": "A good night's sleep: ready for anything.",
+	"ACHIEVEMENT_kitFirstSteps_NAME": "Getting the hang of it",
+	"ACHIEVEMENT_kitFirstSteps_DESC": "Do it {calcTotal} times in one adventure.",
+	"ARENA_DIVERSIFIER_kitTwist_NAME": "A kit's twist",
+	"ARENA_DIVERSIFIER_kitTwist_DESCRIPTION": "Something in this fight is not as usual."
+}

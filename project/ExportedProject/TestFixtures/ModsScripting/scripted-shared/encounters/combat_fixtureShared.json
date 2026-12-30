@@ -1,0 +1,5 @@
+{
+	"id": "combat_fixtureShared",
+	"battlefield": "combat_fixtureShared",
+	"scripts": ["FixtureWatcher"]
+}

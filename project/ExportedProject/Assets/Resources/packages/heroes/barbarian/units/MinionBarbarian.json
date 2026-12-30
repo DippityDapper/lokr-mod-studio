@@ -1,0 +1,78 @@
+{
+	"characters": {
+		"MinionBarbarian": {
+			"base": "Hero",
+			"levels": {
+				"MinionBarbarian": {
+					"UniqueId": "Barbarian",
+					"Model": "HumanBarbarian",
+					"MetaExo": "ExoSkeletonHumanBarbarian_MetaDataAsset",
+					"Name": "MINION_BARBARIAN",
+					"cinematicTags": "Hero|Minion|Male|Barbarian|ct_minion|ct_might|ct_survival|ct_wisdom|UPGRADES_mighty",
+					"AttackType": "PHYSICAL",
+					"Icon": "Asst_Banner_Barbarian",
+					"Background": "hero_roster_legend_bg_forest",
+					"UnitOnMap": "Asst_Party_Barbarian",
+					"PortraitBackgroundColor": "5a4424",
+					"stats": {
+						"level": 1,
+						"health_max": 9,
+						"armor_max": 0,
+						"armor_regen_per_turn": 0,
+						"armor_gain_passTurn": 2,
+						"baseDamage": 6,
+						"rangedAttackRange": 0,
+						"rangedAttackMinRange": 1,
+						"walkSpeed": 2
+					},
+					"skills": ["berserk_trait", "mighty_endturn_trait"],
+					"skillProgression": {
+						"1": ["whirlwind_strike"],
+						"2": ["brutal_strike", "barbarian_berserk_ritual"],
+						"3": ["leap", "barbarian_wrecking_roll"]
+					},
+					"defaultSkill": "cleave",
+					"soundConfig": {
+						"assetId": "DynamicSoundGroupBarbarianSounds",
+						"sounds": {
+							"receiveDamage": "krl_va_combatBarbarian_hit",
+							"receiveArmorDamage": "krl_sfx_combatGeneric_armorHit",
+							"death": "krl_va_combatBarbarian_death",
+							"useSkill": "krl_va_combatBarbarian_action",
+							"startTurn": "krl_va_combatBarbarian_turnStart",
+							"promote": "krl_va_combatBarbarian_promote",
+							"selectHero": "krl_va_combatBarbarian_select"
+						}
+					}
+				},
+				"MinionBarbarianLvl2": {
+					"stats": {
+						"level": 2,
+						"health_max": 11,
+						"armor_max": 0,
+						"armor_regen_per_turn": 0,
+						"armor_gain_passTurn": 2,
+						"baseDamage": 8,
+						"rangedAttackRange": 0,
+						"rangedAttackMinRange": 1,
+						"walkSpeed": 2
+					}
+				},
+				"MinionBarbarianLvl3": {
+					"InheritsFrom": "MinionBarbarian",
+					"stats": {
+						"level": 3,
+						"health_max": 13,
+						"armor_max": 0,
+						"armor_regen_per_turn": 0,
+						"armor_gain_passTurn": 2,
+						"baseDamage": 9,
+						"rangedAttackRange": 0,
+						"rangedAttackMinRange": 1,
+						"walkSpeed": 3
+					}
+				}
+			}
+		}
+	}
+}

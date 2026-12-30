@@ -1,0 +1,19 @@
+"bog_splash"
+{
+	"AbilityBehavior"	"UNIT_TARGET"
+	"AbilityTeamFilter"	"TEAM_ENEMY"
+	"AbilityCastRange"	"3"
+	"AbilityCooldown"	"2"
+	"AbilityAPCost"	"1"
+	"AnimationID"	"Attack"
+	"Icon"	"BogSplash"
+	"OnAbilityAction"
+	{
+		"Damage"
+		{
+			"Target"	"%TARGET"
+			"Type"	"DAMAGE_MAGICAL"
+			"Damage"	"3"
+		}
+	}
+}

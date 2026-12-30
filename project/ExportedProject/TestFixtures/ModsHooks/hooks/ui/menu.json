@@ -1,0 +1,20 @@
+{
+	"settings": [
+		{ "key": "showPower", "type": "toggle", "text": "FIXTURE_HOOKS_SHOW_POWER", "default": true },
+		{ "key": "power", "type": "slider", "text": "FIXTURE_HOOKS_POWER", "default": 2, "min": 0, "max": 10, "step": 1, "tip": "Read by option(#fixture_hooks, #power)" },
+		{ "key": "mode", "type": "choice", "text": "FIXTURE_HOOKS_MODE", "default": "calm", "choices": ["calm", "wild"] },
+		{ "key": "toastKey", "type": "key", "text": "Toast key", "default": "Ctrl+Shift+F11", "action": { "toast": "FIXTURE_HOOKS_DATA_TOAST" } }
+	],
+	"buttons": [
+		{ "id": "dataButton", "place": "mainMenu", "text": "FIXTURE_HOOKS_DATA_BUTTON", "order": 5, "action": { "popup": "FIXTURE_HOOKS_DATA_TOAST", "buttons": ["BUTTON_OK"] } },
+		{ "id": "settings", "place": "pause", "text": "Fixture settings", "where": ["fight", "map", "atlas"], "action": { "settings": true } },
+		{ "id": "mapToast", "place": "mapBar", "text": "Toast", "icon": "ui/icon.png", "action": { "toast": "FIXTURE_HOOKS_DATA_TOAST" } },
+		{ "id": "atlasToggle", "place": "atlasBar", "text": "Wild?", "icon": "ui/icon.png", "action": { "toggle": "mode" } }
+	],
+	"indicators": [
+		{ "id": "power", "place": "fight", "text": "FIXTURE_HOOKS_POWER_LINE", "visibleWhen": "showPower", "order": 1 },
+		{ "id": "mapPower", "place": "map", "text": "FIXTURE_HOOKS_POWER_LINE", "visibleWhen": "showPower" },
+		{ "id": "atlasPower", "place": "atlas", "text": "FIXTURE_HOOKS_POWER_LINE" },
+		{ "id": "titleLine", "place": "title", "text": "Fixture hooks loaded" }
+	]
+}

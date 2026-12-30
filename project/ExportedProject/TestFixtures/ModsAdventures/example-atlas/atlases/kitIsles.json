@@ -1,0 +1,9 @@
+{
+	"id": "kitIsles",
+	"background": "isles",
+	"bounds": [-6, -2.6, 6, 2.6],
+	"polaroids": [
+		{ "id": "forest", "position": [-2.46, 0] },
+		{ "id": "mountain", "position": [2.62, -0.86], "art": "isle_polaroid", "unlockedBy": "forest" }
+	]
+}

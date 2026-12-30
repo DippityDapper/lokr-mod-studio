@@ -1,0 +1,5 @@
+{
+	"id": "fixture-csharp-replaces-core",
+	"name": "Fixture: a mod hook replacing a base config formula",
+	"version": "1.0.0"
+}

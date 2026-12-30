@@ -1,0 +1,45 @@
+{
+	"characters": {
+		"FixtureTaglessLegend": {
+			"base": "Hero",
+			"levels": {
+				"FixtureTaglessLegend": {
+					"UniqueId": "FixtureTaglessLegend",
+					"Model": "HumanGeraldLightSeeker",
+					"Name": "FIXTURE_TAGLESS_LEGEND",
+					"MetaExo": "ExoSkeletonHumanGeraldLightSeeker_MetaDataAsset",
+					"skillProgression": {
+						"1": [
+							"shield_of_retribution"
+						],
+						"2": [
+							"gerald_divine_blade"
+						],
+						"3": [
+							"gerald_rally"
+						]
+					},
+					"stats": {
+						"armor_max": 5,
+						"walkSpeed": 2,
+						"health_max": 8,
+						"baseDamage": 4
+					},
+					"defaultSkill": "gerald_swing"
+				},
+				"FixtureTaglessLegendLvl2": {
+					"stats": {
+						"health_max": 10,
+						"baseDamage": 6
+					}
+				},
+				"FixtureTaglessLegendLvl3": {
+					"stats": {
+						"health_max": 12,
+						"baseDamage": 8
+					}
+				}
+			}
+		}
+	}
+}

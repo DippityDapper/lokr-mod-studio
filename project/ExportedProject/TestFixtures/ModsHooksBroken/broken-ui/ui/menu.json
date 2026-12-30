@@ -1,0 +1,15 @@
+{
+	"settings": [
+		{ "key": "fine", "type": "toggle", "text": "Fine", "default": true },
+		{ "key": "odd", "type": "dial", "text": "Odd" },
+		{ "key": "flat", "type": "slider", "min": 3, "max": 3 },
+		{ "type": "toggle" }
+	],
+	"buttons": [
+		{ "id": "nowhere", "place": "roof", "text": "Nowhere", "action": { "toast": "x" } },
+		{ "id": "noAction", "place": "mainMenu", "text": "No action" },
+		{ "id": "badUrl", "place": "mainMenu", "text": "Bad", "action": { "openUrl": "file:///etc/passwd" } },
+		{ "id": "good", "place": "mainMenu", "text": "Good", "action": { "toast": "fine" } }
+	],
+	"colours": []
+}

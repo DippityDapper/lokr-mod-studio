@@ -1,0 +1,14 @@
+{
+	"attachPoint": "Chest",
+	"loops": true,
+	"fps": 6,
+	"duration": 60,
+	"pixelsPerUnit": 110,
+	"sortingOrder": 40,
+	"shader": {
+		"preset": "flash",
+		"color": "#FF2020",
+		"amount": 0.8,
+		"speed": 0
+	}
+}

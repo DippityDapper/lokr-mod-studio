@@ -1,0 +1,73 @@
+{
+	"characters": {
+		"MinionBulldog": {
+			"base": "Hero",
+			"levels": {
+				"MinionBulldog": {
+					"UniqueId": "Bulldog",
+					"Model": "Bulldog",
+					"MetaExo": "ExoSkeletonBulldog_MetaDataAsset",
+					"Name": "MINION_BULLDOG",
+					"cinematicTags": "Minion|Female|Bulldog|LOCKED",
+					"Icon": "Asst_Banner_Hound",
+					"AttackType": "PHYSICAL",
+					"Background": "hero_roster_legend_bg_forest",
+					"stats": {
+						"level": 1,
+						"health_max": 4,
+						"armor_max": 0,
+						"armor_regen_per_turn": 0,
+						"armor_gain_passTurn": 2,
+						"baseDamage": 4,
+						"rangedAttackRange": 0,
+						"walkSpeed": 4
+					},
+					"skills": ["heavy_strike", "opportunity_attack"],
+					"skillProgression": {
+						"2": ["war_howl"],
+						"3": ["rupture"]
+					},
+					"defaultSkill": "bulldog_melee_attack"
+				},
+				"MinionBulldogLvl2": {
+					"stats": {
+						"level": 2,
+						"health_max": 5,
+						"armor_max": 0,
+						"armor_regen_per_turn": 0,
+						"armor_gain_passTurn": 2,
+						"baseDamage": 4,
+						"rangedAttackRange": 0,
+						"walkSpeed": 4
+					}
+				},
+				"MinionBulldogLvl3": {
+					"InheritsFrom": "MinionBulldog",
+					"stats": {
+						"level": 3,
+						"health_max": 6,
+						"armor_max": 0,
+						"armor_regen_per_turn": 0,
+						"armor_gain_passTurn": 2,
+						"baseDamage": 5,
+						"rangedAttackRange": 0,
+						"walkSpeed": 4
+					}
+				},
+				"MinionBulldogLvl4": {
+					"InheritsFrom": "MinionBulldog",
+					"stats": {
+						"level": 4,
+						"health_max": 7,
+						"armor_max": 0,
+						"armor_regen_per_turn": 0,
+						"armor_gain_passTurn": 2,
+						"baseDamage": 6,
+						"rangedAttackRange": 0,
+						"walkSpeed": 5
+					}
+				}
+			}
+		}
+	}
+}

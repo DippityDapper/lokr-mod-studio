@@ -1,0 +1,12 @@
+{
+	"eventPriorities": {
+		"afterProcessingNode": {
+			"xpWhenExploring": 0,
+			"catchUsIfYouCan": 500,
+			"fireEffects": 2000,
+			"DAYFINISHED": 10000,
+			"stepCount": 11000,
+			"checkDefeat": 15000
+		}
+	}
+}

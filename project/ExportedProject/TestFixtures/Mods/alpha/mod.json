@@ -1,0 +1,1 @@
+{ "id": "fixture-alpha", "dependencies": ["fixture-zeta"] }

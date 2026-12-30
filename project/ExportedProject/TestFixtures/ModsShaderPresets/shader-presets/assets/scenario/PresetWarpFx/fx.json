@@ -1,0 +1,16 @@
+{
+	"attachPoint": "Chest",
+	"loops": true,
+	"fps": 3,
+	"duration": 60,
+	"pixelsPerUnit": 48,
+	"sortingOrder": 40,
+	"shader": {
+		"preset": "warp",
+		"pinch": 0.6,
+		"swirl": 0.12,
+		"ripple": 0.5,
+		"wavelength": 0.35,
+		"speed": 1
+	}
+}

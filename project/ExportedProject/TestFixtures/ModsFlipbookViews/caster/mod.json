@@ -1,0 +1,6 @@
+{
+  "id": "fixture-flipbook-views",
+  "name": "Fixture flipbook on a game view",
+  "version": "1.0.0",
+  "gameApi": "3.13"
+}

@@ -1,0 +1,5 @@
+{
+	"adventures": [
+		{ "id": "fixtureMapAdventure", "unlockAchievement": "after_tutorial", "victoryAchievements": [] }
+	]
+}

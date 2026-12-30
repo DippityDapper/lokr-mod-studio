@@ -1,0 +1,14 @@
+{
+	// Nested id-keyed merge: a category by categoryId, its levels by id, one level removed and one added.
+	"categories" : [
+	{
+		"categoryId" : "mighty",
+		"icon" : "Fixture_MightyIcon",
+		"$remove" : { "levels" : ["mighty5"] },
+		"levels" : [
+		{ "id" : "mighty1", "icon" : "Fixture_Mighty1" },
+		{ "id" : "mighty6", "icon" : "Fixture_Mighty6" }
+		]
+	}
+	]
+}

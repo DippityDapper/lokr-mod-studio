@@ -1,0 +1,141 @@
+{
+  "group": "characters",
+  "order": 8,
+  "title": "tutorial.repaint_body.title",
+  "summary": "tutorial.repaint_body.summary",
+  "written": "docs/tutorials/30-repaint-a-game-body.md",
+  "next": "timing_points",
+  "needs": [
+    "first_character"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.repaint_body.intro.title",
+      "text": "tutorial.repaint_body.intro.text"
+    },
+    {
+      "id": "change",
+      "title": "tutorial.repaint_body.change.title",
+      "text": "tutorial.repaint_body.change.text",
+      "words": {
+        "change": "workbench.body.change",
+        "show": "workbench.show"
+      },
+      "anchor": "workbench.body.change",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "BodyDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.body_folded",
+      "where_anchors": [
+        "workbench.body.folded",
+        "mods.open",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "repaint",
+      "title": "tutorial.repaint_body.repaint.title",
+      "text": "tutorial.repaint_body.repaint.text",
+      "words": {
+        "change": "workbench.body.change",
+        "repaint": "workbench.body.choose_repaint"
+      },
+      "anchor": "body.repaint",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "CataloguePicker"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.first_character.game_body.where"
+    },
+    {
+      "id": "pick",
+      "title": "tutorial.repaint_body.pick.title",
+      "text": "tutorial.repaint_body.pick.text",
+      "words": {
+        "change": "workbench.body.change",
+        "repaint": "workbench.body.choose_repaint"
+      },
+      "anchor": "picker.list",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "RepaintDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.repaint_body.pick.where"
+    },
+    {
+      "id": "program",
+      "title": "tutorial.repaint_body.program.title",
+      "text": "tutorial.repaint_body.program.text",
+      "words": {
+        "aseprite": "workbench.repaint.aseprite",
+        "change": "workbench.body.change",
+        "krita": "workbench.repaint.krita",
+        "repaint": "workbench.body.choose_repaint"
+      },
+      "anchor": "repaint.aseprite",
+      "done": {
+        "event": "body.chosen",
+        "with": {
+          "from": "repaint"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.repaint_body.pick.where"
+    },
+    {
+      "id": "paint",
+      "title": "tutorial.repaint_body.paint.title",
+      "text": "tutorial.repaint_body.paint.text",
+      "words": {
+        "open": "common.open"
+      },
+      "anchor": "workbench.stage",
+      "done": {
+        "event": "art.updated"
+      },
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_repaint",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.repaint_body.save.title",
+      "text": "tutorial.repaint_body.save.text",
+      "words": {
+        "open": "common.open",
+        "save": "workbench.save"
+      },
+      "anchor": "workbench.save",
+      "done": {
+        "event": "character.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_repaint",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    }
+  ]
+}

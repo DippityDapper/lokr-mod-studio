@@ -1,0 +1,18 @@
+{
+	"adventures": [
+		{
+			"id": "brokenAdventure",
+			"level": 1,
+			"mapPrefab": "NoSuchMap",
+			"defaultQuest": "rlDefault",
+			"defaultQuestGroup": "missingGroup",
+			"globalQuests": [],
+			"nodes": [
+				{ "name": "start", "questGroup": "empty", "quests": [ { "name": "NoSuchQuest" } ] }
+			],
+			"questGroups": [
+				{ "name": "empty", "quests": [] }
+			]
+		}
+	]
+}

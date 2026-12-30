@@ -1,0 +1,196 @@
+{
+  "group": "characters",
+  "order": 3,
+  "title": "tutorial.art_aseprite.title",
+  "summary": "tutorial.art_aseprite.summary",
+  "written": "docs/tutorials/05-art-aseprite.md",
+  "next": "first_ability",
+  "needs": [
+    "first_character"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.art_aseprite.intro.title",
+      "text": "tutorial.art_aseprite.intro.text",
+      "words": {
+        "t_first_character": "tutorial.first_character.title"
+      },
+      "copy": "docs/tutorials/art/proto-blade.aseprite"
+    },
+    {
+      "id": "tags",
+      "title": "tutorial.art_aseprite.tags.title",
+      "text": "tutorial.art_aseprite.tags.text"
+    },
+    {
+      "id": "timing",
+      "title": "tutorial.art_aseprite.timing.title",
+      "text": "tutorial.art_aseprite.timing.text"
+    },
+    {
+      "id": "feet",
+      "title": "tutorial.art_aseprite.feet.title",
+      "text": "tutorial.art_aseprite.feet.text"
+    },
+    {
+      "id": "source",
+      "title": "tutorial.art_aseprite.source.title",
+      "text": "tutorial.art_aseprite.source.text"
+    },
+    {
+      "id": "change",
+      "title": "tutorial.art_aseprite.change.title",
+      "text": "tutorial.art_aseprite.change.text",
+      "words": {
+        "change": "workbench.body.change",
+        "show": "workbench.show"
+      },
+      "anchor": "workbench.body.change",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "BodyDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.body_folded",
+      "where_anchors": [
+        "workbench.body.folded",
+        "mods.open",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "own",
+      "title": "tutorial.art_aseprite.own.title",
+      "text": "tutorial.art_aseprite.own.text",
+      "words": {
+        "change": "workbench.body.change",
+        "choose_own": "workbench.body.choose_own"
+      },
+      "anchor": "body.own",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "ArtSourceDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.art_aseprite.own.where"
+    },
+    {
+      "id": "pick",
+      "title": "tutorial.art_aseprite.pick.title",
+      "text": "tutorial.art_aseprite.pick.text",
+      "words": {
+        "browse": "picker.browse",
+        "change": "workbench.body.change",
+        "choose_own": "workbench.body.choose_own"
+      },
+      "anchor": "art.source",
+      "done": {
+        "event": "art.imported",
+        "with": {
+          "format": "aseprite"
+        }
+      },
+      "where": "tutorial.art_aseprite.pick.where",
+      "where_anchors": [
+        "body.own",
+        "workbench.body.folded",
+        "workbench.body.change"
+      ]
+    },
+    {
+      "id": "size",
+      "title": "tutorial.art_aseprite.size.title",
+      "text": "tutorial.art_aseprite.size.text",
+      "words": {
+        "fit": "workbench.art.fit",
+        "less_stat": "workbench.stats.less",
+        "more_stat": "workbench.stats.more",
+        "show": "workbench.show"
+      },
+      "anchor": "workbench.art.size",
+      "where": "tutorial.common.body_folded",
+      "where_anchors": [
+        "workbench.body.folded",
+        "mods.open",
+        "mod.open_own_art",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "live",
+      "title": "tutorial.art_aseprite.live.title",
+      "text": "tutorial.art_aseprite.live.text",
+      "words": {
+        "open": "common.open"
+      },
+      "anchor": "workbench.stage",
+      "done": {
+        "event": "art.updated",
+        "with": {
+          "format": "aseprite"
+        }
+      },
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_own_art",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "check",
+      "title": "tutorial.art_aseprite.check.title",
+      "text": "tutorial.art_aseprite.check.text",
+      "words": {
+        "show": "workbench.show"
+      },
+      "anchor": "workbench.animations",
+      "done": {
+        "event": "animation.played"
+      },
+      "show_me": true,
+      "where": "tutorial.common.body_folded",
+      "where_anchors": [
+        "workbench.body.folded",
+        "mods.open",
+        "mod.open_own_art",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.art_aseprite.save.title",
+      "text": "tutorial.art_aseprite.save.text",
+      "words": {
+        "open": "common.open",
+        "save": "workbench.save"
+      },
+      "anchor": "workbench.save",
+      "done": {
+        "event": "character.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_own_art",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    }
+  ]
+}

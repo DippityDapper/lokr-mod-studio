@@ -1,0 +1,198 @@
+{
+  "group": "characters",
+  "order": 7,
+  "title": "tutorial.timing_points.title",
+  "summary": "tutorial.timing_points.summary",
+  "written": "docs/tutorials/27-timing-and-points.md",
+  "next": "hero_page",
+  "needs": [
+    "first_character"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.timing_points.intro.title",
+      "text": "tutorial.timing_points.intro.text"
+    },
+    {
+      "id": "open",
+      "title": "tutorial.timing_points.open.title",
+      "text": "tutorial.timing_points.open.text",
+      "words": {
+        "new_character": "mod.new_character",
+        "open": "common.open",
+        "timing": "anim_details.open"
+      },
+      "anchor": "workbench.timing",
+      "done": {
+        "event": "timing.opened",
+        "with": {
+          "body": "own"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.own_art",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_own_art",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "stage",
+      "title": "tutorial.timing_points.stage.title",
+      "text": "tutorial.timing_points.stage.text",
+      "words": {
+        "timing": "anim_details.open"
+      },
+      "anchor": "timing.stage",
+      "where": "tutorial.timing_points.where",
+    "where_anchors": [
+      "workbench.timing",
+      "workbench.body.folded",
+      "mods.open",
+      "mod.open_own_art",
+      "page.back"
+    ]
+    },
+    {
+      "id": "hits",
+      "title": "tutorial.timing_points.hits.title",
+      "text": "tutorial.timing_points.hits.text",
+      "words": {
+        "hits": "anim_details.event.action",
+        "pause": "anim_details.timeline.pause",
+        "timing": "anim_details.open"
+      },
+      "anchor": "timing.timeline",
+      "done": {
+        "event": "timing.marker_moved"
+      },
+      "where": "tutorial.timing_points.where",
+      "where_anchors": [
+        "workbench.timing",
+        "workbench.body.folded",
+        "mods.open",
+        "mod.open_own_art",
+        "page.back"
+      ],
+      "clear": [
+        "timing.stage"
+      ]
+    },
+    {
+      "id": "try",
+      "title": "tutorial.timing_points.try.title",
+      "text": "tutorial.timing_points.try.text",
+      "words": {
+        "timing": "anim_details.open",
+        "try": "anim_details.try"
+      },
+      "anchor": "timing.try",
+      "show_me": true,
+      "where": "tutorial.timing_points.where",
+      "where_anchors": [
+        "workbench.timing",
+        "workbench.body.folded",
+        "mods.open",
+        "mod.open_own_art",
+        "page.back"
+      ],
+      "clear": [
+        "timing.stage"
+      ]
+    },
+    {
+      "id": "points",
+      "title": "tutorial.timing_points.points.title",
+      "text": "tutorial.timing_points.points.text",
+      "words": {
+        "cast": "anim_details.point.cast",
+        "timing": "anim_details.open"
+      },
+      "anchor": "timing.stage",
+      "done": {
+        "event": "timing.point_moved"
+      },
+      "where": "tutorial.timing_points.where",
+    "where_anchors": [
+      "workbench.timing",
+      "workbench.body.folded",
+      "mods.open",
+      "mod.open_own_art",
+      "page.back"
+    ]
+    },
+    {
+      "id": "shadow",
+      "title": "tutorial.timing_points.shadow.title",
+      "text": "tutorial.timing_points.shadow.text",
+      "words": {
+        "shadow": "anim_details.shadow.toggle",
+        "timing": "anim_details.open"
+      },
+      "anchor": "timing.shadow",
+      "where": "tutorial.timing_points.where",
+      "where_anchors": [
+        "workbench.timing",
+        "workbench.body.folded",
+        "mods.open",
+        "mod.open_own_art",
+        "page.back"
+      ],
+      "clear": [
+        "timing.stage"
+      ]
+    },
+    {
+      "id": "sheet",
+      "title": "tutorial.timing_points.sheet.title",
+      "text": "tutorial.timing_points.sheet.text",
+      "words": {
+        "make": "anim_details.sheet.make",
+        "timing": "anim_details.open"
+      },
+      "anchor": "timing.sheet",
+      "done": {
+        "event": "timing.sheet_made"
+      },
+      "show_me": true,
+      "where": "tutorial.timing_points.where",
+      "where_anchors": [
+        "workbench.timing",
+        "workbench.body.folded",
+        "mods.open",
+        "mod.open_own_art",
+        "page.back"
+      ],
+      "clear": [
+        "timing.stage"
+      ]
+    },
+    {
+      "id": "back",
+      "title": "tutorial.timing_points.back.title",
+      "text": "tutorial.timing_points.back.text",
+      "words": {
+        "timing": "anim_details.open"
+      },
+      "anchor": "timing.back",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "WorkbenchPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.timing_points.where",
+      "where_anchors": [
+        "workbench.timing",
+        "workbench.body.folded",
+        "mods.open",
+        "mod.open_own_art",
+        "page.back"
+      ]
+    }
+  ]
+}

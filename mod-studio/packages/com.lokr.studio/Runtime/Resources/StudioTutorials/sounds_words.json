@@ -1,0 +1,184 @@
+{
+  "group": "characters",
+  "order": 10,
+  "title": "tutorial.sounds_words.title",
+  "summary": "tutorial.sounds_words.summary",
+  "written": "docs/tutorials/36-sounds.md",
+  "next": "share_mod",
+  "needs": [
+    "first_character",
+    "first_ability"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.sounds_words.intro.title",
+      "text": "tutorial.sounds_words.intro.text"
+    },
+    {
+      "id": "sounds",
+      "title": "tutorial.sounds_words.sounds.title",
+      "text": "tutorial.sounds_words.sounds.text",
+      "words": {
+        "open": "common.open",
+        "sounds": "sounds.open"
+      },
+      "anchor": "workbench.sounds",
+      "done": {
+        "event": "panel.shown",
+        "with": {
+          "panel": "character_sounds"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "moment",
+      "title": "tutorial.sounds_words.moment.title",
+      "text": "tutorial.sounds_words.moment.text",
+      "words": {
+        "game_sound": "sounds.game_sound",
+        "own_file": "sounds.own_file",
+        "sounds": "sounds.open"
+      },
+      "anchor": "panel.docked",
+      "done": {
+        "event": "sound.chosen"
+      },
+      "where": "tutorial.sounds_words.moment.where",
+      "where_anchors": [
+        "sounds.pick",
+        "sounds.file"
+      ]
+    },
+    {
+      "id": "words",
+      "title": "tutorial.sounds_words.words.title",
+      "text": "tutorial.sounds_words.words.text",
+      "words": {
+        "open": "common.open",
+        "words": "words.open"
+      },
+      "anchor": "workbench.words",
+      "done": {
+        "event": "panel.shown",
+        "with": {
+          "panel": "character_words"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "language",
+      "title": "tutorial.sounds_words.language.title",
+      "text": "tutorial.sounds_words.language.text",
+      "words": {
+        "writing": "writing.name",
+        "open": "common.open"
+      },
+      "anchor": "words.writing_in",
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "ability_sounds",
+      "title": "tutorial.sounds_words.ability_sounds.title",
+      "text": "tutorial.sounds_words.ability_sounds.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "sounds": "sounds.open"
+      },
+      "anchor": "ability.sounds",
+      "done": {
+        "event": "panel.shown",
+        "with": {
+          "panel": "ability_sounds"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "ability_words",
+      "title": "tutorial.sounds_words.ability_words.title",
+      "text": "tutorial.sounds_words.ability_words.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "words": "words.open"
+      },
+      "anchor": "ability.words",
+      "done": {
+        "event": "panel.shown",
+        "with": {
+          "panel": "ability_words"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_ability",
+      "where_anchors": [
+        "mods.open",
+        "mod.abilities",
+        "page.back"
+      ]
+    },
+    {
+      "id": "languages",
+      "title": "tutorial.sounds_words.languages.title",
+      "text": "tutorial.sounds_words.languages.text",
+      "words": {
+        "languages": "translations.open",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.languages",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "TranslationsPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "texts",
+      "title": "tutorial.sounds_words.texts.title",
+      "text": "tutorial.sounds_words.texts.text",
+      "words": {
+        "languages": "translations.open",
+        "save": "translations.save"
+      },
+      "anchor": "translations.texts",
+      "where": "tutorial.sounds_words.texts.where"
+    }
+  ]
+}

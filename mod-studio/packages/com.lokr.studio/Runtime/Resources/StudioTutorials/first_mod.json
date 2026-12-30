@@ -1,0 +1,153 @@
+{
+  "group": "getting_started",
+  "order": 1,
+  "title": "tutorial.first_mod.title",
+  "summary": "tutorial.first_mod.summary",
+  "written": "docs/tutorials/02-first-mod.md",
+  "next": "first_character",
+  "steps": [
+    {
+      "id": "welcome",
+      "title": "tutorial.first_mod.welcome.title",
+      "text": "tutorial.first_mod.welcome.text",
+      "words": {
+        "tutorials": "tutorials.button"
+      }
+    },
+    {
+      "id": "folder",
+      "title": "tutorial.first_mod.folder.title",
+      "text": "tutorial.first_mod.folder.text",
+      "words": {
+        "change_folder": "mods.change_folder",
+        "use": "common.use"
+      },
+      "anchor": "mods.folder",
+      "where": "tutorial.first_mod.folder.where"
+    },
+    {
+      "id": "new_mod",
+      "title": "tutorial.first_mod.new_mod.title",
+      "text": "tutorial.first_mod.new_mod.text",
+      "words": {
+        "new_mod": "mods.new_mod"
+      },
+      "anchor": "mods.new_mod",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "NewModDialog"
+        }
+      },
+      "show_me": true
+    },
+    {
+      "id": "name",
+      "title": "tutorial.first_mod.name.title",
+      "text": "tutorial.first_mod.name.text",
+      "words": {
+        "new_mod": "mods.new_mod"
+      },
+      "anchor": "new_mod.name",
+      "show_me": {
+        "type": "tutorial.first_mod.name.example"
+      },
+      "where": "tutorial.first_mod.name.where"
+    },
+    {
+      "id": "id",
+      "title": "tutorial.first_mod.id.title",
+      "text": "tutorial.first_mod.id.text",
+      "words": {
+        "new_mod": "mods.new_mod"
+      },
+      "anchor": "new_mod.id",
+      "where": "tutorial.first_mod.name.where"
+    },
+    {
+      "id": "make",
+      "title": "tutorial.first_mod.make.title",
+      "text": "tutorial.first_mod.make.text",
+      "words": {
+        "make_mod": "new_mod.make",
+        "new_mod": "mods.new_mod"
+      },
+      "anchor": "new_mod.make",
+      "done": {
+        "event": "mod.created"
+      },
+      "show_me": true,
+      "where": "tutorial.first_mod.name.where"
+    },
+    {
+      "id": "page",
+      "title": "tutorial.first_mod.page.title",
+      "text": "tutorial.first_mod.page.text",
+      "words": {
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.folder",
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "characters",
+      "title": "tutorial.first_mod.characters.title",
+      "text": "tutorial.first_mod.characters.text",
+      "words": {
+        "new_character": "mod.new_character",
+        "new_mod": "mods.new_mod",
+        "open": "common.open",
+        "t_first_character": "tutorial.first_character.title"
+      },
+      "anchor": "mod.new_character",
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "abilities",
+      "title": "tutorial.first_mod.abilities.title",
+      "text": "tutorial.first_mod.abilities.text",
+      "words": {
+        "abilities": "mod.abilities",
+        "new_mod": "mods.new_mod",
+        "open": "common.open",
+        "t_first_ability": "tutorial.first_ability.title"
+      },
+      "anchor": "mod.abilities",
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "testing",
+      "title": "tutorial.first_mod.testing.title",
+      "text": "tutorial.first_mod.testing.text",
+      "words": {
+        "game": "game.button.label",
+        "t_try_in_game": "tutorial.try_in_game.title"
+      },
+      "anchor": "bar.game_menu"
+    },
+    {
+      "id": "next",
+      "title": "tutorial.first_mod.next.title",
+      "text": "tutorial.first_mod.next.text",
+      "words": {
+        "tutorials": "tutorials.button"
+      }
+    }
+  ]
+}

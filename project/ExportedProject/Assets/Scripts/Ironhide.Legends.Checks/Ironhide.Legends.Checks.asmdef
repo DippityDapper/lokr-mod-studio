@@ -1,0 +1,7 @@
+{
+  "name": "Ironhide.Legends.Checks",
+  "references": [
+    "Ironhide.Legends.Rules",
+    "Ironhide.Legends.Data"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+	"id" : "tutorial",
+	"isTutorial" : true,
+	"tutorialParty" : ["Gerald"],
+	"victoryAchievements" : ["adventure_completed_tutorial", "after_tutorial"]
+}

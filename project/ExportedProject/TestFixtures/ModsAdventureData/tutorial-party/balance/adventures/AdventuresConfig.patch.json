@@ -1,0 +1,7 @@
+{
+	"loseQuest": "FixtureLoseQuest",
+	"adventures": [
+		{ "id": "tutorial", "tutorialParty": ["Asra"] },
+		{ "id": "forest", "startNode": "fixtureStart", "bossNode": "fixtureBoss", "mapZoom": 2, "showCreditsOnWin": true }
+	]
+}

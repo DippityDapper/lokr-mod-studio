@@ -1,0 +1,24 @@
+{
+	"units": {
+		"PresetGlowUnit": {
+			"InheritsFrom": "TrollWarrior",
+			"shader": { "preset": "glow", "color": "#FFD23F", "width": 12, "intensity": 2, "speed": 1 }
+		},
+		"PresetOutlineUnit": {
+			"InheritsFrom": "OrcWarrior",
+			"shader": { "preset": "outline", "color": "#FF3B3B", "width": 3 }
+		},
+		"PresetDissolveUnit": {
+			"InheritsFrom": "Wulf",
+			"shader": { "preset": "dissolve", "amount": 0.45, "edgeColor": "#FF8A00", "edgeWidth": 0.1, "scale": 3 }
+		},
+		"PresetTintUnit": {
+			"InheritsFrom": "OrcShaman",
+			"shader": { "preset": "tint", "color": "#4AA3FF", "amount": 0.75 }
+		},
+		"PresetFlashUnit": {
+			"InheritsFrom": "AracnoGiantSpider",
+			"shader": { "preset": "flash", "color": "#FFFFFF", "amount": 0.85, "speed": 1.5 }
+		}
+	}
+}

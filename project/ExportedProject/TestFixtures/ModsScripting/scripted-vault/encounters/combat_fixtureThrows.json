@@ -1,0 +1,5 @@
+{
+	"id": "combat_fixtureThrows",
+	"battlefield": "combat_fixtureVault",
+	"scripts": ["FixtureThrows", "FixtureVault"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "com.lokr.studio",
+  "version": "0.1.0",
+  "displayName": "LoKR Mod Studio",
+  "description": "The separate modding program for Legends of Kingdom Rush: its screens, theme and link to the game, built as a player from the game's own code by its host project.",
+  "unity": "2020.3"
+}

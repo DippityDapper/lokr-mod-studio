@@ -1,0 +1,7 @@
+{
+  "name": "Ironhide.Legends.Content.Fights",
+  "references": [
+    "Ironhide.Legends.Rules",
+    "Ironhide.Legends.Data"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+	"attachPoint": "Chest",
+	"loops": true,
+	"fps": 6,
+	"duration": 60,
+	"pixelsPerUnit": 110,
+	"sortingOrder": 40,
+	"shader": {
+		"preset": "tint",
+		"color": "#5CFF6B",
+		"amount": 0.9
+	}
+}

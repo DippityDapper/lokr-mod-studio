@@ -1,0 +1,9 @@
+{
+	"base": "FireballProjectile",
+	"kind": "projectile",
+	"hue": 95,
+	"saturation": 0.85,
+	"brightness": 0.9,
+	"scale": 1.2,
+	"particles": { "size": 1.2 }
+}

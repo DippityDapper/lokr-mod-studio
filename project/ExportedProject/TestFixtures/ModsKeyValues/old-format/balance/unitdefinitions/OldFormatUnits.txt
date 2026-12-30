@@ -1,0 +1,9 @@
+"units"
+{
+	"FixtureOldFormatOrc"
+	{
+		"Model" "OrcWarrior"
+		"Name" "ORC_WARRIOR"
+		"InheritsFrom" "OrcWarrior"
+	}
+}

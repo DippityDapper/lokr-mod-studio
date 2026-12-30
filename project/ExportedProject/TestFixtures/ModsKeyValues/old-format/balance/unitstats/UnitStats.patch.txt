@@ -1,0 +1,4 @@
+"stats"
+{
+	"fixtureOldStat" "1"
+}

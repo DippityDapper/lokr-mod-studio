@@ -1,0 +1,92 @@
+{
+	"characters": {
+		"MinionCleric": {
+			"base": "Hero",
+			"levels": {
+				"MinionCleric": {
+					"Model": "HumanCleric",
+					"MetaExo": "ExoSkeletonHumanCleric_MetaDataAsset",
+					"Name": "MINION_CLERIC",
+					"cinematicTags": "Minion|Cleric|Male|Mace|ct_mace|ct_medium|ct_male|ct_minion|ct_human|ct_blunt|ct_melee|ct_holy|ct_martial|ct_medicine|ct_might|ct_religion|ct_social|LOCKED",
+					"AttackType": "PHYSICAL",
+					"Icon": "Asst_Banner_Cleric",
+					"Background": "hero_roster_legend_bg_forest",
+					"stats": {
+						"level": 1,
+						"health_max": 5,
+						"armor_max": 3,
+						"armor_regen_per_turn": 1,
+						"baseDamage": 3,
+						"rangedAttackRange": 3,
+						"walkSpeed": 2
+					},
+					"skills": ["opportunity_attack"],
+					"skillPool": ["healing_light", "blessing_of_battle", "sacred_vengeance"],
+					"defaultSkill": "common_melee_attack",
+					"soundConfig": {
+						"sounds": {
+							"receiveDamage": "krl_sfx_combatGeneric_humanMaleHit",
+							"receiveArmorDamage": "krl_sfx_combatGeneric_armorHit",
+							"death": "krl_sfx_combatGeneric_humanMaleDeath"
+						}
+					}
+				},
+				"MinionClericLvl2": {
+					"stats": {
+						"level": 2,
+						"health_max": 6,
+						"armor_max": 4,
+						"armor_regen_per_turn": 1,
+						"baseDamage": 3,
+						"rangedAttackRange": 3,
+						"walkSpeed": 2
+					},
+					"skills": ["opportunity_attack"],
+					"defaultSkill": "common_melee_attack"
+				},
+				"MinionClericLvl3": {
+					"InheritsFrom": "MinionCleric",
+					"stats": {
+						"level": 3,
+						"health_max": 6,
+						"armor_max": 4,
+						"armor_regen_per_turn": 1,
+						"baseDamage": 4,
+						"rangedAttackRange": 3,
+						"walkSpeed": 2
+					},
+					"skills": ["opportunity_attack"],
+					"defaultSkill": "common_melee_attack"
+				},
+				"MinionClericLvl4": {
+					"InheritsFrom": "MinionCleric",
+					"stats": {
+						"level": 3,
+						"health_max": 6,
+						"armor_max": 4,
+						"armor_regen_per_turn": 2,
+						"baseDamage": 4,
+						"rangedAttackRange": 3,
+						"walkSpeed": 3
+					},
+					"skills": ["opportunity_attack"],
+					"defaultSkill": "common_melee_attack"
+				},
+				"MinionClericLvl5": {
+					"InheritsFrom": "MinionCleric",
+					"stats": {
+						"level": 3,
+						"health_max": 7,
+						"armor_max": 4,
+						"armor_regen_per_turn": 2,
+						"baseDamage": 4,
+						"rangedAttackRange": 4,
+						"walkSpeed": 3
+					},
+					"skills": ["opportunity_attack"],
+					"defaultSkill": "common_melee_attack"
+				}
+			}
+		}
+	}
+}

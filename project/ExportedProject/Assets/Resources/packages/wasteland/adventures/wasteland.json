@@ -1,0 +1,7 @@
+{
+	"id" : "wasteland",
+	"showCreditsOnWin" : true,
+	"mapZoom" : 1.5,
+	"unlockAchievement" : "adventure_completed_mountain",
+	"victoryAchievements" : ["adventure_completed_wasteland"]
+}

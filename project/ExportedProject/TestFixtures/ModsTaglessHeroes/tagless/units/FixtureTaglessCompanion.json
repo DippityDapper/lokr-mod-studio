@@ -1,0 +1,35 @@
+{
+	"characters": {
+		"FixtureTaglessCompanion": {
+			"base": "Hero",
+			"levels": {
+				"FixtureTaglessCompanion": {
+					"UniqueId": "FixtureTaglessCompanion",
+					"Model": "HumanGeraldLightSeeker",
+					"Name": "FIXTURE_TAGLESS_COMPANION",
+					"MetaExo": "ExoSkeletonHumanGeraldLightSeeker_MetaDataAsset",
+					"skillProgression": {
+						"1": [
+							"shield_of_retribution"
+						],
+						"2": [
+							"gerald_divine_blade"
+						]
+					},
+					"stats": {
+						"armor_max": 2,
+						"walkSpeed": 2,
+						"health_max": 6,
+						"baseDamage": 3
+					},
+					"defaultSkill": "gerald_swing"
+				},
+				"FixtureTaglessCompanionLvl2": {
+					"stats": {
+						"health_max": 8
+					}
+				}
+			}
+		}
+	}
+}

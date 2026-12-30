@@ -1,0 +1,158 @@
+{
+  "group": "characters",
+  "order": 6,
+  "title": "tutorial.start_from_hero.title",
+  "summary": "tutorial.start_from_hero.summary",
+  "written": "docs/tutorials/32-start-from-a-game-hero.md",
+  "next": "first_ability",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.start_from_hero.intro.title",
+      "text": "tutorial.start_from_hero.intro.text"
+    },
+    {
+      "id": "new",
+      "title": "tutorial.start_from_hero.new.title",
+      "text": "tutorial.start_from_hero.new.text",
+      "words": {
+        "new_character": "mod.new_character",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.new_character",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "NewCharacterDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "offer",
+      "title": "tutorial.start_from_hero.offer.title",
+      "text": "tutorial.start_from_hero.offer.text",
+      "words": {
+        "new_character": "mod.new_character",
+        "pick_one": "start_from.offer_button"
+      },
+      "anchor": "new_character.start_from",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "StartFromPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.first_character.name.where"
+    },
+    {
+      "id": "gallery",
+      "title": "tutorial.start_from_hero.gallery.title",
+      "text": "tutorial.start_from_hero.gallery.text",
+      "words": {
+        "new_character": "mod.new_character",
+        "pick_one": "start_from.offer_button"
+      },
+      "anchor": "start_from.cards",
+      "where": "tutorial.start_from_hero.where"
+    },
+    {
+      "id": "make",
+      "title": "tutorial.start_from_hero.make.title",
+      "text": "tutorial.start_from_hero.make.text",
+      "words": {
+        "make": "start_from.make",
+        "new_character": "mod.new_character",
+        "pick_one": "start_from.offer_button"
+      },
+      "anchor": "start_from.side",
+      "done": {
+        "event": "character.created"
+      },
+      "where": "tutorial.start_from_hero.where"
+    },
+    {
+      "id": "guide",
+      "title": "tutorial.start_from_hero.guide.title",
+      "text": "tutorial.start_from_hero.guide.text",
+      "words": {
+        "guide": "guide.toggle",
+        "open": "common.open"
+      },
+      "anchor": "workbench.guide",
+      "done": {
+        "event": "guide.started"
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_started",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "steps",
+      "title": "tutorial.start_from_hero.steps.title",
+      "text": "tutorial.start_from_hero.steps.text",
+      "words": {
+        "guide": "guide.toggle"
+      },
+      "anchor": "guide.strip",
+      "where": "tutorial.start_from_hero.steps.where"
+    },
+    {
+      "id": "changes",
+      "title": "tutorial.start_from_hero.changes.title",
+      "text": "tutorial.start_from_hero.changes.text",
+      "words": {
+        "guide": "guide.toggle",
+        "open": "common.open"
+      },
+      "anchor": "workbench.differences",
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_started",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.start_from_hero.save.title",
+      "text": "tutorial.start_from_hero.save.text",
+      "words": {
+        "open": "common.open",
+        "save": "workbench.save"
+      },
+      "anchor": "workbench.save",
+      "done": {
+        "event": "character.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_character",
+      "where_anchors": [
+        "mods.open",
+        "mod.open_started",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    }
+  ]
+}

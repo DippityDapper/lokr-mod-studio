@@ -1,0 +1,10 @@
+{
+	"units": {
+		"OrcWarrior": {
+			"stats": {
+				"health_max": 99,
+				"$remove": { "initiativeModifier": true }
+			}
+		}
+	}
+}

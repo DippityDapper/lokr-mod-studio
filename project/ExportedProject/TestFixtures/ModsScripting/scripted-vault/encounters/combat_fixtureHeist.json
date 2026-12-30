@@ -1,0 +1,6 @@
+{
+	"id": "combat_fixtureHeist",
+	"battlefield": "combat_fixtureVault",
+	"stages": ["combat_fixtureHeistVault"],
+	"scripts": ["FixtureHeist"]
+}

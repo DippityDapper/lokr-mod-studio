@@ -1,0 +1,9 @@
+{
+	"color": "#ffd060",
+	"rate": 20,
+	"lifetime": 0.3,
+	"speed": 0.2,
+	"size": 0.3,
+	"loop": true,
+	"blend": "additive"
+}

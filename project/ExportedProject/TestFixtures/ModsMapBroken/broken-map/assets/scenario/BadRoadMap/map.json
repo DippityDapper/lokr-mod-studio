@@ -1,0 +1,4 @@
+{
+	"nodes": [ { "id": "start", "position": [0, 0] }, { "id": "boss", "position": [5, 0] } ],
+	"connections": [ { "from": "start", "to": "nowhere" } ]
+}
