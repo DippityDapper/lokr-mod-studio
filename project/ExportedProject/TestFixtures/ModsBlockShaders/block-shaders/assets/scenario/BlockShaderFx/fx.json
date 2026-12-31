@@ -1,0 +1,17 @@
+{
+	"attachPoint": "Chest",
+	"loops": true,
+	"fps": 4,
+	"duration": 60,
+	"pixelsPerUnit": 100,
+	"sortingOrder": 40,
+	"shader": {
+		"blocks": [
+			{ "block": "frames" },
+			{ "block": "ramp", "dark": "#10204A", "middle": "#2A6FD6", "light": "#33DDFF" },
+			{ "block": "layer", "image": "block-stripes", "color": "#FFD23F", "scale": 1, "scrollY": 0.25 },
+			{ "block": "rim", "color": "#FFFFFF", "width": 3, "intensity": 0.6 },
+			{ "block": "dissolve", "amount": 0.15, "edgeColor": "#FF3355", "scale": 6 }
+		]
+	}
+}

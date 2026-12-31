@@ -785,6 +785,14 @@ namespace Lokr.Studio
 			{
 				SharpPixels.NeedsApi(ModRoot);
 			}
+			if (BundleShaders.In(written))
+			{
+				BundleShaders.NeedsApi(ModRoot);
+			}
+			if (BlockShaders.In(written))
+			{
+				BlockShaders.NeedsApi(ModRoot);
+			}
 			Touch(new[] { path });
 			return null;
 		}

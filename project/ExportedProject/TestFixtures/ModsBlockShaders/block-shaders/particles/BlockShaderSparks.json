@@ -1,0 +1,26 @@
+{
+	"attachPoint": "Chest",
+	"systems": [
+		{
+			"name": "Star light",
+			"burst": 1,
+			"speed": 0,
+			"size": 2,
+			"lifetime": 60,
+			"duration": 60,
+			"color": "#FFFFFF",
+			"sortingOrder": 40,
+			"shape": { "radius": 0.0001 },
+			"renderer": {
+				"texture": "fx-soft-light",
+				"blend": "additive",
+				"shader": {
+					"blocks": [
+						{ "block": "mask", "shape": "image", "image": "block-star", "softness": 0.2 },
+						{ "block": "ramp", "dark": "#2A0E4A", "middle": "#8E44FF", "light": "#E6D2FF" }
+					]
+				}
+			}
+		}
+	]
+}

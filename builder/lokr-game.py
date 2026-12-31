@@ -35,7 +35,9 @@ step that failed (--from STEP runs again from that one):
   patches    the data patch list applied (unityless/patches/patches.json, then each --patches list)
   identity   the copy's own name (Legends Moddable): its own saves and settings, never the Steam game's or Steam
              Cloud; the moddable-game marker (also given at once by copy, content and generate, so a half-built copy
-             never runs as the Steam game)
+             never runs as the Steam game); the release it was built from (game/release-version.txt, from the
+             repository's builder/release-version.txt), where the game and Mod Studio read it to tell of a newer
+             release (a copy built without one never asks)
   studio     Mod Studio (the modding program, mod-studio/packages/com.lokr.studio) compiled against the copy's code and
              put beside the game in the copy: game/lokr-mod-studio.exe with its own data folder (the game's files hard
              linked, its own name LokrModding/LoKR Mod Studio, so its own window title, settings, prefs and log, its
@@ -136,6 +138,7 @@ DEV_OPTION = "-dev"
 STEAM_RUNNING = 3
 OTHER_OPTION = 4
 NET_MAJOR = 10
+RELEASE_VERSION = "release-version.txt"
 PATCHER_DLL = os.path.join("patcher", "unityless-patcher.dll")
 CSC_DLL = os.path.join("csc", "lokr-csc.dll")
 WORKSPACE_FILES = ("game", "work", "tools", "game-build-state.json", "play-moddable.cmd", "play-moddable.sh", "steam-launch.sh", "play-studio.cmd",
@@ -734,7 +737,11 @@ class GameBuild(UNITY_BUILDER.Build):
         return True
 
     def step_identity(self):
-        return self.name_copy()
+        if not self.name_copy():
+            return False
+        version = write_release_version(self.copy, release_version())
+        print("  its release: %s" % (version or "none named (a build from a checkout): it never asks for a newer one"))
+        return True
 
     def remove_studio(self):
         """Takes Mod Studio out of the copy (its program, data folder, and the written tutorials and the Examples' art
@@ -883,6 +890,29 @@ class GameBuild(UNITY_BUILDER.Build):
             return True
         shutil.rmtree(rip)
         return True
+
+
+def release_version(folder=None):
+    """The release this builder came with (the release-version.txt in its folder, or folder: its first line,
+    MAJOR.MINOR.PATCH, which the exporter writes from the changelog), or None (a builder run from a checkout, or a file
+    that isn't a version)."""
+    path = os.path.join(folder or HERE, RELEASE_VERSION)
+    lines = read_text(path).strip().splitlines() if os.path.isfile(path) else []
+    first = lines[0].strip() if lines else ""
+    return first if re.fullmatch(r"\d+\.\d+\.\d+", first) else None
+
+
+def write_release_version(copy, version):
+    """Puts the release beside the copy's programs (game/release-version.txt), where the game and Mod Studio read it to
+    tell of a newer release; without one, takes away any an older build left. The version written, or None."""
+    path = os.path.join(copy, RELEASE_VERSION)
+    if version is None:
+        if os.path.exists(path):
+            os.remove(path)
+        return None
+    with open(path, "w") as f:
+        f.write(version + "\n")
+    return version
 
 
 def copy_tree(source, target, skip=()):

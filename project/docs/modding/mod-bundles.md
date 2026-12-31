@@ -6,7 +6,8 @@ asset bundle:
 - particle effects;
 - unit models;
 - animated scenery, new battlefield or map prefabs;
-- any other prefab.
+- any other prefab;
+- shaders of your own (`shader-presets.md`, "Shaders from your own bundle").
 
 ```
 Mods/my-mod/bundles/Linux/scenario.my-mod
@@ -23,7 +24,8 @@ Mods/my-mod/bundles/Windows/scenario.my-mod
   a warning, and its other content still loads.
 - **File:** the game bundle its assets belong to, a dot, and a name of its own. Use your mod id:
   `scenario.my-mod`. The game bundles are `images`, `scenario`, `stuff`, `sounds`, `templates`,
-  `units` and `spritesheets`.
+  `units` and `spritesheets`; a bundle of only your own shaders and materials is `shaders.my-mod` (content API
+  3.27, `shader-presets.md`, "Shaders from your own bundle").
   - The name must be the bundle's name in Unity (the name it was built with), not just the file
     name: two loaded bundles can't share one. A bundle named exactly like a game bundle
     (`scenario`) can't load beside the game's own, and is refused.

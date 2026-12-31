@@ -189,15 +189,8 @@ namespace Lokr.Studio.Effects
 					case "pixelsPerUnit" when value is double ppu && ppu > 0:
 						pixelsPerUnit = ppu;
 						continue;
-					case "shader" when value is ArtJsonObject shader && shader.Get("preset") is string preset:
-						if (preset != "none")
-						{
-							draft.Shader = new LookShader { Preset = preset };
-							foreach (string setting in shader.Keys.Where(k => k != "preset"))
-							{
-								draft.Shader.Values[setting] = Text(shader.Values[setting]);
-							}
-						}
+					case "shader" when value is ArtJsonObject shader && (shader.Get(ShaderPresetSpec.PresetKey) is string || shader.Get(ShaderPresetSpec.BundleKey) is string || shader.Get(ShaderPresetSpec.BlocksKey) is List<object>):
+						draft.Shader = LookShader.Read(shader);
 						continue;
 					case "template" when draft.Kind == LookKind.Projectile && value is string template && template.Length > 0:
 						draft.Template = template;
@@ -376,14 +369,14 @@ namespace Lokr.Studio.Effects
 					}
 				}
 			}
-			if (draft.Shader != null && !string.IsNullOrEmpty(draft.Shader.Preset) && draft.Shader.Preset != "none")
+			if (draft.Shader != null && draft.Shader.Written)
 			{
 				root.Set("shader", LookStages.ShaderJson(draft.Shader));
 			}
 			return ArtJson.Write(root);
 		}
 
-		/// <summary>Writes a look's settings into its folder (made when missing; the other kind's file taken out), only when the text changed, its mod's gameApi raised when it says Sharp pixels (SharpPixels.NeedsApi); the file's full path, and whether it was written.</summary>
+		/// <summary>Writes a look's settings into its folder (made when missing; the other kind's file taken out), only when the text changed, its mod's gameApi raised when it says Sharp pixels (SharpPixels.NeedsApi), draws a shader of its bundles (BundleShaders.NeedsApi) or the building-block shader (BlockShaders.NeedsApi); the file's full path, and whether it was written.</summary>
 		public static (string path, bool written) Save(string modRoot, LookDraft draft)
 		{
 			if (!ValidName(draft.Name))
@@ -403,6 +396,14 @@ namespace Lokr.Studio.Effects
 			if (SharpPixels.In(text))
 			{
 				SharpPixels.NeedsApi(modRoot);
+			}
+			if (BundleShaders.In(text))
+			{
+				BundleShaders.NeedsApi(modRoot);
+			}
+			if (BlockShaders.In(text))
+			{
+				BlockShaders.NeedsApi(modRoot);
 			}
 			return (path, written);
 		}

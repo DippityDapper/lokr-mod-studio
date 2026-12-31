@@ -1,0 +1,6 @@
+{
+  "id" : "block-shaders",
+  "name" : "Block shaders",
+  "version" : "0.1.0",
+  "gameApi" : "3.28"
+}

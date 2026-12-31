@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Lokr.Studio
 {
-	/// <summary>The mods in the folder the program keeps them in (StudioMods.In): a card for each with its name, id, version, characters and any problem, and Open; New mod, Import older mods (ImportPage) and Change folder above them; under them what to do next (open a mod, the tutorials, the folder on the computer), so a short list doesn't leave an empty page.</summary>
+	/// <summary>The mods in the folder the program keeps them in (StudioMods.In): a card for each with its name, id, version, characters and any problem, and Open; New mod, Import older mods (ImportPage) and Change folder above them, and under those the line telling of a newer release when there is one (UpdateNoticeCard); under them what to do next (open a mod, the tutorials, the folder on the computer), so a short list doesn't leave an empty page.</summary>
 	public sealed class ModsPage : StudioPage
 	{
 		private readonly string folder;
@@ -38,6 +38,7 @@ namespace Lokr.Studio
 			UiAnchors.Register("mods.change_folder", Ui.Button(head.transform, StudioText.Get("mods.change_folder"), () => app.Show(new FolderPage(folder)), ButtonKind.Plain));
 			UiAnchors.Register("mods.import", Ui.Button(head.transform, StudioText.Get("import.button"), () => app.Show(new ImportPage(folder)), ButtonKind.Plain)).name = "Import older mods";
 			UiAnchors.Register("mods.new_mod", Ui.Button(head.transform, StudioText.Get("mods.new_mod"), () => app.ShowDialog(new NewModDialog(folder)), ButtonKind.Primary));
+			UpdateNoticeCard.Add(column.transform);
 			List<StudioMod> mods = StudioMods.In(folder);
 			if (mods.Count == 0)
 			{

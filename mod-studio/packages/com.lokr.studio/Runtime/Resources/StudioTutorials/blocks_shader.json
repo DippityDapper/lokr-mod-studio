@@ -1,0 +1,191 @@
+{
+  "group": "effects",
+  "order": 3,
+  "title": "tutorial.blocks_shader.title",
+  "summary": "tutorial.blocks_shader.summary",
+  "written": "docs/tutorials/58-building-block-shaders.md",
+  "next": "quick_fight",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.blocks_shader.intro.title",
+      "text": "tutorial.blocks_shader.intro.text",
+      "copy": "docs/tutorials/art/arcane-burst"
+    },
+    {
+      "id": "effects",
+      "title": "tutorial.blocks_shader.effects.title",
+      "text": "tutorial.blocks_shader.effects.text",
+      "words": {
+        "effects": "mod.effects",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.effects",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "EffectsScreen"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "new_effect",
+      "title": "tutorial.blocks_shader.new_effect.title",
+      "text": "tutorial.blocks_shader.new_effect.text",
+      "words": {
+        "new_effect": "effects.list.new_effect"
+      },
+      "anchor": "effects.new_effect",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "NewLookDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.blocks_shader.where",
+      "where_anchors": [
+        "mod.effects",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "make_art",
+      "title": "tutorial.blocks_shader.make_art.title",
+      "text": "tutorial.blocks_shader.make_art.text",
+      "words": {
+        "browse": "picker.browse",
+        "make": "effects.new.make"
+      },
+      "anchor": "new_look.make",
+      "done": {
+        "event": "look.made"
+      },
+      "where": "tutorial.blocks_shader.where_art",
+      "where_anchors": [
+        "effects.new_effect"
+      ],
+      "clear": [
+        "new_look.art"
+      ]
+    },
+    {
+      "id": "shader",
+      "title": "tutorial.blocks_shader.shader.title",
+      "text": "tutorial.blocks_shader.shader.text",
+      "words": {
+        "blocks": "effects.shader.blocks"
+      },
+      "anchor": "effects.shader",
+      "done": {
+        "event": "shader.blocks"
+      },
+      "where": "tutorial.blocks_shader.where",
+      "where_anchors": [
+        "effects.new_effect",
+        "mod.effects"
+      ]
+    },
+    {
+      "id": "preset",
+      "title": "tutorial.blocks_shader.preset.title",
+      "text": "tutorial.blocks_shader.preset.text",
+      "words": {
+        "burning": "blocks.preset.burning"
+      },
+      "anchor": "effects.blocks.presets",
+      "done": {
+        "event": "shader.blocks_preset"
+      },
+      "where": "tutorial.blocks_shader.where_blocks",
+      "where_anchors": [
+        "effects.shader",
+        "mod.effects"
+      ]
+    },
+    {
+      "id": "tune",
+      "title": "tutorial.blocks_shader.tune.title",
+      "text": "tutorial.blocks_shader.tune.text",
+      "anchor": "effects.blocks.first",
+      "done": {
+        "event": "shader.block_changed"
+      },
+      "where": "tutorial.blocks_shader.where_blocks",
+      "where_anchors": [
+        "effects.shader",
+        "mod.effects"
+      ]
+    },
+    {
+      "id": "add",
+      "title": "tutorial.blocks_shader.add.title",
+      "text": "tutorial.blocks_shader.add.text",
+      "words": {
+        "add": "blocks.add",
+        "layer": "blocks.block.layer"
+      },
+      "anchor": "effects.blocks.add",
+      "done": {
+        "event": "shader.block_added"
+      },
+      "where": "tutorial.blocks_shader.where_blocks",
+      "where_anchors": [
+        "effects.shader",
+        "mod.effects"
+      ]
+    },
+    {
+      "id": "picture",
+      "title": "tutorial.blocks_shader.picture.title",
+      "text": "tutorial.blocks_shader.picture.text",
+      "words": {
+        "pick": "blocks.picture.pick",
+        "own": "blocks.picture.own"
+      },
+      "anchor": "effects.blocks.picture",
+      "done": {
+        "event": "shader.block_changed"
+      },
+      "where": "tutorial.blocks_shader.where_layer",
+      "where_anchors": [
+        "effects.blocks.add",
+        "effects.shader"
+      ]
+    },
+    {
+      "id": "switch",
+      "title": "tutorial.blocks_shader.switch.title",
+      "text": "tutorial.blocks_shader.switch.text",
+      "words": {
+        "switch_off": "blocks.switch_off"
+      },
+      "anchor": "effects.blocks.switch",
+      "done": {
+        "event": "shader.block_switched"
+      },
+      "where": "tutorial.blocks_shader.where_blocks",
+      "where_anchors": [
+        "effects.shader",
+        "mod.effects"
+      ]
+    },
+    {
+      "id": "elsewhere",
+      "title": "tutorial.blocks_shader.elsewhere.title",
+      "text": "tutorial.blocks_shader.elsewhere.text"
+    }
+  ]
+}

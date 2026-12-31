@@ -656,7 +656,7 @@ namespace Lokr.Studio.Effects
 			}
 		}
 
-		/// <summary>Writes a particle effect's file (only when its text changed), its mod's gameApi raised when it says Sharp pixels (SharpPixels.NeedsApi); its full path and whether it was written.</summary>
+		/// <summary>Writes a particle effect's file (only when its text changed), its mod's gameApi raised when it says Sharp pixels (SharpPixels.NeedsApi), draws a shader of its bundles (BundleShaders.NeedsApi) or the building-block shader (BlockShaders.NeedsApi); its full path and whether it was written.</summary>
 		public static (string path, bool written) Save(string modRoot, ParticleDraft draft)
 		{
 			string text = draft.Text();
@@ -664,6 +664,14 @@ namespace Lokr.Studio.Effects
 			if (SharpPixels.In(text))
 			{
 				SharpPixels.NeedsApi(modRoot);
+			}
+			if (BundleShaders.In(text))
+			{
+				BundleShaders.NeedsApi(modRoot);
+			}
+			if (BlockShaders.In(text))
+			{
+				BlockShaders.NeedsApi(modRoot);
 			}
 			return saved;
 		}

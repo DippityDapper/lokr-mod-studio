@@ -504,7 +504,7 @@ shipped name replaces it.
   `fx.json` settings, all optional: `attachPoint` (default `Chest`; a leading `#` is dropped),
   `detached`, `duration`, `loops`, `fps`, `pixelsPerUnit` (default 100), `sortingOrder`
   (default 20: in front of the unit it is on, "Draw order" below), `createEvent`, `castCreateEvent`, `removeEvent`, `finishEvent`, `soundId`, `shader` (a shader
-  preset its sprites draw with: `shader-presets.md`), `particles` (a particle effect's name, or a list of them,
+  preset, building blocks or a bundle's shader its sprites draw with: `shader-presets.md`), `particles` (a particle effect's name, or a list of them,
   shown with the frames at the same attach point and events: `particles.md`), `shake` and `holdsTurn` (below),
   `stages` (below), `filter` (`"point"` or `"smooth"`: "Sharp pixels"; without it, as its mod says).
   - A looping effect ends once its `removeEvent` comes (before 2026-12-28 its last frame stayed on the unit).

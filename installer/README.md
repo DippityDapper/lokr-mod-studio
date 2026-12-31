@@ -36,7 +36,10 @@ Players' steps: `docs/release/players.md`; modders': `docs/release/install.md`.
   copies itself into `<workspace>/installer/`, and on Windows adds **LoKR Moddable** to Apps and features (uninstalling
   there runs that copy with `--window uninstall`: the window, on its uninstall question).
 - **Ends** with "Press Play in Steam", LoKR Mod Studio's shortcut, and buttons to open Mod Studio or the Mods folder.
-- **Run again:** updates (the builder rebuilds what changed; `game/Mods` is kept), or uninstalls.
+- **Run again:** updates (the builder rebuilds what changed; `game/Mods` is kept), or uninstalls. The copy names its
+  release in `game/release-version.txt` (the builder's identity step, from the release's `builder/release-version.txt`),
+  so the game's title screen and Mod Studio tell players when a newer release is out (`docs/release/players.md`,
+  "Updating"); a local test build names none and never asks.
 - **Uninstall** (`lokr-game.py uninstall --yes`, Steam closed first): Steam's Play put back (only an option starting
   this workspace's copy), the shortcuts and the workspace's own files removed (the copy, `work/`, the launchers, the
   fetched AssetRipper; nothing else in the folder), `game/Mods` kept unless empty (`--delete-mods`); then the

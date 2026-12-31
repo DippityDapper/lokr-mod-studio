@@ -111,13 +111,14 @@ tools/play-linux.sh             # play it in a 1600x900 window (--log-buttons lo
   boot scene the shipped player has (`Assets/Scenes/GameScenes/KRLegendsMetaGame.unity`, which loads
   everything else from the `scenes` bundle); the Windows bundles are removed from the output. 661 MB.
 - **Our own bundle** (2026-12-24, `OwnBundle`; `docs/modding/shader-presets.md`): `lokr-modding`, only our work
-  (the shader presets' shaders and materials, particle materials, effect prefabs, interface pieces), built by
+  (the shader presets' and building-block shader's shaders and materials, particle materials, effect prefabs, interface pieces), built by
   `tools/own-bundle.sh build` into the tracked `own-bundle/Linux` and `own-bundle/Windows` and checked against the
   game's files by `tools/own-bundle.sh check`. The player build copies the Linux one in beside the game's bundles
   (`StreamingAssets/AssetBundles/Linux/lokr-modding`) and the game loads it at start; the no-Unity copy gets the
   Windows one (the no-Unity builder's copy step, `tools/lokr-game.py`). `-presetshow` (with `-mods` the test mod
   `TestFixtures/ModsShaderPresets` and `-capture DIR`) plays a fight with every preset on a unit and an effect (warp
-  only on an effect), and sees the warp bend the battlefield and a multiply particle darken it.
+  only on an effect), and sees the warp bend the battlefield and a multiply particle darken it; `-blockshadershow`
+  (with `TestFixtures/ModsBlockShaders`) does the same for the building-block shader.
 - **Saves (L7):** the player is built with product name "Legends Linux"
   (`LinuxPlayerBuild.ProductName`; the project setting stays "Legends"), so its saves and settings
   are in `~/.config/unity3d/IronhideGameStudio/Legends Linux`, apart from the Editor's

@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Lokr.Studio
 {
-	/// <summary>The program: started in its own scene (Studio), it builds the window from the theme in the language in use (StudioText; a bar with the program's name, the page's title, the game link's status and the Settings button (the language among them), the page below it, dialogs over it; all laid out again when the language changes), opens the first page (the mods in the folder used last, else in a moddable copy of the game its Mods folder, else the choice of folder), links to the running game (Link, pumped each frame, with unsaved changes live in it: Live) and, with -capture DIR, takes a picture of each screen and quits (StudioCapture; the link isn't started then, so the bar says no game runs).</summary>
+	/// <summary>The program: started in its own scene (Studio), it builds the window from the theme in the language in use (StudioText; a bar with the program's name, the page's title, the game link's status and the Settings button (the language among them), the page below it, dialogs over it; all laid out again when the language changes), opens the first page (the mods in the folder used last, else in a moddable copy of the game its Mods folder, else the choice of folder), starts telling of a newer release (UpdateNotice), links to the running game (Link, pumped each frame, with unsaved changes live in it: Live) and, with -capture DIR, takes a picture of each screen and quits (StudioCapture; the link isn't started then, so the bar says no game runs).</summary>
 	public sealed class StudioApp : MonoBehaviour
 	{
 		/// <summary>The program's scene, the one its player starts in.</summary>
@@ -192,6 +192,7 @@ namespace Lokr.Studio
 				return;
 			}
 			Link.Start();
+			UpdateNotice.Begin(this);
 			string folder = StudioSettings.ModsFolder;
 			if (folder == null)
 			{

@@ -1,0 +1,20 @@
+ManifestFileVersion: 0
+CRC: 394374466
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: 1c4276e363a5d5635461655e6b43b6d5
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 5651999fa58938ac55fc849c3d2539bc
+HashAppended: 0
+ClassTypes:
+- Class: 21
+  Script: {instanceID: 0}
+- Class: 48
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Assets/Tests/Fixtures/ModBundles/BundleShaders/FixtureStripes.shader
+- Assets/Tests/Fixtures/ModBundles/BundleShaders/fixture-stripes.mat
+Dependencies: []

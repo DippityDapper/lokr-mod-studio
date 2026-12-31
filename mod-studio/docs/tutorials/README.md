@@ -71,6 +71,8 @@ them.
 | [39. Particles and copies of the game's effects](39-particles-and-variants.md) | Particle effects, and recoloured copies of the game's effects and projectiles | 15 minutes |
 | [55. Rays, lightning and shots made of particles](55-rays-lightning-and-particle-shots.md) | A ray of your own picture from the caster to the target, a lightning in your colours, a particle effect flying alone, a projectile drawn once where the game's draws itself three times | 15 minutes |
 | [56. Layered particle effects](56-layered-particles.md) | A particle effect of layers (a glow, sparks, smoke), sizes and colours over their life, a sprite sheet, and the glow as a stage | 20 minutes |
+| [57. A shader of your own, with Unity](57-own-shader-with-unity.md) | A shader you write and build with Unity 2020.3.18f1 into your mod's bundles for Linux and Windows, picked on the effects screen (From your bundle) for a look, a particle layer or a body, its colours and numbers set | 30 minutes |
+| [58. Building-block shaders, no Unity](58-building-block-shaders.md) | An effect drawn with the game's shader of stacked blocks (dissolve, colour ramps, rim glow, picture layers moving through it, masks, blends, warps): a ready stack, its blocks tuned, ordered and switched off, on a projectile, a particle layer or a body too | 15 minutes |
 
 ## Trying it
 
@@ -149,6 +151,7 @@ Twenty guided tutorials run inside Mod Studio, step by step, each naming its wri
 | Effects | Effects: the arcane bolt | [38](38-effects-and-projectiles.md) |
 | | Rays, lightning and particle shots | [55](55-rays-lightning-and-particle-shots.md) |
 | | Effects: layered particles and stages | [56](56-layered-particles.md) |
+| | Effects: building-block shaders | [58](58-building-block-shaders.md) |
 | Testing | A quick fight | [40](40-quick-fight.md) |
 | | Try it in the game | [21](21-link-to-the-game.md) to [24](24-test-profiles.md) |
 | | Add to the game's menus and settings | [51](51-adds-to-the-game.md) |

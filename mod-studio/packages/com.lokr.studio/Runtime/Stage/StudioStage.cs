@@ -184,6 +184,9 @@ namespace Lokr.Studio
 		/// <summary>How fast a cast plays (1: the game's speed).</summary>
 		public float CastSpeed = 1f;
 
+		/// <summary>Whether the effects shown on it play their own sounds as the game's do (each part's sound group as it is made, a mod's stage shown later as it shows) through the fight box's sounds (FightSounds): the quick fight's stage; the other stages are silent.</summary>
+		public bool EffectSounds;
+
 		/// <summary>A stage drawn into a texture of this size, in a scene of its own, with the rules' board of tiles, its units from this content (the game's bundles are loaded when they aren't).</summary>
 		public static StudioStage Create(StudioContent content, int width, int height)
 		{

@@ -111,7 +111,7 @@ namespace Lokr.Studio
 		}
 	}
 
-	/// <summary>An effect playing on the stage: the game's own effect (an FXMega, the game's or a mod's built from its frames) on a unit's attach points or at a place, silent; as a cast effect it takes its unit's animation events as they come (AbilityStart, AbilityAction, AbilityEnd: its stages one after another, ended with the ability as in the fight), unless none of its parts waits for one (an effect put on a place, starting on start), else it starts at once as a hit's does; taken away once none of its parts shows (a cast effect's once it is finished too, so a stage waiting for a later moment still shows), or when its time is up.</summary>
+	/// <summary>An effect playing on the stage: the game's own effect (an FXMega, the game's or a mod's built from its frames) on a unit's attach points or at a place, its sounds played as the game plays them (each part's sound group as it is made and stopped as it is removed, a cast effect's as its unit's sounds say, a mod's stage shown later as it shows) on a stage that plays them (StudioStage.EffectSounds: the quick fight's, through FightSounds), silent on the others; as a cast effect it takes its unit's animation events as they come (AbilityStart, AbilityAction, AbilityEnd: its stages one after another, ended with the ability as in the fight), unless none of its parts waits for one (an effect put on a place, starting on start), else it starts at once as a hit's does; taken away once none of its parts shows (a cast effect's once it is finished too, so a stage waiting for a later moment still shows), or when its time is up.</summary>
 	public sealed class StageLook : MonoBehaviour
 	{
 		/// <summary>How long an effect stays at most, in seconds (one that loops waits for an event that may never come).</summary>
@@ -126,6 +126,12 @@ namespace Lokr.Studio
 		private bool started;
 
 		private bool everShown;
+
+		private readonly Dictionary<FXMegaComponentAction, string> sounds = new Dictionary<FXMegaComponentAction, string>();
+
+		private readonly HashSet<FXMegaComponentAction> soundsAwaitingRemove = new HashSet<FXMegaComponentAction>();
+
+		private readonly Dictionary<FXComponentDelayed, (FXMegaComponentAction action, string sound, bool played)> delayedSounds = new Dictionary<FXComponentDelayed, (FXMegaComponentAction, string, bool)>();
 
 		/// <summary>The effect's name.</summary>
 		public string Effect { get; private set; }
@@ -204,8 +210,15 @@ namespace Lokr.Studio
 			Effect = effect;
 			actor = on;
 			mega = GetComponent<FXMegaComponent>();
+			SoundConfig own = asCast && on != null ? on.Definition?.soundConfig : null;
 			foreach (FXMegaComponentAction action in mega.actions ?? new List<FXMegaComponentAction>())
 			{
+				string group = action.SoundGroup;
+				string sound = group.Length == 0 ? null : own != null ? own.ClipFor(group, group) : group;
+				if (!string.IsNullOrWhiteSpace(sound))
+				{
+					sounds[action] = sound.Trim();
+				}
 				action.soundId = null;
 			}
 			if (Stage != null && GetComponent<FXMegaShakeCamera>() != null)
@@ -241,6 +254,7 @@ namespace Lokr.Studio
 			if (controller != null)
 			{
 				controller.StartFX(container);
+				SoundsOn("start");
 			}
 			else
 			{
@@ -269,19 +283,91 @@ namespace Lokr.Studio
 				return;
 			}
 			Sent.Add(eventId);
+			bool live = !mega.IsFinished;
 			mega.HandleEvent(eventId);
+			if (live)
+			{
+				SoundsOn(eventId);
+			}
 			if (cast && eventId == "AbilityEnd")
 			{
 				mega.EndWithAbility();
+				foreach (FXMegaComponentAction waiting in soundsAwaitingRemove.ToList())
+				{
+					StopSounds(waiting);
+				}
 			}
 			NoTurnTicksInParts();
+		}
+
+		/// <summary>Plays the sounds of the actions an event makes and stops those of the actions it removes, as the game's actions do (FXMegaComponentAction.HandleEvent), on a stage that plays effects' sounds.</summary>
+		private void SoundsOn(string eventId)
+		{
+			if (Stage == null || !Stage.EffectSounds || mega == null)
+			{
+				return;
+			}
+			foreach (FXMegaComponentAction action in mega.actions ?? new List<FXMegaComponentAction>())
+			{
+				if (action == null)
+				{
+					continue;
+				}
+				if (eventId == action.createEventId)
+				{
+					if (sounds.TryGetValue(action, out string sound))
+					{
+						Lokr.Studio.Sounds.FightSounds.Play(sound);
+						if (!string.IsNullOrEmpty(action.removeEventId))
+						{
+							soundsAwaitingRemove.Add(action);
+						}
+					}
+				}
+				else if (eventId == action.removeEventId)
+				{
+					StopSounds(action);
+				}
+			}
+		}
+
+		/// <summary>Stops an action's sound and the sounds of its parts shown later that played, as its parts are removed.</summary>
+		private void StopSounds(FXMegaComponentAction action)
+		{
+			soundsAwaitingRemove.Remove(action);
+			if (Stage == null || !Stage.EffectSounds)
+			{
+				return;
+			}
+			if (sounds.TryGetValue(action, out string sound))
+			{
+				Lokr.Studio.Sounds.FightSounds.Stop(sound);
+			}
+			foreach (KeyValuePair<FXComponentDelayed, (FXMegaComponentAction action, string sound, bool played)> delayed in delayedSounds.Where(d => d.Value.action == action && d.Value.played).ToList())
+			{
+				Lokr.Studio.Sounds.FightSounds.Stop(delayed.Value.sound);
+			}
+		}
+
+		/// <summary>Plays the sound of each of a mod's stages shown later (FXComponentDelayed) once it shows, as the game's does.</summary>
+		private void DelayedSounds()
+		{
+			if (delayedSounds.Count == 0 || Stage == null || !Stage.EffectSounds)
+			{
+				return;
+			}
+			foreach (KeyValuePair<FXComponentDelayed, (FXMegaComponentAction action, string sound, bool played)> delayed in delayedSounds.Where(d => !d.Value.played && d.Key != null && !d.Key.Waiting && d.Key.Showing).ToList())
+			{
+				Lokr.Studio.Sounds.FightSounds.Play(delayed.Value.sound);
+				delayedSounds[delayed.Key] = (delayed.Value.action, delayed.Value.sound, true);
+			}
 		}
 
 		private bool cast;
 
 		private readonly HashSet<FXComponent> partsSeen = new HashSet<FXComponent>();
 
-		/// <summary>Turns off the game's turn tickers in the parts its actions made since it last looked (StageLooks.NoTurnTicks: a hit's GenericHitFX, made on its unit as the effect starts, asked the game for a stage of its own each frame), and silences a mod's stage shown later (FXComponentDelayed plays its own sound), as the stage is silent.</summary>
+		/// <summary>Turns off the game's turn tickers in the parts its actions made since it last looked (StageLooks.NoTurnTicks: a hit's GenericHitFX, made on its unit as the effect starts, asked the game for a stage of its own each frame), and takes the sound of a mod's stage shown later off it (FXComponentDelayed plays its own through the game's MasterAudio) to play it on a stage that plays effects' sounds.</summary>
 		private void NoTurnTicksInParts()
 		{
 			if (mega == null)
@@ -299,6 +385,11 @@ namespace Lokr.Studio
 						ShakeFor(part.gameObject);
 						if (part is FXComponentDelayed delayed)
 						{
+							string sound = (delayed.soundId ?? "").Trim();
+							if (sound.Length > 0)
+							{
+								delayedSounds[delayed] = (action, sound, false);
+							}
 							delayed.soundId = null;
 						}
 					}
@@ -309,6 +400,7 @@ namespace Lokr.Studio
 		private void LateUpdate()
 		{
 			NoTurnTicksInParts();
+			DelayedSounds();
 		}
 
 		/// <summary>Takes it away now, its parts with it.</summary>

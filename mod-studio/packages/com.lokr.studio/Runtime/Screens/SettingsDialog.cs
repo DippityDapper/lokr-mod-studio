@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Lokr.Studio
 {
-	/// <summary>The program's settings, opened from the bar's language button: Report a bug first (what it is for, and its button opening the Report a bug dialog, StudioBugReport), then the language of its screens (each language by its own name, Use switching to it at once and remembering it, StudioSettings.Language; a language this computer has no font for says so; the test language listed only while it is in use), then the UI size (UiScale: Auto or a size of one's own, used at once and remembered, StudioSettings.UiSize), then whether the interface makes its sounds (StudioSettings.UiSounds), then whether the system's own file picker is used (FilePicker), then whether test fights start quickly (StudioSettings.QuickTestFights), then what the program is and whose work its look is (the theme's credit). Laid out again (a language or UI size picked), it keeps the place its list was scrolled to.</summary>
+	/// <summary>The program's settings, opened from the bar's language button: Report a bug first (what it is for, and its button opening the Report a bug dialog, StudioBugReport), then the language of its screens (each language by its own name, Use switching to it at once and remembering it, StudioSettings.Language; a language this computer has no font for says so; the test language listed only while it is in use), then the UI size (UiScale: Auto or a size of one's own, used at once and remembered, StudioSettings.UiSize), then whether the interface makes its sounds (StudioSettings.UiSounds), then whether the system's own file picker is used (FilePicker), then whether test fights start quickly (StudioSettings.QuickTestFights), then whether it tells of a newer release (StudioSettings.UpdateNotices), then what the program is and whose work its look is (the theme's credit). Laid out again (a language or UI size picked), it keeps the place its list was scrolled to.</summary>
 	public sealed class SettingsDialog : StudioPage
 	{
 		/// <summary>What the dialog is.</summary>
@@ -43,7 +43,7 @@ namespace Lokr.Studio
 			return false;
 		}
 
-		/// <summary>Lays out the heading; under it, scrolling when the window is too short for them all (Fit, then scrolled to where it was when the dialog was last laid out), the Report a bug section, the Language section with a card for each language (its own name, the file it was read from when it isn't built in, a missing font said, and Use or In use, those buttons all as wide as the widest), the UI size section, the Files section, the Test fights section and the About section; then Close.</summary>
+		/// <summary>Lays out the heading; under it, scrolling when the window is too short for them all (Fit, then scrolled to where it was when the dialog was last laid out), the Report a bug section, the Language section with a card for each language (its own name, the file it was read from when it isn't built in, a missing font said, and Use or In use, those buttons all as wide as the widest), the UI size section, the Sounds, Files, Test fights and Updates sections and the About section; then Close.</summary>
 		public override void Build(RectTransform panel, StudioApp app)
 		{
 			Ui.Text(panel, StudioText.Get("settings.title"), 36f, true);
@@ -84,7 +84,7 @@ namespace Lokr.Studio
 			}
 		}
 
-		/// <summary>The sections the dialog's list holds: Report a bug, Language, UI size, Files, Test fights and About.</summary>
+		/// <summary>The sections the dialog's list holds: Report a bug, Language, UI size, Sounds, Files, Test fights, Updates and About.</summary>
 		private static void Sections(RectTransform panel, StudioApp app)
 		{
 			Report(panel, app);
@@ -130,6 +130,7 @@ namespace Lokr.Studio
 			Sounds(panel, app);
 			Files(panel, app);
 			TestFights(panel, app);
+			Updates(panel, app);
 			Ui.Text(panel, StudioText.Get("settings.about"), 24f, true, "text");
 			Ui.Text(panel, StudioText.Get("settings.version", ("version", Application.version)), 20f, false, "muted");
 			Ui.Text(panel, StudioTheme.Current.Credit, 20f, false, "muted");
@@ -219,6 +220,14 @@ namespace Lokr.Studio
 			Ui.Text(panel, StudioText.Get("settings.test_fights"), 24f, true, "text");
 			Check(panel, StudioText.Get("settings.test_fights.quick"), StudioSettings.QuickTestFights, true, on => StudioSettings.QuickTestFights = on, "Quick test fights", app);
 			Ui.Text(panel, StudioText.Get("settings.test_fights.quick_text"), 20f, false, "muted");
+		}
+
+		/// <summary>The Updates section: Tell me when a newer release is out (a checkbox, on until turned off, remembered: StudioSettings.UpdateNotices, UpdateNotice.Use), and what it does and sends.</summary>
+		private static void Updates(RectTransform panel, StudioApp app)
+		{
+			Ui.Text(panel, StudioText.Get("settings.updates"), 24f, true, "text");
+			Check(panel, StudioText.Get("settings.updates.check"), StudioSettings.UpdateNotices, true, on => UpdateNotice.Use(on, app), "Update notices", app);
+			Ui.Text(panel, StudioText.Get("settings.updates.text"), 20f, false, "muted");
 		}
 
 		/// <summary>A checkbox row of the theme's pictures with its label, calling changed with its new state when clicked (nothing changed, and the dialog saying why, when the settings can't be saved: Changeable); one that can't be used is drawn faded and takes no clicks.</summary>

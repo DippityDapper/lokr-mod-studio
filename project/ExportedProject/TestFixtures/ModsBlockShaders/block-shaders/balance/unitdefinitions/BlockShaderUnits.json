@@ -1,0 +1,14 @@
+{
+	"units": {
+		"BlockShaderUnit": {
+			"InheritsFrom": "OrcWarrior",
+			"shader": {
+				"blocks": [
+					{ "block": "ramp", "dark": "#0B1E3A", "middle": "#3D8FD1", "light": "#E6FBFF", "amount": 0.55 },
+					{ "block": "rim", "color": "#9FE8FF", "width": 5, "intensity": 1.5 },
+					{ "block": "brightness", "amount": 1.1 }
+				]
+			}
+		}
+	}
+}

@@ -484,7 +484,7 @@ namespace Lokr.Studio.Characters
 			return draft;
 		}
 
-		/// <summary>Saves a draft as its mod's files, whole or not at all (ModChange: what it would write checked first, nothing written when the computer won't let it, ModChangeBlocked; what was written put back when a step fails, ModChangeFailed; only what changed is written; a new one's id is kept from now on) and reads it back, so the draft is what the files now hold. A hero off the roster, or an enemy, loses the roster entry it was read with; a portrait taken off loses its picture; a hero's pictures are written at their slots' sizes, and with a painter the slots without one are drawn from its body (and a flipbook body's fight portraits given their own poses when placed). Returns what it wrote.</summary>
+		/// <summary>Saves a draft as its mod's files, whole or not at all (ModChange: what it would write checked first, nothing written when the computer won't let it, ModChangeBlocked; what was written put back when a step fails, ModChangeFailed; only what changed is written; a new one's id is kept from now on) and reads it back, so the draft is what the files now hold; its mod's gameApi raised when a body draws a shader of its bundles (BundleShaders.NeedsApi) or the building-block shader (BlockShaders.NeedsApi). A hero off the roster, or an enemy, loses the roster entry it was read with; a portrait taken off loses its picture; a hero's pictures are written at their slots' sizes, and with a painter the slots without one are drawn from its body (and a flipbook body's fight portraits given their own poses when placed). Returns what it wrote.</summary>
 		public static CharacterFilesOut Save(CharacterDraft draft, ICharacterSource source, IPortraitPainter painter = null)
 		{
 			CharacterFilesOut would = Render(draft, source);
@@ -500,6 +500,14 @@ namespace Lokr.Studio.Characters
 				written = new CharacterFilesOut(true, change);
 				Write(draft, source, written, painter);
 			});
+			if (written != null && written.Written.Values.Any(Effects.BundleShaders.In))
+			{
+				Effects.BundleShaders.NeedsApi(draft.ModRoot);
+			}
+			if (written != null && written.Written.Values.Any(Effects.BlockShaders.In))
+			{
+				Effects.BlockShaders.NeedsApi(draft.ModRoot);
+			}
 			CharacterDraftFiles files = draft.files;
 			string id = draft.Id;
 			string character = files.levelUnits.FirstOrDefault()?.Character;

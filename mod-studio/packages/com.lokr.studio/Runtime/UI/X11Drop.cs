@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Lokr.Studio
 {
 	/// <summary>The X server's drag and drop (XDND, version 5) for the Linux player's window, on an X connection of the program's own (Unity's own never takes drops): the program's window is marked a drop target (XdndAware) whose messages go to a hidden window of this connection (XdndProxy), so a file manager's drag of files and folders reaches the program; each drop's text/uri-list is read and handed over as full paths. It talks XCB, whose errors come back with each answer, never Xlib, as X11Pointer.</summary>
-	public sealed class X11Drop : IDisposable
+	public sealed class X11Drop : ISystemDrop
 	{
 		private const string Xcb = "libxcb.so.1";
 

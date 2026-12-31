@@ -86,6 +86,12 @@ namespace Lokr.Studio
 
 		private ExoSkeletonAnimator animator;
 
+		private ExoSkeletonAnimator[] animators = new ExoSkeletonAnimator[0];
+
+		private StudioStage stage;
+
+		private float framesOwed;
+
 		private float backToIdleAt = -1f;
 
 		private List<StageAnimation> animations = new List<StageAnimation>();
@@ -175,6 +181,7 @@ namespace Lokr.Studio
 			unitView = GetComponent<UnitViewComponent>();
 			master = GetComponent<MasterAnimationController>();
 			animator = GetComponentInChildren<ExoSkeletonAnimator>(true);
+			animators = GetComponentsInChildren<ExoSkeletonAnimator>(true);
 			animator.animationFinishedEvent += Finished;
 			animator.animationEvent += Passed;
 			FlipbookOwn = flipbookOwn;
@@ -578,7 +585,43 @@ namespace Lokr.Studio
 		{
 			if (Playing != Idle && !Dead)
 			{
-				backToIdleAt = Time.time + Hold;
+				backToIdleAt = Time.time + Hold / Speed;
+			}
+		}
+
+		/// <summary>How fast its animations play: its stage's cast speed (StudioStage.CastSpeed, the quick fight's 2× and 4×, as its walks, shots and timings), never slower than the game's.</summary>
+		private float Speed
+		{
+			get
+			{
+				if (stage == null)
+				{
+					stage = GetComponentInParent<StudioStage>();
+				}
+				return stage != null ? Mathf.Max(1f, stage.CastSpeed) : 1f;
+			}
+		}
+
+		/// <summary>Plays its animations faster on a faster stage: each of its body's animators (the game's, which run on each frame's time) run on again within the frame for every whole frame's time it is owed, their events passed on as they come.</summary>
+		private void Faster()
+		{
+			float speed = Speed;
+			if (speed <= 1f)
+			{
+				framesOwed = 0f;
+				return;
+			}
+			framesOwed += speed - 1f;
+			while (framesOwed >= 1f)
+			{
+				framesOwed -= 1f;
+				foreach (ExoSkeletonAnimator running in animators)
+				{
+					if (running != null && running.isActiveAndEnabled && running.IsPlaying)
+					{
+						running.Update();
+					}
+				}
 			}
 		}
 
@@ -601,6 +644,7 @@ namespace Lokr.Studio
 
 		private void LateUpdate()
 		{
+			Faster();
 			if (!KnowsStanding && !Dead)
 			{
 				Figure();

@@ -9,13 +9,13 @@ using UnityEngine;
 
 namespace Lokr.Studio
 {
-	/// <summary>The workbench session's undo and redo: each change remembered as a moment of the character (every value it models, the level shown, the art it watches, its size, what its animations play as), up to MostRemembered; a change of body also keeps a copy of the body's frames as they were (they are written over when new art is read), so undoing it brings the old body back even when it was a folder of frames. Undoing back to the moment last saved makes it saved again.</summary>
+	/// <summary>The workbench session's undo and redo: each change remembered as a moment of the character (every value it models, the level shown, the art it watches, its size, what its animations play as), up to MostRemembered; a change of body also keeps a copy of the body's frames and of its art settings as they were (both are written over when new art is read: the settings keep the scale its frames were written at), so undoing it brings the old body back as it was, at its size, even when it was a folder of frames. Undoing back to the moment last saved makes it saved again.</summary>
 	public sealed partial class WorkbenchSession
 	{
 		/// <summary>The most changes remembered for undo.</summary>
 		public const int MostRemembered = 100;
 
-		/// <summary>One moment of the character: its values, the level shown, the art it watched (and whether a repaint's paint file), its size, what its animations played as (FlipbookChoices.RolesText), how its art was read and drawn (FlipbookChoices.ArtText), its revision, and a copy of its body's frames when they were written over after it.</summary>
+		/// <summary>One moment of the character: its values, the level shown, the art it watched (and whether a repaint's paint file), its size, what its animations played as (FlipbookChoices.RolesText), how its art was read and drawn (FlipbookChoices.ArtText), its revision, and a copy of its body's frames and its art settings' bytes (null: it had none) when they were written over after it.</summary>
 		private sealed class Moment
 		{
 			public CharacterDraft Draft;
@@ -35,6 +35,8 @@ namespace Lokr.Studio
 			public int Revision;
 
 			public string Frames;
+
+			public byte[] ArtSettings;
 		}
 
 		private static int lastRevision;
@@ -153,6 +155,7 @@ namespace Lokr.Studio
 			{
 				deletes.Add(FramesFolder);
 				writes.Add(Path.Combine(FramesFolder, "frame.png"));
+				writes.Add(ArtSettingsPath);
 			}
 			if (target.Size.HasValue && Watcher != null && SizePercent.HasValue && Math.Abs(SizePercent.Value - target.Size.Value) > 0.05 && FlipbookSettingsPath != null)
 			{
@@ -171,7 +174,7 @@ namespace Lokr.Studio
 			return true;
 		}
 
-		/// <summary>Brings a moment back (from: the moment it leaves, given a copy of the body's frames when the body changes): its values, level and size; its body's frames and the art it watched when its body differs.</summary>
+		/// <summary>Brings a moment back (from: the moment it leaves, given a copy of the body's frames when the body changes): its values, level and size; its body's frames, art settings and the art it watched when its body differs (an import of the art left still running ended first, its result dropped).</summary>
 		private void Restore(Moment target, Moment from)
 		{
 			restoring = true;
@@ -180,6 +183,7 @@ namespace Lokr.Studio
 				bool body = !SameBody(Draft.Body, target.Draft.Body) || (watcher?.Importer.Source) != target.ArtSource;
 				if (body)
 				{
+					watcher?.Stop();
 					KeepFrames(from);
 				}
 				Lokr.Studio.Effects.VariantDraft lookBefore = BodyLooks.Of(Draft)?.Clone();
@@ -191,7 +195,9 @@ namespace Lokr.Studio
 					if (target.Frames != null)
 					{
 						PutFrames(target.Frames);
+						PutArtSettings(target.ArtSettings);
 					}
+					SizeWanted = false;
 					watcher = null;
 					ArtReport = null;
 					ArtUpdate = null;
@@ -235,11 +241,15 @@ namespace Lokr.Studio
 		/// <summary>The folder in the mod its own art's frames are written to (assets/units/&lt;its id&gt;Body).</summary>
 		private string FramesFolder => Path.Combine(ModRoot, "assets", "units", Draft.Id + "Body");
 
-		/// <summary>Keeps a copy of the body's frames as they are in the moment held, before a change of body writes over them.</summary>
+		/// <summary>The body's art settings file in the mod (source/studio/art/&lt;its id&gt;Body.json: the scale its frames were written at, its detail and other choices).</summary>
+		private string ArtSettingsPath => FlipbookWriter.ArtSettingsFile(ModRoot, Draft.Id + "Body");
+
+		/// <summary>Keeps a copy of the body's frames and art settings as they are in the moment held, before a change of body writes over them (an import of its art still running ended first, its result dropped).</summary>
 		private void KeepBody()
 		{
 			if (now != null && !restoring)
 			{
+				watcher?.Stop();
 				KeepFrames(now);
 			}
 		}
@@ -259,6 +269,7 @@ namespace Lokr.Studio
 				{
 					CopyFolder(folder, copy);
 				}
+				moment.ArtSettings = File.Exists(ArtSettingsPath) ? File.ReadAllBytes(ArtSettingsPath) : null;
 				moment.Frames = copy;
 			}
 			catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
@@ -289,6 +300,29 @@ namespace Lokr.Studio
 			catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
 			{
 				Debug.LogWarning("STUDIO_WORKBENCH couldn't put the body's frames back: " + exception.Message);
+			}
+		}
+
+		/// <summary>Puts the body's art settings back as a moment kept them (null: the file taken away), so its art read again is written at the scale it had.</summary>
+		private void PutArtSettings(byte[] bytes)
+		{
+			string path = ArtSettingsPath;
+			try
+			{
+				if (bytes == null)
+				{
+					if (File.Exists(path))
+					{
+						File.Delete(path);
+					}
+					return;
+				}
+				Directory.CreateDirectory(Path.GetDirectoryName(path));
+				FlipbookWriter.WriteIfChanged(path, bytes);
+			}
+			catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+			{
+				Debug.LogWarning("STUDIO_WORKBENCH couldn't put the body's art settings back: " + exception.Message);
 			}
 		}
 

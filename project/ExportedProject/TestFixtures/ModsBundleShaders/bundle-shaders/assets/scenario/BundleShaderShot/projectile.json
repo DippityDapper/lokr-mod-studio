@@ -1,0 +1,5 @@
+{
+	"template": "SimpleArrowProjectile",
+	"fps": 12,
+	"shader": { "bundle": "fixture-stripes" }
+}

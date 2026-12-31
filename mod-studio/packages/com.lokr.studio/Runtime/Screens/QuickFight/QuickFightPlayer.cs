@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Lokr.Studio
 {
-	/// <summary>The program's one quick fight stage (StudioStage), made the first time a quick fight shows and kept (hidden while none shows), made again for another content.</summary>
+	/// <summary>The program's one quick fight stage (StudioStage), made the first time a quick fight shows and kept (hidden while none shows), made again for another content; its effects play their own sounds (StudioStage.EffectSounds).</summary>
 	public static class QuickFightStage
 	{
 		/// <summary>The stage's texture width.</summary>
@@ -35,6 +35,7 @@ namespace Lokr.Studio
 			if (stage == null)
 			{
 				stage = StudioStage.Create(content, Width, Height);
+				stage.EffectSounds = true;
 			}
 			stage.gameObject.SetActive(true);
 			return stage;
@@ -565,6 +566,7 @@ namespace Lokr.Studio
 			}
 			if (Stage != null && Fight != null)
 			{
+				Stage.CastSpeed = PlaysAt;
 				Play();
 				Follow(false);
 			}

@@ -1,0 +1,8 @@
+{
+	"units": {
+		"BundleShaderUnit": {
+			"InheritsFrom": "OrcWarrior",
+			"shader": { "bundle": "fixture-stripes", "_StripeColor": "#FF3355", "_Stripes": 5 }
+		}
+	}
+}

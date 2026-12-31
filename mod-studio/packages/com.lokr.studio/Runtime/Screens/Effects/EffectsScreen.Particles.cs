@@ -1029,10 +1029,88 @@ namespace Lokr.Studio
 						return Applied(() => LayerChange(l => l.SetVector(path, numbers.ToArray())));
 					}, 200f, 17f, StudioText.Get("effects.module.vector_hint"));
 					break;
+				case ParticleSettingKind.Name when path == LayerShaderPath:
+					LayerShaderRow(path, label, raw);
+					break;
 				case ParticleSettingKind.Name:
 					TypeName(path, label, raw as string ?? "", typed => null, typed => LayerChange(l => l.SetRaw(path, typed.Trim().Length == 0 ? null : typed.Trim())), StudioText.Get("effects.module.name_hint"));
 					break;
 			}
+		}
+
+		/// <summary>A layer's own shader setting (the game's renderer.shader, particles.md): a shader of the game's by name, or one of the mod's own bundles ({"bundle": ...}, content API 3.27).</summary>
+		public const string LayerShaderPath = "renderer.shader";
+
+		/// <summary>A layer's own shader: a shader of the game's typed by name, with Use building blocks switching to the game's building-block shader and From your bundle to one of the mod's bundles when they hold any (else a line saying where they come from); with blocks, their stack (BlocksSettings, a particle layer's blocks), with a bundle's, its settings (BundleShaderSettings), each with Use the blend's own shader.</summary>
+		private void LayerShaderRow(string path, string label, object raw)
+		{
+			LookShader bundle = raw is ArtJsonObject json ? LookShader.Read(json) : null;
+			if (bundle != null && bundle.IsBlocks)
+			{
+				Note(StudioText.Get("blocks.layer_from"), "text");
+				BlocksSettings("layer shader ", () => session?.Particles?.Layers.ElementAtOrDefault(particleLayer)?.Raw(path) is ArtJsonObject now ? BlockShaders.Read(now) : null, edit => LayerBlocks(path, edit), Ironhide.Legends.Model.Content.ShaderBlockTarget.ParticleLayer);
+				SentenceView.WrapChip(settingsBox, StudioText.Get("effects.bundle_shader.layer_plain"), "text", () => LayerChange(l => l.SetRaw(path, null))).name = "Layer shader plain";
+				return;
+			}
+			if (bundle == null || !bundle.IsBundle)
+			{
+				TypeName(path, label, raw as string ?? "", typed => null, typed => LayerChange(l => l.SetRaw(path, typed.Trim().Length == 0 ? null : typed.Trim())), StudioText.Get("effects.module.name_hint"));
+				UiAnchors.Register("effects.layer.blocks", SentenceView.WrapChip(settingsBox, StudioText.Get("blocks.layer_use"), "text", () =>
+				{
+					LayerChange(l => l.SetRaw(path, BlockShaders.Json(new LookBlock[0])));
+					StudioEvents.Raise("shader.blocks", ("on", "layer"));
+				})).name = "Layer shader blocks";
+				string first = BundleShaders.List(session?.Content, session?.ModRoot).FirstOrDefault()?.Name;
+				if (first == null)
+				{
+					Note(StudioText.Get("effects.bundle_shader.layer_none"));
+					return;
+				}
+				SentenceView.WrapChip(settingsBox, StudioText.Get("effects.bundle_shader.layer_use"), "text", () => LayerChange(l => l.SetRaw(path, LookStages.ShaderJson(new LookShader { Preset = Ironhide.Legends.Model.Content.ShaderPresetSpec.BundleKey, Bundle = first })))).name = "Layer shader from bundle";
+				return;
+			}
+			Note(StudioText.Get("effects.bundle_shader.layer_from"), "text");
+			BundleShaderSettings(bundle, "layer shader ", picked => LayerChange(l => l.SetRaw(path, LookStages.ShaderJson(picked))), (key, value) => LayerShaderValue(path, key, value));
+			SentenceView.WrapChip(settingsBox, StudioText.Get("effects.bundle_shader.layer_plain"), "text", () => LayerChange(l => l.SetRaw(path, null))).name = "Layer shader plain";
+		}
+
+		/// <summary>Changes a layer's building-block shader's blocks (written as the game reads them).</summary>
+		private void LayerBlocks(string path, Action<List<LookBlock>> edit)
+		{
+			List<LookBlock> now = session?.Particles?.Layers.ElementAtOrDefault(particleLayer)?.Raw(path) is ArtJsonObject json ? BlockShaders.Read(json) : null;
+			if (now == null)
+			{
+				return;
+			}
+			edit(now);
+			LayerChange(l => l.SetRaw(path, BlockShaders.Json(now)));
+		}
+
+		/// <summary>Sets one of a layer's bundle shader values (null takes it out) when the game reads it (null), else says why, nothing changed.</summary>
+		private string LayerShaderValue(string path, string key, string value)
+		{
+			LookShader now = session?.Particles?.Layers.ElementAtOrDefault(particleLayer)?.Raw(path) is ArtJsonObject json ? LookShader.Read(json) : null;
+			if (now == null || !now.IsBundle)
+			{
+				return null;
+			}
+			if (value == null)
+			{
+				now.Values.Remove(key);
+			}
+			else
+			{
+				try
+				{
+					Ironhide.Legends.Model.Content.ShaderPresetSpec.Parse(now.Settings().Where(v => v.Key != key).Concat(new[] { new KeyValuePair<string, string>(key, value) }));
+				}
+				catch (FormatException exception)
+				{
+					return StudioText.Sentence(StudioText.Get("effects.typed.shader_refused", ("why", exception.Message)));
+				}
+				now.Values[key] = value;
+			}
+			return Applied(() => LayerChange(l => l.SetRaw(path, LookStages.ShaderJson(now))));
 		}
 
 		/// <summary>More particles where each of the layer's particles dies or is born (sub-emitters): each from one of the mod's other particle effects, what it takes from the particle it comes from, how likely; + Add one.</summary>

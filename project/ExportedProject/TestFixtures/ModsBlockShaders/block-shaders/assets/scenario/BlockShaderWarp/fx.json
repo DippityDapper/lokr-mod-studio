@@ -1,0 +1,12 @@
+{
+	"attachPoint": "Chest",
+	"loops": true,
+	"duration": 60,
+	"pixelsPerUnit": 50,
+	"sortingOrder": 45,
+	"shader": {
+		"blocks": [
+			{ "block": "warp", "pinch": 0.8, "swirl": 0.25, "show": 0.15 }
+		]
+	}
+}

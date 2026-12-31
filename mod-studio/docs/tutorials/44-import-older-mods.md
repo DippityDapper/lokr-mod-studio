@@ -26,8 +26,8 @@ entries and text come with them. You see what each piece becomes before anything
    ![Import older mods on the Mods page](images/t44-mods.png)
 
 2. Click **Pick a folder…** and pick a whole `Mods` folder, or one mod's folder in it. **Pick files…** takes single
-   files too: one hero's units file, one ability, one portrait. On Linux you can also drag folders and files from your
-   file manager onto Mod Studio's window.
+   files too: one hero's units file, one ability, one portrait. You can also drag folders and files from Explorer (on
+   Linux, your file manager) onto Mod Studio's window.
 
    ![Picking what to import](images/t44-pick.png)
 
@@ -94,9 +94,12 @@ characters is drawn in (the old mod changed every unit drawn with it, which a mo
 
 ## When the older mod changes
 
-8. When the author updates an older mod, import its folder again: Mod Studio finds the mod it went into before, and its
-   card says **again into** that mod. Only what changed is written. A file or a text you changed in Mod Studio since
-   is kept as you left it, and the report counts what was kept.
+8. When the author updates an older mod, import it again, from its folder or from wherever you downloaded the new
+   version (a folder of the same name): Mod Studio finds the mod it went into before, and its card says **again into**
+   that mod. Only what changed is written, under the same ids as before (a hero renamed the first time keeps its new
+   id, whatever **Ids the game already has** says now). A file or a text you changed in Mod Studio since is kept as you
+   left it, never overwritten: the report counts what was kept and names the files. To take the author's version of
+   one of them instead, delete that file and import again. A piece the author took out of the mod stays in yours.
 
 The older folder itself is never loaded by the game: it isn't a mod of today (it has no `mod.json`), so nothing loads
 twice. Once you are happy with the import, you can put the older mods away.

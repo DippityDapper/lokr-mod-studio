@@ -829,6 +829,131 @@ namespace Lokr.Studio
 				yield return Shot(folder, "t39-copy-settings", failures);
 			}
 			yield return LayeredGlow(app, folder, raiders, blade, source, failures);
+			yield return BundleShaderPictures(app, folder, raiders, blade, art, pop?.Name, failures);
+			yield return BlockShaderPictures(app, folder, raiders, blade, pop?.Name, failures);
+		}
+
+		/// <summary>The sprites drawn with the game's building-block shader now.</summary>
+		private static List<SpriteRenderer> Blocked()
+		{
+			return UnityEngine.Object.FindObjectsOfType<SpriteRenderer>().Where(r => r.enabled && r.sharedMaterial != null && r.sharedMaterial.shader != null && r.sharedMaterial.shader.name == "LoKR Modding/Blocks").ToList();
+		}
+
+		/// <summary>Tutorial 58's pictures: the arcane burst drawn with the game's building blocks: Draw it with's choices with Building blocks, the stack Burning away starts (three cards with their settings), a picture layer of our spark added (adding light, moving up) with the dissolve's amount typed, and the burst burning away with sparks on the unit hit on the stage.</summary>
+		private static IEnumerator BlockShaderPictures(StudioApp app, string folder, StudioMod raiders, string caster, string burst, Action<int> failures)
+		{
+			if (!Step(burst != null, "the arcane burst for tutorial 58", failures))
+			{
+				yield break;
+			}
+			EffectsScreen screen = EffectsScreen.Open(app, raiders.Root, burst, caster);
+			yield return Until(() => screen.Content != null && screen.Session != null, 30f);
+			screen.Session.Change(d => d.Shader = LookShader.OfBlocks(new LookBlock[0]));
+			yield return Settle(1.0f);
+			RectTransform choice = Chip(app, EffectsScreen.PresetWords(Ironhide.Legends.Model.Content.ShaderPresetSpec.BlocksKey));
+			if (!Step(choice != null, "the look's shader chip says Building blocks", failures))
+			{
+				yield break;
+			}
+			UiAnchors.Reveal(choice);
+			yield return Settle(0.3f);
+			choice.GetComponent<ThemedButton>().onClick.Invoke();
+			yield return Settle(0.3f);
+			Step(screen.OpenPopover != null, "Draw it with's choices open", failures);
+			yield return Shot(folder, "t58-choice", failures);
+			screen.OpenPopover?.Close();
+			yield return Settle(0.2f);
+			ThemedButton burning = app.GetComponentsInChildren<ThemedButton>().FirstOrDefault(b => b.name == "shader preset burning");
+			if (!Step(burning != null, "the ready stack Burning away", failures))
+			{
+				yield break;
+			}
+			burning.onClick.Invoke();
+			yield return Settle(1.0f);
+			Step(screen.Session.Draft.Shader != null && screen.Session.Draft.Shader.Blocks.Count == 3, "Burning away's three blocks", failures);
+			UiAnchors.Reveal(app.GetComponentsInChildren<TMP_InputField>().Where(f => f.name == "Typed shader block 1 amount").Select(f => (RectTransform)f.transform.parent.parent).FirstOrDefault());
+			yield return Settle(0.3f);
+			yield return Shot(folder, "t58-stack", failures);
+			screen.Session.Change(d =>
+			{
+				d.Shader.Blocks[0].Values["amount"] = "0.8";
+				d.Shader.Blocks.Add(new LookBlock { Name = "layer", Values = { ["image"] = "fx-spark", ["mix"] = "add", ["scrollY"] = "0.6" } });
+			});
+			yield return Settle(1.0f);
+			UiAnchors.Reveal(app.GetComponentsInChildren<RectTransform>().FirstOrDefault(r => r.name == "shader block 4 mix"));
+			yield return Settle(0.3f);
+			Step(app.GetComponentsInChildren<RectTransform>().Any(r => r.name == "shader block 4 image"), "the layer's picture chip", failures);
+			yield return Shot(folder, "t58-layer", failures);
+			screen.AsCast = false;
+			yield return null;
+			yield return Until(() => screen.Stage?.Look != null && screen.Stage.Look.Showing && Blocked().Count > 0, 15f);
+			yield return Settle(0.4f);
+			float scale = Time.timeScale;
+			Time.timeScale = 0f;
+			Step(Blocked().Count > 0, "the burst drawn with the building blocks shows on the unit hit on the stage (" + Blocked().Count + " sprites drawn with LoKR Modding/Blocks)", failures);
+			yield return Shot(folder, "t58-stage", failures);
+			Time.timeScale = scale;
+		}
+
+		/// <summary>The sprites drawn with the tutorial's own shader (My Mod/Stripes) now.</summary>
+		private static List<SpriteRenderer> Striped()
+		{
+			return UnityEngine.Object.FindObjectsOfType<SpriteRenderer>().Where(r => r.enabled && r.sharedMaterial != null && r.sharedMaterial.shader != null && r.sharedMaterial.shader.name == "My Mod/Stripes").ToList();
+		}
+
+		/// <summary>Tutorial 57's pictures: the tutorial's own bundle of shaders (art/my-shader/bundles: My Mod/Stripes and its material my-stripes, built for Linux and Windows) put in the mod, the arcane burst drawn with the material: Draw it with's choices ending in From your bundle, the bundle's material and shader to pick, the material's colours and numbers (its stripes made 8), and the burst in its stripes on the unit hit on the stage.</summary>
+		private static IEnumerator BundleShaderPictures(StudioApp app, string folder, StudioMod raiders, string caster, string art, string burst, Action<int> failures)
+		{
+			string bundles = Path.Combine(art, "my-shader", Ironhide.Legends.Model.Content.ModBundles.Folder);
+			if (!Step(burst != null && Directory.Exists(bundles), "the arcane burst and the tutorial's bundles for tutorial 57", failures))
+			{
+				yield break;
+			}
+			CopyFolder(bundles, Path.Combine(raiders.Root, Ironhide.Legends.Model.Content.ModBundles.Folder));
+			EffectsScreen screen = EffectsScreen.Open(app, raiders.Root, burst, caster);
+			yield return Until(() => screen.Content != null && screen.Session != null, 30f);
+			screen.Session.Change(d => d.Shader = new LookShader { Preset = Ironhide.Legends.Model.Content.ShaderPresetSpec.BundleKey, Bundle = "my-stripes" });
+			yield return Settle(1.0f);
+			RectTransform choice = Chip(app, EffectsScreen.PresetWords(Ironhide.Legends.Model.Content.ShaderPresetSpec.BundleKey));
+			if (!Step(choice != null, "the look's shader chip says From your bundle", failures))
+			{
+				yield break;
+			}
+			UiAnchors.Reveal(choice);
+			yield return Settle(0.3f);
+			choice.GetComponent<ThemedButton>().onClick.Invoke();
+			yield return Settle(0.3f);
+			Step(screen.OpenPopover != null, "Draw it with's choices open", failures);
+			yield return Shot(folder, "t57-choice", failures);
+			screen.OpenPopover?.Close();
+			yield return Settle(0.2f);
+			ThemedButton pick = app.GetComponentsInChildren<ThemedButton>().FirstOrDefault(b => b.name == "shader bundle");
+			if (Step(pick != null, "the bundle's shaders and materials chip", failures))
+			{
+				UiAnchors.Reveal((RectTransform)pick.transform);
+				yield return Settle(0.3f);
+				pick.onClick.Invoke();
+				yield return Settle(0.3f);
+				Step(screen.OpenPopover != null, "the bundle's material and shader listed", failures);
+				yield return Shot(folder, "t57-pick", failures);
+				screen.OpenPopover?.Close();
+				yield return Settle(0.2f);
+			}
+			screen.Session.Change(d => d.Shader.Values["_Stripes"] = "8");
+			yield return Settle(0.5f);
+			UiAnchors.Reveal(app.GetComponentsInChildren<TMP_InputField>().Where(f => f.name == "Typed shader _Speed").Select(f => (RectTransform)f.transform.parent.parent).FirstOrDefault());
+			yield return Settle(0.3f);
+			Step(app.GetComponentsInChildren<TMP_InputField>().Any(f => f.name == "Typed shader _Stripes"), "the material's numbers typed", failures);
+			yield return Shot(folder, "t57-values", failures);
+			screen.AsCast = false;
+			yield return null;
+			yield return Until(() => screen.Stage?.Look != null && screen.Stage.Look.Showing && Striped().Count > 0, 15f);
+			yield return Settle(0.2f);
+			float scale = Time.timeScale;
+			Time.timeScale = 0f;
+			Step(Striped().Count > 0, "the striped burst shows on the unit hit on the stage (" + Striped().Count + " sprites drawn with My Mod/Stripes; its look " + (screen.Stage?.Look == null ? "none" : screen.Stage.Look.Effect + (screen.Stage.Look.Showing ? " showing" : " not showing")) + ")", failures);
+			yield return Shot(folder, "t57-stage", failures);
+			Time.timeScale = scale;
 		}
 
 		/// <summary>Tutorial 56's pictures: New particle effect starting from A glow with sparks and smoke (Magic glow), its layers' cards with the sparks picked, their size over their life growing then shrinking (the curve graph), their colour over their life white to blue (the gradient bar) with the arcane burst's frames as their sprite sheet, and the glow on the caster on the stage.</summary>

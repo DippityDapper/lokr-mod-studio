@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Ironhide.Legends.Model.Content;
+using Lokr.Studio.Art;
 
 namespace Lokr.Studio.Effects
 {
@@ -20,25 +21,81 @@ namespace Lokr.Studio.Effects
 		AtStart
 	}
 
-	/// <summary>A shader preset a look draws with (docs/modding/shader-presets.md): its name and the values set, each a number or a colour as "#RRGGBB" or "#RRGGBBAA" text; the rest are the preset's defaults.</summary>
+	/// <summary>A shader a look draws with (docs/modding/shader-presets.md): a preset's name, "bundle" with the name of a shader or material in the mod's own bundles (Bundle, BundleShaders), or "blocks" with the game's building-block shader's blocks (Blocks, BlockShaders), and the values set, each a number or a colour as "#RRGGBB" or "#RRGGBBAA" text; the rest are the preset's defaults (a bundle's: its material's or shader's own).</summary>
 	public sealed class LookShader
 	{
-		/// <summary>The preset's name: glow, outline, dissolve, tint or flash.</summary>
+		/// <summary>The preset's name (glow, outline, dissolve, tint, flash, warp), "bundle" (ShaderPresetSpec.BundleKey) for one of the mod's bundles, or "blocks" (ShaderPresetSpec.BlocksKey) for the building-block shader.</summary>
 		public string Preset = "glow";
 
-		/// <summary>The values set, by the preset's names for them ("color", "width", ...).</summary>
+		/// <summary>For "bundle": the shader's or material's name in the mod's bundles, or null while none is picked (nothing is written then).</summary>
+		public string Bundle;
+
+		/// <summary>The values set, by the preset's names for them ("color", "width", ...) or a bundle shader's property names ("_Color").</summary>
 		public SortedDictionary<string, string> Values = new SortedDictionary<string, string>(StringComparer.Ordinal);
+
+		/// <summary>For "blocks": the building-block shader's blocks, in order (BlockShaders).</summary>
+		public List<LookBlock> Blocks = new List<LookBlock>();
+
+		/// <summary>Whether it is a shader of the mod's own bundles.</summary>
+		public bool IsBundle => Preset == ShaderPresetSpec.BundleKey;
+
+		/// <summary>Whether it is the game's building-block shader.</summary>
+		public bool IsBlocks => Preset == ShaderPresetSpec.BlocksKey;
+
+		/// <summary>A building-block shader of these blocks.</summary>
+		public static LookShader OfBlocks(IEnumerable<LookBlock> blocks)
+		{
+			return new LookShader { Preset = ShaderPresetSpec.BlocksKey, Blocks = blocks.Select(b => b.Clone()).ToList() };
+		}
+
+		/// <summary>Whether a file writes it: a preset but none, a bundle's with its name picked, or the building-block shader (with or without blocks yet).</summary>
+		public bool Written => !string.IsNullOrEmpty(Preset) && Preset != ShaderPresetSpec.NoneName && (!IsBundle || !string.IsNullOrEmpty(Bundle));
+
+		/// <summary>Its settings as the game's ShaderPresetSpec.Parse reads them: "preset" or "bundle" first, then the values.</summary>
+		public IEnumerable<KeyValuePair<string, string>> Settings()
+		{
+			return new[] { IsBundle ? new KeyValuePair<string, string>(ShaderPresetSpec.BundleKey, Bundle ?? "") : new KeyValuePair<string, string>(ShaderPresetSpec.PresetKey, Preset) }.Concat(Values);
+		}
 
 		/// <summary>A copy.</summary>
 		public LookShader Clone()
 		{
-			return new LookShader { Preset = Preset, Values = new SortedDictionary<string, string>(Values, StringComparer.Ordinal) };
+			return new LookShader { Preset = Preset, Bundle = Bundle, Values = new SortedDictionary<string, string>(Values, StringComparer.Ordinal), Blocks = Blocks.Select(b => b.Clone()).ToList() };
 		}
 
-		/// <summary>The preset and its values as one line, for comparing and logs.</summary>
+		/// <summary>The preset (a bundle's with its name) and its values as one line, for comparing and logs.</summary>
 		public override string ToString()
 		{
-			return Preset + string.Concat(Values.Select(v => " " + v.Key + "=" + v.Value));
+			return Preset + (IsBundle ? " " + Bundle : "") + string.Concat(Values.Select(v => " " + v.Key + "=" + v.Value)) + (IsBlocks ? " [" + string.Join("; ", Blocks.Select(b => b.ToString())) + "]" : "");
+		}
+
+		/// <summary>A shader from a file's "shader" object: a preset ("none" is null), a bundle's, with its other settings as text, or the building-block shader with its blocks; null for one that is none of them.</summary>
+		public static LookShader Read(ArtJsonObject shader)
+		{
+			LookShader made;
+			List<LookBlock> blocks = BlockShaders.Read(shader);
+			if (blocks != null)
+			{
+				return new LookShader { Preset = ShaderPresetSpec.BlocksKey, Blocks = blocks };
+			}
+			if (shader?.Get(ShaderPresetSpec.BundleKey) is string bundle)
+			{
+				made = new LookShader { Preset = ShaderPresetSpec.BundleKey, Bundle = bundle };
+			}
+			else if (shader?.Get(ShaderPresetSpec.PresetKey) is string preset && preset != ShaderPresetSpec.NoneName)
+			{
+				made = new LookShader { Preset = preset };
+			}
+			else
+			{
+				return null;
+			}
+			foreach (string key in shader.Keys.Where(k => k != ShaderPresetSpec.BundleKey && k != ShaderPresetSpec.PresetKey))
+			{
+				object value = shader.Values[key];
+				made.Values[key] = value is double number ? number.ToString("R", CultureInfo.InvariantCulture) : value as string ?? ArtJson.Write(value).TrimEnd('\n');
+			}
+			return made;
 		}
 	}
 

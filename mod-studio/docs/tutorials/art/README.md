@@ -30,6 +30,7 @@ Free art to follow the tutorials with. None of it is the game's.
 | `arcane-burst/` | A hit effect's twenty frames: PVFX Foundry's arcane burst, drawn round the middle of its canvas, 66 by 56 pixels (pixel art, as the bolt) | [Tutorials 37](../37-words-icons-and-languages.md), [38](../38-effects-and-projectiles.md) and [56](../56-layered-particles.md) |
 | `laser-beam/` | A ray's eight frames: PVFX Foundry's laser beam, a band 128 by 23 pixels with a flare where it starts | [Tutorial 55](../55-rays-lightning-and-particle-shots.md) |
 | `older-mods/Mods/Bog Pack/` | A made-up older mod in the DLL mod's layout: a hero (`RLHeroes`), an ability (`NewAbilities`), its roster entry, text in English and Spanish, an icon, two portraits drawn from the stand-in hero, three beeps as its sounds, a Lua script and a readme (the two pieces the importer leaves out) | [Tutorial 44](../44-import-older-mods.md) |
+| `my-shader/` | A shader of our own, `My Mod/Stripes` (`MyStripes.shader`: moving stripes over the picture), its material `my-stripes`, the build script `Editor/BuildModBundles.cs`, and the bundle they make, `bundles/Linux/shaders.my-mod` and `bundles/Windows/shaders.my-mod` (built with it in Unity 2020.3.18f1) | [Tutorial 57](../57-own-shader-with-unity.md) |
 | `stand-ins/` | Kenney's male adventurer and robot as PNG frames: only for the tutorials' pictures, where they stand in for the game's own characters | (the pictures) |
 
 The tutorials' pictures are made from these by `tools/tutorial-pictures.sh`.

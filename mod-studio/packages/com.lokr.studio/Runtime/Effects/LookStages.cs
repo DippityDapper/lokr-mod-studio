@@ -219,13 +219,9 @@ namespace Lokr.Studio.Effects
 			{
 				stage.SortingOrder = (int)Math.Round(order);
 			}
-			if (entry.Get("shader") is ArtJsonObject shader && shader.Get("preset") is string preset && preset != "none")
+			if (entry.Get("shader") is ArtJsonObject shader)
 			{
-				stage.Shader = new LookShader { Preset = preset };
-				foreach (string key in shader.Keys.Where(k => k != "preset"))
-				{
-					stage.Shader.Values[key] = shader.Values[key] is double number ? number.ToString("R", CultureInfo.InvariantCulture) : shader.Values[key] as string ?? ArtJson.Write(shader.Values[key]).TrimEnd('\n');
-				}
+				stage.Shader = LookShader.Read(shader);
 			}
 			if (Of("soundId") is string sound && sound.Length > 0)
 			{
@@ -295,7 +291,7 @@ namespace Lokr.Studio.Effects
 				{
 					entry.Set("sortingOrder", (double)stage.SortingOrder.Value);
 				}
-				if (stage.Shader != null && !string.IsNullOrEmpty(stage.Shader.Preset) && stage.Shader.Preset != "none")
+				if (stage.Shader != null && stage.Shader.Written)
 				{
 					entry.Set("shader", ShaderJson(stage.Shader));
 				}
@@ -351,11 +347,22 @@ namespace Lokr.Studio.Effects
 			return made;
 		}
 
-		/// <summary>A shader preset as a file writes it: { "preset", then its values, numbers as numbers }.</summary>
+		/// <summary>A shader as a file writes it: { "preset" (or "bundle" and its name), then its values, numbers as numbers }, or the building-block shader's { "blocks": [...] } (BlockShaders.Json).</summary>
 		public static ArtJsonObject ShaderJson(LookShader shader)
 		{
+			if (shader.IsBlocks)
+			{
+				return BlockShaders.Json(shader.Blocks);
+			}
 			ArtJsonObject made = new ArtJsonObject();
-			made.Set("preset", shader.Preset);
+			if (shader.IsBundle)
+			{
+				made.Set(Ironhide.Legends.Model.Content.ShaderPresetSpec.BundleKey, shader.Bundle);
+			}
+			else
+			{
+				made.Set(Ironhide.Legends.Model.Content.ShaderPresetSpec.PresetKey, shader.Preset);
+			}
 			foreach (KeyValuePair<string, string> value in shader.Values)
 			{
 				made.Set(value.Key, double.TryParse(value.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) ? (object)number : value.Value);

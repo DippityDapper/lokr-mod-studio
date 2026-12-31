@@ -1,11 +1,13 @@
 # lokr-modding: every object (class, name, size, data hash, file@path id)
-# 56 objects (1 AssetBundle, 2 Font, 2 GameObject, 13 Material, 2 ParticleSystem, 2 ParticleSystemRenderer, 10 Shader, 8 Sprite, 14 Texture2D, 2 Transform); compared with 16205 names in 13 game files and the data of 10 game objects of the same class and size
+# 60 objects (1 AssetBundle, 2 Font, 2 GameObject, 15 Material, 2 ParticleSystem, 2 ParticleSystemRenderer, 12 Shader, 8 Sprite, 14 Texture2D, 2 Transform); compared with 16205 names in 13 game files and the data of 10 game objects of the same class and size
 GameObject	fx-glow-burst	67 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@-1201608361769796198
 GameObject	fx-sparkles	63 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@5793966843883246341
 Transform	-	68 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@-5965442605693926431
 Transform	-	68 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@-3848189308192026693
 Material	Font Material	140 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@-3988560968431040959
 Material	Font Material	140 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@4612660674475577479
+Material	blocks-shader	972 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@-4353939614610596452
+Material	blocks-shader-warp	1036 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@2083173562466595708
 Material	particles-additive	144 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@-171606575620703314
 Material	particles-alpha	140 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@3517735925052563805
 Material	particles-multiply	144 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@8109934934209238123
@@ -31,6 +33,8 @@ Texture2D	ui-checkbox-checked	216 bytes	data 2304 bytes sha256 39D8EE91EC962162	
 Texture2D	ui-checkbox-empty	216 bytes	data 2304 bytes sha256 D2FF0F44485B1F7C	CAB-622c1886c9822ca4e0f40847777ce2cc@4230639695696966379
 Texture2D	ui-panel-brown	212 bytes	data 16384 bytes sha256 79C6C1187193DB80	CAB-622c1886c9822ca4e0f40847777ce2cc@3960526785935605975
 Texture2D	ui-panel-grey	212 bytes	data 16384 bytes sha256 FC2C72E4D63C4080	CAB-622c1886c9822ca4e0f40847777ce2cc@-6644853230552381793
+Shader	LoKR Modding/Blocks	32504 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@-6024920585610552282
+Shader	LoKR Modding/Blocks Warp	36128 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@5513298874541533219
 Shader	LoKR Modding/Dissolve	8740 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@1234806795758082689
 Shader	LoKR Modding/Flash	6484 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@-7978016782167522484
 Shader	LoKR Modding/Glow	85920 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@-1204848512818537231
@@ -43,7 +47,7 @@ Shader	LoKR Modding/Tint	6584 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@1517718
 Shader	LoKR Modding/Warp	9808 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@-8521687418794237935
 Font	NotoSans-Bold	631626 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@-2877666869657530109
 Font	NotoSans-Regular	621714 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@5612052408531067323
-AssetBundle	lokr-modding	2992 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@1
+AssetBundle	lokr-modding	3224 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@1
 ParticleSystem	-	7388 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@-1029667765236871081
 ParticleSystem	-	7388 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@8429778885222641008
 ParticleSystemRenderer	-	264 bytes	CAB-622c1886c9822ca4e0f40847777ce2cc@-9092526135257162391

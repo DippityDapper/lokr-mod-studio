@@ -1,0 +1,10 @@
+{
+	"template": "SimpleArrowProjectile",
+	"fps": 12,
+	"shader": {
+		"blocks": [
+			{ "block": "ramp", "dark": "#401000", "middle": "#FF6A00", "light": "#FFE9A0" },
+			{ "block": "blend", "mode": "add" }
+		]
+	}
+}

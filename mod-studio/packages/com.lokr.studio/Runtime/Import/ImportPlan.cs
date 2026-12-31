@@ -79,6 +79,9 @@ namespace Lokr.Studio.Import
 		/// <summary>Whether its mod is to be made (the target folder isn't a mod yet).</summary>
 		public bool NewMod;
 
+		/// <summary>The folder an earlier import of it came from, as the import record of the mod it goes into names it (its own folder, or where it was before its author's update was downloaded again elsewhere), or null when it wasn't imported into that mod before.</summary>
+		public string Earlier;
+
 		/// <summary>The ids it renames (old to new), as decided: units, unique ids and abilities the game or another mod has, with the rename option, and those another mod has with either.</summary>
 		public readonly Dictionary<string, string> Renames = new Dictionary<string, string>(StringComparer.Ordinal);
 

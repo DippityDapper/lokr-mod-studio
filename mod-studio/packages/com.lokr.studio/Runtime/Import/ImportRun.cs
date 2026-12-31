@@ -68,7 +68,7 @@ namespace Lokr.Studio.Import
 		public int Imported;
 	}
 
-	/// <summary>Imports what a plan found, as decided (ImportDecide), a step at a time so the window keeps drawing (Steps, each frame's work kept short) or all at once (All): for each pack its mod (made when new: StudioMods.Create), its ticked pieces put into an output, reskins cut into repaints of the characters' bodies (the game's rig from their view, each part the reskin changed a picture), sounds and repainted bodies given to their units, then every file written through the mod's import record (a file the import wrote and nobody changed since is written again when its piece changed; one changed in the mod since, or the mod's own, is kept and said), text merged into the mod's tables the same way, and the record saved.</summary>
+	/// <summary>Imports what a plan found, as decided (ImportDecide), a step at a time so the window keeps drawing (Steps, each frame's work kept short) or all at once (All): for each pack its mod (made when new: StudioMods.Create), its ticked pieces put into an output, reskins cut into repaints of the characters' bodies (the game's rig from their view, each part the reskin changed a picture), sounds and repainted bodies given to their units, then every file written through the mod's import record (a file the import wrote and nobody changed since is written again when its piece changed; one changed in the mod since, or the mod's own, is kept and said), text merged into the mod's tables the same way, what each of the pack's ids became noted (an import of it again keeps them), and the record saved.</summary>
 	public sealed class ImportRun
 	{
 		/// <summary>How long one step works before the window draws again, in milliseconds.</summary>
@@ -204,6 +204,8 @@ namespace Lokr.Studio.Import
 				{
 					mod.result.Replaces.AddRange(item.UnitIds.Where(pack.ReplacesUnits.Contains));
 				}
+				List<ImportItem> takenItems = pack.Items.Where(i => i.Taken).ToList();
+				mod.record.SetIds(pack.Folder, takenItems.SelectMany(i => i.UnitIds).Concat(takenItems.Where(i => i.Kind == ImportKind.Units).SelectMany(i => i.Heroes)).Concat(takenItems.SelectMany(i => i.AbilityIds)).Distinct().Select(id => new KeyValuePair<string, string>(id, ImportDecide.Renamed(pack, id))));
 				foreach (ImportItem item in pack.Items.Where(i => i.Taken && i.Kind == ImportKind.Abilities))
 				{
 					mod.result.Abilities.AddRange(item.AbilityIds.Where(a => !pack.ReplacesAbilities.Contains(a)).Select(a => ImportDecide.Renamed(pack, a)));

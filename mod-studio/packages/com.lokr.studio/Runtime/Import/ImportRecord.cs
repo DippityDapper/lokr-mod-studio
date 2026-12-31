@@ -9,7 +9,7 @@ using Lokr.Studio.Characters;
 
 namespace Lokr.Studio.Import
 {
-	/// <summary>What importing wrote into a mod (source/studio/imports.json, which the game never reads): each file's hash as the import wrote it, each text key's text, and where each pack came from, so importing a pack again writes only what changed in it and keeps what was changed in the mod since.</summary>
+	/// <summary>What importing wrote into a mod (source/studio/imports.json, which the game never reads): each file's hash as the import wrote it, each text key's text, where each pack came from and what each of its ids became, so importing a pack again (updated by its author, from where it was or downloaded again elsewhere) writes only what changed in it, under the ids it had, and keeps what was changed in the mod since.</summary>
 	public sealed class ImportRecord
 	{
 		/// <summary>The record's file, relative to the mod.</summary>
@@ -23,7 +23,7 @@ namespace Lokr.Studio.Import
 		{
 			this.path = path;
 			this.root = root;
-			foreach (string key in new[] { "files", "text", "from" })
+			foreach (string key in new[] { "files", "text", "from", "ids" })
 			{
 				if (!root[key].IsObject)
 				{
@@ -92,6 +92,37 @@ namespace Lokr.Studio.Import
 		public void From(string folder)
 		{
 			root["from"][folder] = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+		}
+
+		/// <summary>When a pack (its folder) was last imported, as the record notes it (sortable), or null.</summary>
+		public string When(string folder)
+		{
+			return root["from"].HasKey(folder) ? root["from"][folder].Value : null;
+		}
+
+		/// <summary>What each id a pack (its folder) defined became when it was last imported (itself when it wasn't renamed); empty when the record has none for it.</summary>
+		public Dictionary<string, string> Ids(string folder)
+		{
+			Dictionary<string, string> ids = new Dictionary<string, string>(StringComparer.Ordinal);
+			if (folder != null && root["ids"].HasKey(folder))
+			{
+				foreach (KeyValuePair<string, JSONNode> pair in root["ids"][folder].Linq)
+				{
+					ids[pair.Key] = pair.Value.Value;
+				}
+			}
+			return ids;
+		}
+
+		/// <summary>Notes what each id a pack (its folder) defined became in this import.</summary>
+		public void SetIds(string folder, IEnumerable<KeyValuePair<string, string>> ids)
+		{
+			JSONObject made = new JSONObject();
+			foreach (KeyValuePair<string, string> pair in ids.OrderBy(p => p.Key, StringComparer.Ordinal))
+			{
+				made[pair.Key] = pair.Value;
+			}
+			root["ids"][folder] = made;
 		}
 
 		/// <summary>Writes the record, its files sorted.</summary>

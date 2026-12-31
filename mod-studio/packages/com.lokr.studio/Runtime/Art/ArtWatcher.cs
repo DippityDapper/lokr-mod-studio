@@ -185,6 +185,22 @@ namespace Lokr.Studio.Art
 			RaiseFinished();
 		}
 
+		/// <summary>Stops watching (its art is no longer used): waits for a running import to end and drops every import ended and change seen, raising nothing.</summary>
+		public void Stop()
+		{
+			Thread t = worker;
+			if (t != null)
+				t.Join();
+			lock (done)
+			{
+				done.Clear();
+				failure = null;
+			}
+			worker = null;
+			rewrite = false;
+			pending.Clear();
+		}
+
 		/// <summary>Compares the files with how they were last seen, adding those saved, added or removed to the pending change.</summary>
 		void Look()
 		{

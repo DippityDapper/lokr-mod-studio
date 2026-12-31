@@ -137,6 +137,14 @@ the modded game where you put it and offers **Update** (on Linux: `Update it (U)
 Updating makes again only what changed and keeps your mods; your answer for Steam's Play button stays as it was unless
 you change it. If the modded game or Mod Studio is open, it asks you to close them and waits.
 
+**Told of a newer release** (from the release after 0.1.0): the modded game's title screen (beside the MODS button) and
+Mod Studio's mods page say when a newer release is out, for example "LoKR modding 0.2.0 is out (you have 0.1.0)", with
+**Open the Releases page** (it opens in your browser only when you press it) and **Not now** (hidden until a newer one).
+Then download that release's installer and choose **Update**. Nothing is ever downloaded or installed by itself.
+To know, the game and Mod Studio each ask GitHub's list of releases at most once a day: an ordinary request that sends
+nothing about you, your game or your mods; offline, they quietly say nothing. Mod Studio's Settings > Updates turns its
+check off. The copy knows its own release from `game/release-version.txt`, which the installer writes.
+
 ## Uninstalling
 
 Run the installer again (the copy in `LoKR Moddable/installer/` will do) and choose **Uninstall** (on Linux: `R`, then

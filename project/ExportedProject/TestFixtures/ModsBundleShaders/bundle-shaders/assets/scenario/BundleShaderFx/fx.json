@@ -1,0 +1,14 @@
+{
+	"attachPoint": "Chest",
+	"loops": true,
+	"fps": 6,
+	"duration": 60,
+	"pixelsPerUnit": 100,
+	"sortingOrder": 40,
+	"shader": {
+		"bundle": "LoKR Fixtures/Stripes",
+		"_StripeColor": "#33DDFF",
+		"_Stripes": 8,
+		"_Speed": 1
+	}
+}

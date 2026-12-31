@@ -78,13 +78,16 @@ namespace Lokr.Studio.Characters
 		public const string GameSetsState = "game_sets_state";
 		public const string UnknownTag = "unknown_tag";
 		public const string BadShader = "bad_shader";
+
+		/// <summary>A block of a building-block shader the game leaves out (it doesn't go on a unit, isn't a block, has a value it can't read): the body is drawn without it.</summary>
+		public const string BlockLeftOut = "block_left_out";
 		public const string LevelFour = "level_four";
 
 		/// <summary>The fix code of the workbench's problems made of these: open the unit file at the level named.</summary>
 		public const string FixOpen = "open_unit_file";
 
 		/// <summary>Every code these checks give.</summary>
-		public static readonly IReadOnlyList<string> Codes = new[] { UnknownField, NullValue, BadListItem, NotObject, NotList, TagsNotText, ProgressionLevel, PoolBreaks, PoolMoved, StatNotNumber, UnknownStat, StateNotWhole, UnknownState, GameSetsState, UnknownTag, BadShader, LevelFour };
+		public static readonly IReadOnlyList<string> Codes = new[] { UnknownField, NullValue, BadListItem, NotObject, NotList, TagsNotText, ProgressionLevel, PoolBreaks, PoolMoved, StatNotNumber, UnknownStat, StateNotWhole, UnknownState, GameSetsState, UnknownTag, BadShader, BlockLeftOut, LevelFour };
 
 		private static readonly string[] ObjectKeys = { "stats", CharacterFields.States, CharacterFields.Configs, "soundConfig", "skillProgression", "shader" };
 
@@ -144,7 +147,11 @@ namespace Lokr.Studio.Characters
 			{
 				try
 				{
-					Ironhide.Legends.Model.Content.ShaderPresetSpec.FromJson(shader);
+					Ironhide.Legends.Model.Content.ShaderPresetSpec spec = Ironhide.Legends.Model.Content.ShaderPresetSpec.FromJson(shader).For(Ironhide.Legends.Model.Content.ShaderBlockTarget.Unit);
+					foreach (string problem in spec.Problems)
+					{
+						found.Add(Made(BlockLeftOut, ProblemSeverity.Warning, new List<object> { "shader" }, ("why", problem)));
+					}
 				}
 				catch (FormatException exception)
 				{
@@ -193,10 +200,11 @@ namespace Lokr.Studio.Characters
 			else if (node.IsArray)
 			{
 				int index = 0;
+				bool blocks = path.Count >= 2 && Equals(path[path.Count - 1], Ironhide.Legends.Model.Content.ShaderPresetSpec.BlocksKey) && Equals(path[path.Count - 2], "shader");
 				foreach (JSONNode item in node.Children)
 				{
 					path.Add(index);
-					if (!(item.IsString || item.IsNumber || item.IsObject && item.Count == 1 || item.IsNull))
+					if (!(item.IsString || item.IsNumber || item.IsObject && (item.Count == 1 || blocks) || item.IsNull))
 					{
 						found.Add(Made(BadListItem, ProblemSeverity.Error, path.ToList()));
 					}
@@ -353,6 +361,7 @@ namespace Lokr.Studio.Characters
 				case GameSetsState: return StudioText.Get("unit_fields.problem.game_sets_state", ("state", Get("state")));
 				case UnknownTag: return StudioText.Get("unit_fields.problem.unknown_tag", ("tag", Get("tag")));
 				case BadShader: return StudioText.Get("unit_fields.problem.bad_shader", ("why", Get("why")));
+				case BlockLeftOut: return StudioText.Get("unit_fields.problem.block_left_out", ("why", Get("why")));
 				case LevelFour: return StudioText.Get("unit_fields.problem.level_four", ("unit", Get("unit")));
 				default: return null;
 			}

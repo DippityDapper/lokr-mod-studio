@@ -420,20 +420,50 @@ namespace Lokr.Studio
 			});
 		}
 
-		/// <summary>The shader preset: none or one of the game's (glow, outline, dissolve, tint, flash, warp: a look's own, never a unit's) with what each does; with one, its colour, its strength and whether it pulses; a warp its own settings (WarpSettings).</summary>
+		/// <summary>The shader preset: none or one of the game's (glow, outline, dissolve, tint, flash, warp: a look's own, never a unit's) with what each does, the game's building-block shader (BlocksSettings), or one from the mod's own bundles (BundleShaderSettings); with a preset, its colour, its strength and whether it pulses; a warp its own settings (WarpSettings).</summary>
 		private void ShaderSetting(ShaderPlace place)
 		{
 			LookShader shader = place.Now();
 			string preset = shader?.Preset ?? ShaderPresetSpec.NoneName;
-			ChoiceChip(PresetWords(preset), anchor => Choices(anchor, StudioText.Get("effects.ask.shader"), ShaderPresetSpec.Names.Select(p => (PresetWords(p), PresetAbout(p), p == preset, (Action)(() => place.Set(p == ShaderPresetSpec.NoneName ? null : new LookShader { Preset = p }))))));
+			IEnumerable<(string, string, bool, Action)> presets = ShaderPresetSpec.Names.Select(p => (PresetWords(p), PresetAbout(p), p == preset, (Action)(() => place.Set(p == ShaderPresetSpec.NoneName ? null : new LookShader { Preset = p }))));
+			(string, string, bool, Action) bundle = (PresetWords(ShaderPresetSpec.BundleKey), PresetAbout(ShaderPresetSpec.BundleKey), shader != null && shader.IsBundle, () =>
+			{
+				if (shader == null || !shader.IsBundle)
+				{
+					place.Set(new LookShader { Preset = ShaderPresetSpec.BundleKey, Bundle = BundleShaders.List(session?.Content, session?.ModRoot).FirstOrDefault()?.Name });
+				}
+			});
+			(string, string, bool, Action) blocks = (PresetWords(ShaderPresetSpec.BlocksKey), PresetAbout(ShaderPresetSpec.BlocksKey), shader != null && shader.IsBlocks, () =>
+			{
+				if (shader == null || !shader.IsBlocks)
+				{
+					place.Set(LookShader.OfBlocks(new LookBlock[0]));
+					StudioEvents.Raise("shader.blocks");
+				}
+			});
+			RectTransform chosen = ChoiceChip(shader != null && shader.IsBundle ? PresetWords(ShaderPresetSpec.BundleKey) : PresetWords(preset), anchor => Choices(anchor, StudioText.Get("effects.ask.shader"), presets.Concat(new[] { blocks, bundle })));
+			if (place.Prefix == "shader ")
+			{
+				UiAnchors.Register("effects.shader", chosen);
+			}
 			if (shader == null)
 			{
+				return;
+			}
+			if (shader.IsBlocks)
+			{
+				BlocksSettings(place.Prefix, () => place.Now()?.Blocks, edit => place.Edit(sh => edit(sh.Blocks)), ShaderBlockTarget.Effect);
+				return;
+			}
+			if (shader.IsBundle)
+			{
+				BundleShaderSettings(shader, place.Prefix, picked => place.Set(picked), (key, value) => ShaderValue(place, key, value));
 				return;
 			}
 			ShaderPresetSpec spec;
 			try
 			{
-				spec = ShaderPresetSpec.Parse(new[] { new KeyValuePair<string, string>(ShaderPresetSpec.PresetKey, shader.Preset) }.Concat(shader.Values));
+				spec = ShaderPresetSpec.Parse(shader.Settings());
 			}
 			catch (FormatException exception)
 			{
@@ -470,6 +500,84 @@ namespace Lokr.Studio
 				Note(ShaderKeyWords(number.Key), "text");
 				TypeShaderNumber(place, number.Key, number.Value, null);
 			}
+		}
+
+		/// <summary>A shader of the mod's own bundles (BundleShaders, the game's "shader": {"bundle": ...}): a chip naming the one used, opening the shaders and materials the bundles hold (said when there are none), notes in plain words on the mod's bundles (none yet, a platform missing), where it comes from, and each colour and number its shader takes, set or typed (a value equal to the material's own taken out). pick puts another one; set sets a value (null when taken, else why not).</summary>
+		private void BundleShaderSettings(LookShader shader, string prefix, Action<LookShader> pick, Func<string, string, string> set)
+		{
+			List<BundleShaders.Entry> all = BundleShaders.List(session?.Content, session?.ModRoot);
+			string problem = null;
+			BundleShaders.Entry used = string.IsNullOrEmpty(shader.Bundle) ? null : BundleShaders.Find(session?.Content, shader.Bundle, out problem);
+			string shown = string.IsNullOrEmpty(shader.Bundle) ? StudioText.Get("effects.bundle_shader.pick") : shader.Bundle;
+			if (all.Count > 0)
+			{
+				ChoiceChip(shown, anchor => Choices(anchor, StudioText.Get("effects.bundle_shader.ask"), all.Select(e => (e.Name, BundleShaderDetail(e), string.Equals(e.Name, shader.Bundle, StringComparison.OrdinalIgnoreCase), (Action)(() => pick(new LookShader { Preset = ShaderPresetSpec.BundleKey, Bundle = e.Name })))))).name = prefix + "bundle";
+			}
+			else
+			{
+				Note(StudioText.Get("effects.bundle_shader.none_here"), "text");
+			}
+			foreach (string note in BundleShaders.Notes(session?.ModRoot))
+			{
+				Note(note, "text");
+			}
+			if (used == null)
+			{
+				if (!string.IsNullOrEmpty(shader.Bundle))
+				{
+					Note(StudioText.Get("effects.bundle_shader.not_found", ("name", shader.Bundle), ("why", problem ?? "")), "error");
+				}
+				return;
+			}
+			Note(BundleShaderDetail(used), "muted");
+			if (!used.Draws)
+			{
+				Note(StudioText.Get("effects.bundle_shader.cant_draw", ("shader", used.ShaderName)), "error");
+			}
+			if (used.Properties.Count == 0)
+			{
+				Note(StudioText.Get("effects.bundle_shader.no_values"));
+				return;
+			}
+			foreach (Ironhide.Legends.View.Game.ShaderPresets.Property property in used.Properties)
+			{
+				string key = property.name;
+				used.Defaults.TryGetValue(key, out string own);
+				string now = shader.Values.TryGetValue(key, out string set1) ? set1 : own;
+				Note(BundleShaders.Words(property), "text");
+				if (property.IsColor)
+				{
+					string hex = now != null && now.Length == 9 && now.EndsWith("FF", StringComparison.OrdinalIgnoreCase) ? now.Substring(0, 7) : now;
+					ColourSetting(prefix + key, hex, picked => set(key, Own(picked, own, true)));
+				}
+				else
+				{
+					NumberRule rule = float.IsInfinity(property.min) || float.IsInfinity(property.max) ? NumberRule.Decimal(-100000, 100000, 3) : NumberRule.Decimal(property.min, property.max, 3);
+					double.TryParse(now, NumberStyles.Float, CultureInfo.InvariantCulture, out double value);
+					TypedBox.Number(settingsBox, prefix + key, StudioText.Get("typed.own"), value, rule, typed => set(key, Own(TypedNumber.Show(typed, rule), own, false)), 120f, 17f);
+				}
+			}
+		}
+
+		/// <summary>A value to write for a bundle shader's property: null (taken out) when it is the material's or shader's own.</summary>
+		private static string Own(string value, string own, bool colour)
+		{
+			if (own == null || value == null)
+			{
+				return value;
+			}
+			if (colour)
+			{
+				string full = value.Length == 7 ? value + "FF" : value;
+				return string.Equals(full, own, StringComparison.OrdinalIgnoreCase) ? null : value;
+			}
+			return double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double a) && double.TryParse(own, NumberStyles.Float, CultureInfo.InvariantCulture, out double b) && Math.Abs(a - b) < 0.0005 ? null : value;
+		}
+
+		/// <summary>Where a bundle's shader or material comes from, in words: a material or a shader, its shader's name, and the mod whose bundle holds it.</summary>
+		public static string BundleShaderDetail(BundleShaders.Entry entry)
+		{
+			return entry.IsMaterial ? StudioText.Get("effects.bundle_shader.material", ("shader", entry.ShaderName), ("mod", entry.ModName)) : StudioText.Get("effects.bundle_shader.shader", ("shader", entry.ShaderName), ("mod", entry.ModName));
 		}
 
 		/// <summary>The game's warp preset: what is behind a sprite effect or projectile bent round its middle, its picture only the mask (effects only, ShaderPresetSpec.EffectsOnly).</summary>
@@ -573,7 +681,7 @@ namespace Lokr.Studio
 			TypedBox.Number(settingsBox, place.Prefix + key, label ?? StudioText.Get("typed.own"), now, rule, typed => ShaderValue(place, key, TypedNumber.Show(typed, rule)), 120f, 17f);
 		}
 
-		/// <summary>Sets a shader preset's value when the game's ShaderPresetSpec reads it (null), else says why not, nothing changed.</summary>
+		/// <summary>Sets a shader preset's value when the game's ShaderPresetSpec reads it (null), else says why not, nothing changed; a null value takes it out.</summary>
 		private string ShaderValue(ShaderPlace place, string key, string value)
 		{
 			LookShader shader = session == null ? null : place.Now();
@@ -581,9 +689,17 @@ namespace Lokr.Studio
 			{
 				return null;
 			}
+			if (value == null)
+			{
+				if (shader.Values.ContainsKey(key))
+				{
+					place.Edit(sh => sh.Values.Remove(key));
+				}
+				return Refusal();
+			}
 			try
 			{
-				ShaderPresetSpec.Parse(new[] { new KeyValuePair<string, string>(ShaderPresetSpec.PresetKey, shader.Preset) }.Concat(shader.Values.Where(v => v.Key != key)).Concat(new[] { new KeyValuePair<string, string>(key, value) }));
+				ShaderPresetSpec.Parse(shader.Settings().Where(v => v.Key != key).Concat(new[] { new KeyValuePair<string, string>(key, value) }));
 			}
 			catch (FormatException exception)
 			{
@@ -778,6 +894,10 @@ namespace Lokr.Studio
 					return StudioText.Get("effects.shader.flash");
 				case Warp:
 					return StudioText.Get("effects.shader.warp");
+				case ShaderPresetSpec.BundleKey:
+					return StudioText.Get("effects.shader.bundle");
+				case ShaderPresetSpec.BlocksKey:
+					return StudioText.Get("effects.shader.blocks");
 				case null:
 				case "":
 				case "none":
@@ -804,6 +924,10 @@ namespace Lokr.Studio
 					return StudioText.Get("effects.shader.about.flash");
 				case Warp:
 					return StudioText.Get("effects.shader.about.warp");
+				case ShaderPresetSpec.BundleKey:
+					return StudioText.Get("effects.shader.about.bundle");
+				case ShaderPresetSpec.BlocksKey:
+					return StudioText.Get("effects.shader.about.blocks");
 				default:
 					return StudioText.Get("effects.shader.about.none");
 			}

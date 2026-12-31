@@ -81,6 +81,12 @@ same folder inside the game's Proton prefix (`steamapps/compatdata/1904860/pfx/d
 
 Run the installer again: the newer one after a new release, or the copy it keeps in `LoKR Moddable/installer/`.
 
+From the release after 0.1.0, you are told when a newer one is out: Mod Studio's mods page (and the game's title screen,
+beside **MODS**) says, for example, "LoKR modding 0.2.0 is out (you have 0.1.0)", with **Open the Releases page** (your
+browser opens it only when you press it) and **Not now** (hidden until a newer one). Download that release's installer
+and choose **Update**. Nothing is downloaded or installed by itself. To know, Mod Studio asks GitHub's list of releases
+at most once a day: an ordinary request that sends nothing about you or your mods. **Settings > Updates** turns it off.
+
 ![Run again: Update, Uninstall or Close](images/t01-update-uninstall.png)
 
 - **Update** makes again only what changed and keeps your mods. Close the modded game and Mod Studio first (if they

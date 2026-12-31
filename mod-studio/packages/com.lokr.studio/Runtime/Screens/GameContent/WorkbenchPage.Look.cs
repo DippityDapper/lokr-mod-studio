@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 namespace Lokr.Studio
 {
-	/// <summary>The workbench page's part for recolouring a game body, in the body panel under its source (WorkbenchSession.Look): a line saying how it is drawn with Recolour opening the controls, then its colours (hue, saturation, brightness, each stepped or typed, and a tint from swatches or typed as hex) with Game colours again, and a shader preset (none, glow, outline, dissolve, tint or flash, each saying what it does) with its colours and numbers typed; every change drawn on the stage at once.</summary>
+	/// <summary>The workbench page's part for recolouring a game body, in the body panel under its source (WorkbenchSession.Look): a line saying how it is drawn with Recolour opening the controls, then its colours (hue, saturation, brightness, each stepped or typed, and a tint from swatches or typed as hex) with Game colours again, and a shader preset (none, glow, outline, dissolve, tint or flash, each saying what it does), the game's building blocks (BlocksPart) or one from the mod's own bundles, with its colours and numbers typed; every change drawn on the stage at once.</summary>
 	public sealed partial class WorkbenchPage
 	{
 		private static readonly string[] LookSwatches = { "#FFFFFF", "#FFD23F", "#FF6A3D", "#FF4D4D", "#5CD65C", "#4DA6FF", "#B266FF" };
@@ -142,7 +142,17 @@ namespace Lokr.Studio
 				}
 			}
 			string preset = shader?["preset"]?.Value;
-			if (!string.IsNullOrEmpty(preset) && preset != ShaderPresetSpec.NoneName)
+			string bundle = BundleOf(shader);
+			List<LookBlock> blocks = BlockShaders.FromNode(shader);
+			if (blocks != null)
+			{
+				parts.Add(StudioText.Get("recolour.blocks", ("blocks", BlockShaders.Line(blocks))));
+			}
+			else if (bundle != null)
+			{
+				parts.Add(StudioText.Get("recolour.bundle_shader", ("name", bundle)));
+			}
+			else if (!string.IsNullOrEmpty(preset) && preset != ShaderPresetSpec.NoneName)
 			{
 				parts.Add(EffectsScreen.PresetWords(preset));
 			}
@@ -233,10 +243,20 @@ namespace Lokr.Studio
 		/// <summary>The shader presets a unit may have, none first: the game's but those for effects only (ShaderPresetSpec.EffectsOnly: the warp draws what is behind it, not the unit).</summary>
 		public static IReadOnlyList<string> UnitPresets => ShaderPresetSpec.Names.Where(n => !ShaderPresetSpec.EffectsOnly.Contains(n)).ToList();
 
-		/// <summary>The shader preset: a chip for each a unit may have (none first; not those for effects only, as the warp), what the one picked does, then its colours (swatches or typed) and its numbers typed in the game's ranges.</summary>
+		/// <summary>The name of the shader or material of the mod's bundles a "shader" draws with ("bundle"), or null for a preset or none.</summary>
+		public static string BundleOf(JSONNode shader)
+		{
+			return shader != null && shader.IsObject && shader.HasKey(ShaderPresetSpec.BundleKey) ? shader[ShaderPresetSpec.BundleKey].Value : null;
+		}
+
+		private bool bundleAsked;
+
+		/// <summary>The shader preset: a chip for each a unit may have (none first; not those for effects only, as the warp), one for the building-block shader (BlocksPart) and one for a shader of the mod's own bundles (BundleShaderPart), what the one picked does, then its colours (swatches or typed) and its numbers typed in the game's ranges.</summary>
 		private void ShaderPart(Transform parent, JSONNode shader)
 		{
-			string preset = shader?["preset"]?.Value;
+			string bundle = BundleOf(shader);
+			List<LookBlock> blocks = BlockShaders.FromNode(shader);
+			string preset = blocks != null ? ShaderPresetSpec.BlocksKey : bundle != null ? ShaderPresetSpec.BundleKey : shader?["preset"]?.Value;
 			preset = string.IsNullOrEmpty(preset) ? ShaderPresetSpec.NoneName : preset;
 			FlowLayout chips = SentenceView.Flow(parent, "Shader presets");
 			chips.wordGap = 6f;
@@ -250,6 +270,25 @@ namespace Lokr.Studio
 				ThemedButton chip = WorkbenchUi.Small(chips.transform, EffectsScreen.PresetWords(name), () => PickShader(chosen), name == preset ? ButtonKind.Primary : ButtonKind.Plain, 56f, 34f);
 				chip.name = "Shader " + name;
 				Ui.Tooltip(chip.gameObject, EffectsScreen.PresetAbout(name));
+			}
+			ThemedButton built = WorkbenchUi.Small(chips.transform, EffectsScreen.PresetWords(ShaderPresetSpec.BlocksKey), () => SetBlocks(new List<LookBlock>(), "shader.blocks"), blocks != null ? ButtonKind.Primary : ButtonKind.Plain, 56f, 34f);
+			built.name = "Shader " + ShaderPresetSpec.BlocksKey;
+			Ui.Tooltip(built.gameObject, EffectsScreen.PresetAbout(ShaderPresetSpec.BlocksKey));
+			UiAnchors.Register("workbench.shader.blocks", built);
+			ThemedButton own = WorkbenchUi.Small(chips.transform, EffectsScreen.PresetWords(ShaderPresetSpec.BundleKey), () => PickBundleShader(null), bundle != null ? ButtonKind.Primary : ButtonKind.Plain, 56f, 34f);
+			own.name = "Shader " + ShaderPresetSpec.BundleKey;
+			Ui.Tooltip(own.gameObject, EffectsScreen.PresetAbout(ShaderPresetSpec.BundleKey));
+			if (blocks != null)
+			{
+				Ui.Text(parent, EffectsScreen.PresetAbout(ShaderPresetSpec.BlocksKey), WorkbenchUi.NoteSize - 1f, false, "muted");
+				BlocksPart(parent, blocks);
+				return;
+			}
+			if (bundle != null || bundleAsked)
+			{
+				Ui.Text(parent, EffectsScreen.PresetAbout(ShaderPresetSpec.BundleKey), WorkbenchUi.NoteSize - 1f, false, "muted");
+				BundleShaderPart(parent, shader, bundle);
+				return;
 			}
 			if (preset == ShaderPresetSpec.NoneName || shader == null)
 			{
@@ -296,9 +335,298 @@ namespace Lokr.Studio
 			}
 		}
 
+		/// <summary>A shader of the mod's own bundles on the body (BundleShaders): a chip for each shader and material they hold (said when none), notes on the mod's bundles in plain words (none yet, a platform missing), where the one used comes from, then each colour and number its shader takes, set or typed (one equal to the material's own taken out).</summary>
+		private void BundleShaderPart(Transform parent, JSONNode shader, string bundle)
+		{
+			List<BundleShaders.Entry> all = BundleShaders.List(session.Content ?? session.Ready(), session.ModRoot);
+			if (all.Count == 0)
+			{
+				Ui.Text(parent, StudioText.Get("effects.bundle_shader.none_here"), WorkbenchUi.NoteSize - 1f, false, "text");
+			}
+			else
+			{
+				FlowLayout chips = SentenceView.Flow(parent, "Bundle shaders");
+				chips.wordGap = 6f;
+				chips.lineGap = 6f;
+				foreach (BundleShaders.Entry entry in all)
+				{
+					string name = entry.Name;
+					ThemedButton chip = WorkbenchUi.Small(chips.transform, name, () => PickBundleShader(name), string.Equals(name, bundle, StringComparison.OrdinalIgnoreCase) ? ButtonKind.Primary : ButtonKind.Plain, 56f, 34f);
+					chip.name = "Bundle shader " + name;
+					Ui.Tooltip(chip.gameObject, EffectsScreen.BundleShaderDetail(entry));
+				}
+			}
+			foreach (string note in BundleShaders.Notes(session.ModRoot))
+			{
+				Ui.Text(parent, note, WorkbenchUi.NoteSize - 1f, false, "text");
+			}
+			if (bundle == null)
+			{
+				return;
+			}
+			BundleShaders.Entry used = BundleShaders.Find(session.Content ?? session.Ready(), bundle, out string problem);
+			if (used == null)
+			{
+				Ui.Text(parent, StudioText.Get("effects.bundle_shader.not_found", ("name", bundle), ("why", problem ?? "")), WorkbenchUi.NoteSize, false, "error");
+				return;
+			}
+			Ui.Text(parent, EffectsScreen.BundleShaderDetail(used), WorkbenchUi.NoteSize - 1f, false, "muted");
+			if (!used.Draws)
+			{
+				Ui.Text(parent, StudioText.Get("effects.bundle_shader.cant_draw", ("shader", used.ShaderName)), WorkbenchUi.NoteSize, false, "error");
+			}
+			foreach (Ironhide.Legends.View.Game.ShaderPresets.Property property in used.Properties)
+			{
+				string key = property.name;
+				used.Defaults.TryGetValue(key, out string ownValue);
+				string now = shader.HasKey(key) ? shader[key].Value : ownValue;
+				Ui.Text(parent, BundleShaders.Words(property), WorkbenchUi.NoteSize - 1f, false, "text");
+				if (property.IsColor)
+				{
+					string hex = now != null && now.Length == 9 && now.EndsWith("FF", StringComparison.OrdinalIgnoreCase) ? now.Substring(0, 7) : now;
+					LookSwatchRow(parent, "shader " + key, hex, picked => BundleValue(key, picked, ownValue), false);
+					TypedBox.Text(parent, "shader " + key, StudioText.Get("effects.typed.colour"), hex ?? "", typed =>
+					{
+						string made = EffectsTyped.Hex(typed, out string why);
+						return made == null ? why : BundleValue(key, made, ownValue);
+					}, 120f, WorkbenchUi.NoteSize, StudioText.Get("effects.typed.colour_hint"));
+				}
+				else
+				{
+					NumberRule rule = float.IsInfinity(property.min) || float.IsInfinity(property.max) ? NumberRule.Decimal(-100000, 100000, 3) : NumberRule.Decimal(property.min, property.max, 3);
+					double.TryParse(now, NumberStyles.Float, CultureInfo.InvariantCulture, out double value);
+					TypedBox.Number(parent, "shader " + key, StudioText.Get("typed.own"), value, rule, typed => BundleValue(key, typed.ToString("0.###", CultureInfo.InvariantCulture), ownValue), 100f, WorkbenchUi.NoteSize);
+				}
+			}
+		}
+
+		/// <summary>Puts a shader of the mod's bundles on the body by its name (null: the first they hold, or, with none, only the notes saying why shown), its values its own.</summary>
+		private void PickBundleShader(string name)
+		{
+			name = name ?? BundleShaders.List(session.Content ?? session.Ready(), session.ModRoot).FirstOrDefault()?.Name;
+			bundleAsked = true;
+			if (name != null)
+			{
+				JSONObject made = new JSONObject();
+				made[ShaderPresetSpec.BundleKey] = name;
+				session.SetShader(made);
+				StudioEvents.Raise("body.shader");
+			}
+			FillBody();
+		}
+
+		/// <summary>Sets one of a bundle shader's values (taken out when it is the material's or shader's own, ownValue), when the game reads it (null), else says why, nothing changed.</summary>
+		private string BundleValue(string key, string value, string ownValue)
+		{
+			JSONNode shader = session.Shader;
+			if (shader == null)
+			{
+				return null;
+			}
+			JSONNode next = shader.Clone();
+			bool colour = value.StartsWith("#", StringComparison.Ordinal);
+			bool same = ownValue != null && (colour ? string.Equals(value.Length == 7 ? value + "FF" : value, ownValue, StringComparison.OrdinalIgnoreCase) : double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double a) && double.TryParse(ownValue, NumberStyles.Float, CultureInfo.InvariantCulture, out double b) && Math.Abs(a - b) < 0.0005);
+			if (same)
+			{
+				next.Remove(key);
+			}
+			else if (!colour && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double number))
+			{
+				next[key] = number;
+			}
+			else
+			{
+				next[key] = value;
+			}
+			try
+			{
+				ShaderPresetSpec.FromJson(next);
+			}
+			catch (FormatException exception)
+			{
+				return StudioText.Sentence(StudioText.Get("effects.typed.shader_refused", ("why", exception.Message)));
+			}
+			session.SetShader(next);
+			FillBody();
+			return null;
+		}
+
+		/// <summary>The building-block shader on the body (BlockShaders, a unit's blocks: no warp, smooth frames or mask): ready stacks to start from, each block in its order with what it does, Switch off or on, Up, Down and Take out, its settings (colours from swatches or typed, numbers typed in the game's ranges, choices and pictures as chips, a switch), what the game would leave out, and Add a block.</summary>
+		private void BlocksPart(Transform parent, List<LookBlock> blocks)
+		{
+			FlowLayout starts = SentenceView.Flow(parent, "Block presets");
+			starts.wordGap = 6f;
+			starts.lineGap = 6f;
+			Ui.Text(starts.transform, StudioText.Get("blocks.start"), WorkbenchUi.NoteSize - 1f, false, "text");
+			foreach (BlockShaders.Preset preset in BlockShaders.Presets.Where(p => p.GoesOn(ShaderBlockTarget.Unit)))
+			{
+				string id = preset.Id;
+				ThemedButton chip = WorkbenchUi.Small(starts.transform, BlockShaders.PresetWords(id), () => SetBlocks(BlockShaders.PresetBlocks(id), "shader.blocks_preset", ("preset", id)), ButtonKind.Plain, 56f, 34f);
+				chip.name = "Block preset " + id;
+				Ui.Tooltip(chip.gameObject, BlockShaders.PresetAbout(id));
+			}
+			if (blocks.Count == 0)
+			{
+				Ui.Text(parent, StudioText.Get("blocks.empty"), WorkbenchUi.NoteSize - 1f, false, "text");
+			}
+			for (int i = 0; i < blocks.Count; i++)
+			{
+				int index = i;
+				LookBlock block = blocks[i];
+				bool known = ShaderBlocks.Knows(block.Name);
+				string shown = known ? BlockShaders.Words(block.Name) : block.Name;
+				Ui.Text(parent, block.On ? StudioText.Get("blocks.card", ("number", i + 1), ("name", shown)) : StudioText.Get("blocks.card_off", ("number", i + 1), ("name", shown)), WorkbenchUi.NoteSize, true, block.On ? "text" : "muted");
+				Ui.Text(parent, known ? BlockShaders.About(block.Name) : StudioText.Get("blocks.unknown", ("name", block.Name)), WorkbenchUi.NoteSize - 2f, false, known ? "muted" : "error");
+				FlowLayout tools = SentenceView.Flow(parent, "Block " + (i + 1) + " tools");
+				tools.wordGap = 6f;
+				WorkbenchUi.Small(tools.transform, block.On ? StudioText.Get("blocks.switch_off") : StudioText.Get("blocks.switch_on"), () => ChangeBlocks(list => list[index].On = !list[index].On, "shader.block_switched", ("block", block.Name), ("on", !block.On)), ButtonKind.Plain, 56f, 34f).name = "Switch block " + (i + 1);
+				WorkbenchUi.Small(tools.transform, StudioText.Get("effects.stages.up"), () => ChangeBlocks(list => MoveBlock(list, index, -1), "shader.block_moved", ("block", block.Name)), ButtonKind.Plain, 56f, 34f).interactable = i > 0;
+				WorkbenchUi.Small(tools.transform, StudioText.Get("effects.stages.down"), () => ChangeBlocks(list => MoveBlock(list, index, 1), "shader.block_moved", ("block", block.Name)), ButtonKind.Plain, 56f, 34f).interactable = i < blocks.Count - 1;
+				WorkbenchUi.Small(tools.transform, StudioText.Get("effects.stages.remove"), () => ChangeBlocks(list => list.RemoveAt(index), "shader.block_removed", ("block", block.Name)), ButtonKind.Plain, 56f, 34f).name = "Take block out " + (i + 1);
+				if (!block.On || !known)
+				{
+					continue;
+				}
+				foreach (ShaderBlocks.Setting setting in ShaderBlocks.SettingsOf(block.Name))
+				{
+					BlockSettingRow(parent, "block " + (i + 1) + " " + setting.key, block, setting, value => BlockValue(index, block.Name, setting.key, value));
+				}
+				if (block.Name == "layer")
+				{
+					Ui.Text(parent, StudioText.Get("blocks.picture_note.layer"), WorkbenchUi.NoteSize - 2f, false, "muted");
+				}
+			}
+			foreach (string problem in BlockShaders.Problems(blocks, ShaderBlockTarget.Unit))
+			{
+				Ui.Text(parent, StudioText.Get("blocks.left_out", ("why", problem)), WorkbenchUi.NoteSize - 1f, false, "error");
+			}
+			foreach (string missing in BlockShaders.MissingPictures(blocks, session.ModRoot))
+			{
+				Ui.Text(parent, StudioText.Get("blocks.picture.not_found", ("name", missing)), WorkbenchUi.NoteSize - 1f, false, "error");
+			}
+			FlowLayout adds = SentenceView.Flow(parent, "Add a block");
+			adds.wordGap = 6f;
+			adds.lineGap = 6f;
+			Ui.Text(adds.transform, StudioText.Get("blocks.add"), WorkbenchUi.NoteSize - 1f, true, "text");
+			foreach (string name in BlockShaders.For(ShaderBlockTarget.Unit).Where(n => BlockShaders.Fits(blocks, n)))
+			{
+				string chosen = name;
+				ThemedButton chip = WorkbenchUi.Small(adds.transform, BlockShaders.Words(name), () => ChangeBlocks(list => list.Add(new LookBlock { Name = chosen }), "shader.block_added", ("block", chosen)), ButtonKind.Plain, 56f, 34f);
+				chip.name = "Add block " + name;
+				Ui.Tooltip(chip.gameObject, BlockShaders.About(name));
+			}
+		}
+
+		/// <summary>One setting of a body's block: its words, then swatches and a typed colour, a typed number in its range, a chip for each of its choices or pictures (and a picture of the modder's own), or a switch.</summary>
+		private void BlockSettingRow(Transform parent, string name, LookBlock block, ShaderBlocks.Setting setting, Func<string, string> set)
+		{
+			string now = block.Get(setting.key);
+			string words = BlockShaders.SettingWords(block.Name, setting.key);
+			switch (setting.kind)
+			{
+				case ShaderBlocks.Colour:
+				{
+					string hex = now != null && now.Length == 9 && now.EndsWith("FF", StringComparison.OrdinalIgnoreCase) ? now.Substring(0, 7) : now;
+					Ui.Text(parent, words, WorkbenchUi.NoteSize - 1f, false, "text");
+					LookSwatchRow(parent, name, hex, picked => set(picked), false);
+					TypedBox.Text(parent, name, StudioText.Get("effects.typed.colour"), hex ?? "", typed =>
+					{
+						string made = EffectsTyped.Hex(typed, out string problem);
+						return made == null ? problem : set(made);
+					}, 120f, WorkbenchUi.NoteSize, StudioText.Get("effects.typed.colour_hint"));
+					break;
+				}
+				case ShaderBlocks.Number:
+				{
+					NumberRule rule = NumberRule.Decimal(setting.min, setting.max, 3);
+					double.TryParse(now, NumberStyles.Float, CultureInfo.InvariantCulture, out double value);
+					TypedBox.Number(parent, name, words, value, rule, typed => set(typed.ToString("0.###", CultureInfo.InvariantCulture)), 100f, WorkbenchUi.NoteSize);
+					break;
+				}
+				case ShaderBlocks.Switch:
+				{
+					ShaderBlocks.ReadSwitch(now, out bool on);
+					FlowLayout row = SentenceView.Flow(parent, name);
+					row.wordGap = 6f;
+					Ui.Text(row.transform, words, WorkbenchUi.NoteSize - 1f, false, "text");
+					WorkbenchUi.Small(row.transform, on ? StudioText.Get("blocks.switch.yes") : StudioText.Get("blocks.switch.no"), () => set(on ? "false" : "true"), on ? ButtonKind.Primary : ButtonKind.Plain, 56f, 34f);
+					break;
+				}
+				default:
+				{
+					FlowLayout row = SentenceView.Flow(parent, name);
+					row.wordGap = 6f;
+					row.lineGap = 6f;
+					Ui.Text(row.transform, words, WorkbenchUi.NoteSize - 1f, false, "text");
+					IEnumerable<(string value, string shown)> choices = setting.kind == ShaderBlocks.Choice
+						? setting.choices.Select(c => (c, BlockShaders.ChoiceWords(setting.key, c)))
+						: ShaderBlocks.OurPictures.Concat(BlockShaders.Pictures(session.ModRoot).Where(p => !ShaderBlocks.OurPictures.Contains(p))).Select(p => (p, BlockShaders.PictureWords(p)));
+					foreach ((string value, string shown) in choices)
+					{
+						string chosen = value;
+						WorkbenchUi.Small(row.transform, shown, () => set(chosen), string.Equals(value, now, StringComparison.OrdinalIgnoreCase) ? ButtonKind.Primary : ButtonKind.Plain, 56f, 34f).name = name + " " + value;
+					}
+					if (setting.kind == ShaderBlocks.Image)
+					{
+						WorkbenchUi.Small(row.transform, StudioText.Get("blocks.picture.own"), () => app.ShowDialog(new BlockPictureDialog(session.ModRoot, picked => set(picked))), ButtonKind.Plain, 56f, 34f).name = name + " own";
+					}
+					break;
+				}
+			}
+		}
+
+		/// <summary>Sets a body's block's setting when the game takes the value (null), else says why, nothing changed.</summary>
+		private string BlockValue(int index, string block, string key, string value)
+		{
+			string why = BlockShaders.Check(block, key, value);
+			if (why != null)
+			{
+				return StudioText.Sentence(StudioText.Get("effects.typed.shader_refused", ("why", why)));
+			}
+			ChangeBlocks(list =>
+			{
+				if (index < list.Count)
+				{
+					list[index].Values[key] = value.Trim();
+				}
+			}, "shader.block_changed", ("block", block), ("setting", key));
+			return null;
+		}
+
+		/// <summary>Changes the body's blocks (written as the game reads them) and lays the panel out again, raising an event for the tutorials.</summary>
+		private void ChangeBlocks(Action<List<LookBlock>> change, string raised, params (string name, object value)[] details)
+		{
+			List<LookBlock> now = BlockShaders.FromNode(session.Shader) ?? new List<LookBlock>();
+			change(now);
+			SetBlocks(now, raised, details);
+		}
+
+		/// <summary>Puts the building-block shader with these blocks on the body.</summary>
+		private void SetBlocks(List<LookBlock> blocks, string raised, params (string name, object value)[] details)
+		{
+			bundleAsked = false;
+			session.SetShader(BlockShaders.ToNode(blocks));
+			StudioEvents.Raise("body.shader");
+			StudioEvents.Raise(raised, details);
+			FillBody();
+		}
+
+		private static void MoveBlock(List<LookBlock> list, int index, int step)
+		{
+			int to = index + step;
+			if (index < 0 || index >= list.Count || to < 0 || to >= list.Count)
+			{
+				return;
+			}
+			LookBlock moved = list[index];
+			list.RemoveAt(index);
+			list.Insert(to, moved);
+		}
+
 		/// <summary>Puts a preset on the body (none takes the character's own away), its settings the preset's own.</summary>
 		private void PickShader(string preset)
 		{
+			bundleAsked = false;
 			if (preset == ShaderPresetSpec.NoneName)
 			{
 				session.SetShader(null);

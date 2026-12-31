@@ -427,7 +427,7 @@ namespace Lokr.Studio
 			VerticalLayoutGroup about = Ui.Column(row.transform, 2f);
 			Ui.Size(about, flexibleWidth: 1f);
 			TextLines.Cap(Ui.Text(about.transform, Path.GetFileName(pack.Folder), 26f, true), 2);
-			string goes = !pack.Items.Any(i => i.Taken) ? StudioText.Get("import.pack.nothing_taken") : pack.NewMod ? StudioText.Get("import.pack.new_mod", ("mod", ImportDecide.ModName(pack))) : ImportRecord.Of(pack.Target).Sources.Contains(pack.Folder) ? StudioText.Get("import.pack.again", ("mod", ImportDecide.ModName(pack))) : StudioText.Get("import.pack.into", ("mod", ImportDecide.ModName(pack)));
+			string goes = !pack.Items.Any(i => i.Taken) ? StudioText.Get("import.pack.nothing_taken") : pack.NewMod ? StudioText.Get("import.pack.new_mod", ("mod", ImportDecide.ModName(pack))) : pack.Earlier != null ? StudioText.Get("import.pack.again", ("mod", ImportDecide.ModName(pack))) : StudioText.Get("import.pack.into", ("mod", ImportDecide.ModName(pack)));
 			TextLines.Cap(Ui.Text(about.transform, StudioText.Get("import.pack.line", ("format", Format(pack.Format)), ("goes", goes)), Ui.BodySize - 4f, false, "muted"), 2);
 			bool shown = open.Contains(pack.Folder);
 			int pieces = pack.Items.Count;
@@ -798,7 +798,7 @@ namespace Lokr.Studio
 			RestoreScroll();
 		}
 
-		/// <summary>A mod's card in the report: its name (new or not), its files, Open mod and Abilities; each character it got with its problems (errors and warnings, each with its fix) and Open; its abilities' problems with their fixes.</summary>
+		/// <summary>A mod's card in the report: its name (new or not), its files, the files kept as the modder changed them since an earlier import, Open mod and Abilities; each character it got with its problems (errors and warnings, each with its fix) and Open; its abilities' problems with their fixes.</summary>
 		private void ModCard(Transform content, ImportModResult mod)
 		{
 			VerticalLayoutGroup card = Ui.Card(content, null, 6f);
@@ -815,6 +815,10 @@ namespace Lokr.Studio
 			if (mod.Replaces.Count > 0)
 			{
 				TextLines.Cap(Ui.Text(about.transform, StudioText.Get("import.report.replaces", ("ids", StudioText.List(mod.Replaces.Distinct()))), Ui.BodySize - 4f, false, "muted"), 3);
+			}
+			if (mod.Kept.Count > 0)
+			{
+				TextLines.Cap(Ui.Text(about.transform, StudioText.Get("import.report.kept_files", ("files", StudioText.List(mod.Kept))), Ui.BodySize - 4f, false, "muted"), 3);
 			}
 			string root = mod.Root;
 			WorkbenchUi.Small(row.transform, StudioText.Get("mod.abilities"), () => AbilitySentenceScreen.Open(app, root, mod.Abilities.FirstOrDefault() ?? AbilityFiles.List(root).Select(a => a.id).FirstOrDefault(), null, null), ButtonKind.Plain, 120f, 42f).name = "Abilities";

@@ -1,0 +1,6 @@
+{
+  "id" : "bundle-shaders",
+  "name" : "Bundle shaders",
+  "version" : "0.1.0",
+  "gameApi" : "3.27"
+}

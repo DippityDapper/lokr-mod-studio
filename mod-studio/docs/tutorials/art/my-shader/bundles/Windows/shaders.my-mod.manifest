@@ -1,0 +1,20 @@
+ManifestFileVersion: 0
+CRC: 1223372002
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: 10566f1609e84b3aedf5c3d1061f4b54
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 5651999fa58938ac55fc849c3d2539bc
+HashAppended: 0
+ClassTypes:
+- Class: 21
+  Script: {instanceID: 0}
+- Class: 48
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Assets/MyMod/MyStripes.shader
+- Assets/MyMod/my-stripes.mat
+Dependencies: []

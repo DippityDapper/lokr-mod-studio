@@ -500,6 +500,30 @@ class InstallerToolsTests(unittest.TestCase):
             self.assertIn("steam", GAME.steam_process_names()[0])
 
 
+class ReleaseVersionTests(unittest.TestCase):
+    def test_the_builders_release_goes_beside_the_copys_programs(self):
+        with tempfile.TemporaryDirectory() as root:
+            builder, copy = os.path.join(root, "builder"), os.path.join(root, "game")
+            os.makedirs(builder)
+            os.makedirs(copy)
+            self.assertIsNone(GAME.release_version(builder), "a builder from a checkout names none")
+            write(os.path.join(builder, GAME.RELEASE_VERSION), "a local build\n")
+            self.assertIsNone(GAME.release_version(builder))
+            write(os.path.join(builder, GAME.RELEASE_VERSION), "0.2.0\n")
+            self.assertEqual(GAME.release_version(builder), "0.2.0")
+            build = GAME.GameBuild.__new__(GAME.GameBuild)
+            build.copy = copy
+            with mock.patch.object(GAME.GameBuild, "name_copy", return_value=True), mock.patch.object(GAME, "HERE", builder), mock.patch("builtins.print"):
+                self.assertTrue(build.step_identity())
+                self.assertEqual(open(os.path.join(copy, "release-version.txt")).read(), "0.2.0\n")
+                os.remove(os.path.join(builder, GAME.RELEASE_VERSION))
+                self.assertTrue(build.step_identity())
+                self.assertFalse(os.path.exists(os.path.join(copy, "release-version.txt")), "a build without one takes an older build's away")
+            with mock.patch.object(GAME.GameBuild, "name_copy", return_value=False):
+                self.assertFalse(build.step_identity())
+        self.assertIn("release-version.txt", GAME.__doc__)
+
+
 class UninstallTests(unittest.TestCase):
     def workspace(self, root, mods=True):
         out = os.path.join(root, "LoKR Moddable")

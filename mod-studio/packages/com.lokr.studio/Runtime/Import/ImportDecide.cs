@@ -8,7 +8,7 @@ using Lokr.Studio.Texts;
 
 namespace Lokr.Studio.Import
 {
-	/// <summary>What the options make of a plan, before anything is written: the mod each pack goes into (the one chosen, the one an earlier import of the pack made, else a new one named after its folder), the ids each renames (an id another mod or an earlier pack of the plan has always; one the game has when renaming is chosen, else the game's is replaced whole, as the old mod did), each piece's file in the mod, and what each piece becomes, in words. Decided again whenever an option changes.</summary>
+	/// <summary>What the options make of a plan, before anything is written: the mod each pack goes into (the one chosen, the one an earlier import of the pack made, from its folder or, updated by its author, downloaded again elsewhere, else a new one named after its folder), the ids each renames (going again into the mod an earlier import of it made, each id as that import made it; else an id another mod or an earlier pack of the plan has always; one the game has when renaming is chosen, else the game's is replaced whole, as the old mod did), each piece's file in the mod, and what each piece becomes, in words. Decided again whenever an option changes.</summary>
 	public static class ImportDecide
 	{
 		private static readonly Regex LevelId = new Regex("^(.+)Lvl([0-9]+)$");
@@ -68,7 +68,7 @@ namespace Lokr.Studio.Import
 			return mod != null ? mod.Name : pack.NewMod && pack.Target != null ? Path.GetFileName(pack.Target) : pack.ModName;
 		}
 
-		/// <summary>Sets each pack's target mod: the one chosen, or one new mod for all (its id made from the name given), or each pack's own: the mod an earlier import of its folder went into (its import record says so), else a new one of its folder's id (with -2, -3 ... while a mod or folder has it, or another pack of this plan takes it).</summary>
+		/// <summary>Sets each pack's target mod: the one chosen, or one new mod for all (its id made from the name given), or each pack's own: the mod an earlier import of it went into (Earlier), else a new one of its folder's id (with -2, -3 ... while a mod or folder has it, or another pack of this plan takes it); a pack going into a mod an earlier import of it went into notes where that import came from (ImportPack.Earlier).</summary>
 		private static void Targets(ImportPlan plan, ImportOptions options)
 		{
 			string folder = options.ModsFolder ?? "";
@@ -86,10 +86,13 @@ namespace Lokr.Studio.Import
 			}
 			if (!string.IsNullOrEmpty(options.Into))
 			{
+				string into = Path.GetFullPath(options.Into);
+				StudioMod chosen = StudioMods.Read(into);
 				foreach (ImportPack pack in plan.Packs)
 				{
-					pack.Target = Path.GetFullPath(options.Into);
+					pack.Target = into;
 					pack.NewMod = false;
+					pack.Earlier = chosen == null ? null : Earlier(new[] { chosen }, pack).folder;
 				}
 				return;
 			}
@@ -100,26 +103,63 @@ namespace Lokr.Studio.Import
 				{
 					pack.Target = one;
 					pack.NewMod = true;
+					pack.Earlier = null;
 				}
 				return;
 			}
 			List<StudioMod> mods = StudioMods.In(folder);
 			foreach (ImportPack pack in plan.Packs)
 			{
-				StudioMod earlier = mods.FirstOrDefault(m => ImportRecord.Of(m.Root).Sources.Any(s => string.Equals(s, pack.Folder, StringComparison.Ordinal)));
-				if (earlier != null)
+				(StudioMod mod, string from) earlier = Earlier(mods, pack);
+				if (earlier.mod != null)
 				{
-					pack.Target = earlier.Root;
+					pack.Target = earlier.mod.Root;
 					pack.NewMod = false;
-					planned.Add(earlier.Id);
+					pack.Earlier = earlier.from;
+					planned.Add(earlier.mod.Id);
 					continue;
 				}
 				pack.Target = Path.Combine(folder, Free(pack.ModId));
 				pack.NewMod = true;
+				pack.Earlier = null;
 			}
 		}
 
-		/// <summary>Decides a pack's renames and replacements: each unit, hero (unique id) and ability id it defines that the game has is replaced (its game unit or ability, whole) or renamed as the options say; one another mod (or an earlier pack going elsewhere) has is renamed. A level named &lt;id&gt;Lvl&lt;n&gt; follows its first level's new id; another gets a number after it (an ability _2, _3 ...) while taken.</summary>
+		private static readonly Regex NumberAfter = new Regex("_[0-9]+$");
+
+		/// <summary>The earlier import of a pack among mods (the latest): one whose import record names its folder (whatever the case of its letters on Windows); else, for an older mod's folder or a Lab project (not the shared folder or loose files), one whose record names a folder of the same name and holds a units or ability file of one of its pieces (its author's update, downloaded again elsewhere); the mod and the folder its record names, or nulls.</summary>
+		public static (StudioMod mod, string folder) Earlier(IEnumerable<StudioMod> mods, ImportPack pack)
+		{
+			List<(StudioMod mod, ImportRecord record)> records = mods.Select(m => (m, ImportRecord.Of(m.Root))).ToList();
+			(StudioMod mod, string folder) Latest(Func<ImportRecord, string, bool> same)
+			{
+				return records.SelectMany(r => r.record.Sources.Where(f => same(r.record, f)).Select(f => (r.mod, folder: f, when: r.record.When(f) ?? ""))).OrderByDescending(e => e.when, StringComparer.Ordinal).Select(e => (e.mod, e.folder)).FirstOrDefault();
+			}
+			(StudioMod mod, string folder) exact = Latest((record, from) => SamePath(from, pack.Folder));
+			if (exact.mod != null || pack.Format != ImportFormat.OldMod && pack.Format != ImportFormat.LabProject)
+			{
+				return exact;
+			}
+			HashSet<string> stems = new HashSet<string>(pack.Items.Where(i => (i.Kind == ImportKind.Units || i.Kind == ImportKind.Abilities) && i.Problem == null && !string.IsNullOrEmpty(i.Stem)).Select(i => i.Stem), StringComparer.OrdinalIgnoreCase);
+			string name = Path.GetFileName((pack.Folder ?? "").TrimEnd('/', '\\'));
+			bool Holds(ImportRecord record) => record.Files.Any(f => (f.StartsWith(CharacterUnits.Folder + "/", StringComparison.Ordinal) || f.StartsWith(Lokr.Studio.AbilityFiles.Folder + "/", StringComparison.Ordinal)) && (stems.Contains(Path.GetFileNameWithoutExtension(f)) || stems.Contains(NumberAfter.Replace(Path.GetFileNameWithoutExtension(f), ""))));
+			return stems.Count == 0 ? (null, null) : Latest((record, from) => string.Equals(Path.GetFileName(from.TrimEnd('/', '\\')), name, StringComparison.OrdinalIgnoreCase) && Holds(record));
+		}
+
+		/// <summary>Whether two paths name the same folder (their full forms without a trailing separator; any case of letters on Windows).</summary>
+		private static bool SamePath(string a, string b)
+		{
+			try
+			{
+				return string.Equals(Path.GetFullPath(a).TrimEnd('/', '\\'), Path.GetFullPath(b).TrimEnd('/', '\\'), Path.DirectorySeparatorChar == '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+			}
+			catch (Exception exception) when (exception is ArgumentException || exception is NotSupportedException || exception is PathTooLongException)
+			{
+				return false;
+			}
+		}
+
+		/// <summary>Decides a pack's renames and replacements: going again into the mod an earlier import of it made, each id that import took stays as it made it (renamed or not, the game's replaced again), whatever the options say now, so the new import updates what came from it; any other unit, hero (unique id) and ability id it defines that the game has is replaced (its game unit or ability, whole) or renamed as the options say; one another mod (or an earlier pack going elsewhere) has is renamed. A level named &lt;id&gt;Lvl&lt;n&gt; follows its first level's new id; another gets a number after it (an ability _2, _3 ...) while taken.</summary>
 		private static void Renames(ImportPack pack, ImportOptions options, ImportGame game, ImportOthers others)
 		{
 			pack.Renames.Clear();
@@ -131,9 +171,31 @@ namespace Lokr.Studio.Import
 			List<string> abilities = taken.SelectMany(i => i.AbilityIds).Distinct().ToList();
 			HashSet<string> defined = new HashSet<string>(units.Concat(heroes), StringComparer.Ordinal);
 			HashSet<string> chosen = new HashSet<string>(StringComparer.Ordinal);
+			Dictionary<string, string> before = pack.Earlier != null && !pack.NewMod ? ImportRecord.Of(pack.Target).Ids(pack.Earlier) : new Dictionary<string, string>(StringComparer.Ordinal);
+			bool Kept(string id, Func<string, bool> gameHas, HashSet<string> replaces)
+			{
+				if (!before.TryGetValue(id, out string made) || string.IsNullOrEmpty(made))
+				{
+					return false;
+				}
+				if (made != id)
+				{
+					pack.Renames[id] = made;
+					chosen.Add(made);
+				}
+				else if (replaces != null && gameHas(id))
+				{
+					replaces.Add(id);
+				}
+				return true;
+			}
 			bool UnitTaken(string id) => game.Unit(id) != null || game.HasUniqueId(id) || others.Unit(id) != null || others.UniqueId(id) != null || chosen.Contains(id) || defined.Contains(id);
 			foreach (string id in units.OrderBy(u => LevelId.IsMatch(u) ? 1 : 0).ThenBy(u => u, StringComparer.Ordinal))
 			{
+				if (Kept(id, u => game.Unit(u) != null, pack.ReplacesUnits))
+				{
+					continue;
+				}
 				bool game1 = game.Unit(id) != null;
 				if (others.Unit(id) == null && !(game1 && options.RenameTaken))
 				{
@@ -154,6 +216,10 @@ namespace Lokr.Studio.Import
 			}
 			foreach (string id in heroes.Where(h => !pack.Renames.ContainsKey(h)))
 			{
+				if (Kept(id, game.HasUniqueId, null))
+				{
+					continue;
+				}
 				bool gameHas = game.HasUniqueId(id);
 				if (others.UniqueId(id) == null && !(gameHas && options.RenameTaken))
 				{
@@ -167,6 +233,10 @@ namespace Lokr.Studio.Import
 			bool AbilityTaken(string id) => game.Ability(id) != null || others.Ability(id) != null || chosen.Contains(id) || definedAbilities.Contains(id);
 			foreach (string id in abilities)
 			{
+				if (Kept(id, a => game.Ability(a) != null, pack.ReplacesAbilities))
+				{
+					continue;
+				}
 				bool gameHas = game.Ability(id) != null;
 				if (others.Ability(id) == null && !(gameHas && options.RenameTaken))
 				{

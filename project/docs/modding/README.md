@@ -27,8 +27,9 @@ tools/check-content.sh --mods default --added
 4. Play it: in the copy the installer makes the folder is `LoKR Moddable/game/Mods`; in a built
    player it is `Mods/` next to the game's data folder (`builds/linux/Mods`); in the project it is
    `ExportedProject/Mods`; unless another was picked in the title screen's MODS menu (Change) or the
-   game was started with `-mods <folder>`. The MODS menu switches mods on and off and shows the
-   folder (Change, Open folder, Use default). Mod Studio edits mods there itself.
+   game was started with `-mods <folder>`. The MODS menu switches mods on and off, shows the
+   folder (Change, Open folder, Use default) and downloads mods from mod servers (`mod-servers.md`). Mod Studio edits
+   mods there itself.
 
 The tools run Unity in batch mode, so the Unity Editor must not have the project open.
 
@@ -53,6 +54,8 @@ A folder with a `mod.json`:
 - `filter` (content API 3.26): how the mod's pictures are drawn when a picture's own file doesn't say:
   `"point"` keeps every pixel a sharp square (for pixel art), `"smooth"` (the default) blends them
   (`mod-assets.md`, "Sharp pixels"). Any other word is an error in the report, and the pictures are drawn smooth.
+- `description` (optional): a sentence or two about the mod, which a mod server's catalog shows; a `picture.png` beside
+  `mod.json` is the picture it shows (`mod-servers.md`). The game itself reads neither.
 - A dependency is a mod's id (any version), or an id with the versions that work:
   `{"id": "other-mod", "version": ">=1.2 <2"}`. A range is one or more comparisons (`>=`, `>`,
   `<=`, `<`, `=`, or a bare version for that version alone), all of which must hold; versions
@@ -167,6 +170,18 @@ A folder with a `mod.json`:
     `projectile.json`, a particle system or a file of layers (`particles.md`), an image's settings file, and as the
     whole mod's default in `mod.json` (a flipbook without a `filter` of its own follows it too; a rig's atlas is drawn
     as its mod says). Nothing removed, so 3.25 mods still load.
+  - 3.27 (2026-12-31): shaders from a mod's own bundles (`shader-presets.md`, "Shaders from your own bundle"):
+    `"shader": { "bundle": "my-glow", "_Color": "#FFD23F" }` on a unit, a sprite effect and its stages, a projectile
+    and a particle layer's `renderer`, naming a material or shader the mod's bundles hold (built with Unity for Linux
+    and Windows; a bundle of only shaders and materials is named `shaders.<mod id>`), its other settings the shader's
+    properties; one that isn't there is a warning in the content report and the look is drawn without it. Nothing
+    removed, so 3.26 mods still load.
+  - 3.28 (2026-12-31): our building-block shader (`shader-presets.md`, "Building blocks"):
+    `"shader": { "blocks": [ { "block": "dissolve", "amount": 0.4 }, { "block": "rim" } ] }` on a unit, a sprite
+    effect and its stages, a projectile and a particle layer's `renderer`: picture layers, noise dissolve, colour ramps,
+    rim glow, brightness, masks, blending between frames, blend modes and a warp, stacked in order and tuned, with no
+    Unity; what is wrong in them is a warning in the content report and drawn without it. Nothing removed, so 3.27
+    mods still load.
 - `saveRenames` (`[{"from": "OldId", "to": "NewId"}]`) keeps old saves working after an update
   renames an id.
 - Files go in **package** folders, one per kind (`units/`, `abilities/`, `quests/`,
