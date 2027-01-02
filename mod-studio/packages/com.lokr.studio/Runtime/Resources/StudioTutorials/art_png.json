@@ -150,6 +150,29 @@
       ]
     },
     {
+      "id": "recolour",
+      "title": "tutorial.art_png.recolour.title",
+      "text": "tutorial.art_png.recolour.text",
+      "words": {
+        "open": "recolour.open",
+        "own": "art_recolour.own_colours",
+        "show": "workbench.show"
+      },
+      "anchor": "workbench.art_recolour",
+      "done": {
+        "event": "art.recoloured"
+      },
+      "where": "tutorial.common.body_folded",
+      "where_anchors": [
+        "workbench.body.folded",
+        "mods.open",
+        "mod.open_own_art",
+        "mod.open_character",
+        "mod.new_character",
+        "page.back"
+      ]
+    },
+    {
       "id": "save",
       "title": "tutorial.art_png.save.title",
       "text": "tutorial.art_png.save.text",

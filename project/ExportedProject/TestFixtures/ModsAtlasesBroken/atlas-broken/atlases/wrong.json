@@ -4,9 +4,9 @@
 	"bounds": [-2, -2, 2, 2],
 	"music": "no_such_track",
 	"polaroids": [
-		{ "id": "nowhere", "position": [0, 0] },
-		{ "id": "loopA", "position": [0.1, 0.1], "unlockedBy": "loopB", "art": "no_such_polaroid" },
-		{ "id": "loopB", "position": [1, 1], "unlockedBy": "loopA" },
-		{ "id": "forest", "position": [5, 5], "unlockedBy": "ghost" }
+		{ "id": "nowhere", "position": [0, 0], "look": "forest" },
+		{ "id": "loopA", "position": [0.1, 0.1], "look": "forest", "unlockedBy": "loopB", "art": "no_such_polaroid" },
+		{ "id": "loopB", "position": [1, 1], "look": "forest", "unlockedBy": "loopA" },
+		{ "id": "forest", "position": [5, 5], "look": "forest", "unlockedBy": "ghost" }
 	]
 }

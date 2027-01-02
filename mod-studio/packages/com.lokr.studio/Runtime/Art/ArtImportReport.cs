@@ -72,6 +72,12 @@ namespace Lokr.Studio.Art
 		public bool LooksPixelArt;
 		/// <summary>Whether colour was bled into the clear pixels round the art (FlipbookChoices.CleanEdges).</summary>
 		public bool CleanEdges;
+		/// <summary>The art's own colours as the recolour lists them (ArtPalette: each colour of pixel art, ranges of painted art), the most covering first; empty before the art is read.</summary>
+		public readonly List<ArtSwatch> Swatches = new List<ArtSwatch>();
+		/// <summary>Whether the swatches are ranges of alike colours (painted art).</summary>
+		public bool SwatchesGrouped;
+		/// <summary>Whether the frames were written recoloured (ArtRecolour).</summary>
+		public bool Recoloured;
 		/// <summary>What the import met.</summary>
 		public readonly ArtNotes Notes = new ArtNotes();
 		/// <summary>The files written (files already holding the same bytes are not rewritten).</summary>

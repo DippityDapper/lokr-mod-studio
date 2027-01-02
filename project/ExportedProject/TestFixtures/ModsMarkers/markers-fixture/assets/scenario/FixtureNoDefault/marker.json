@@ -1,0 +1,10 @@
+{
+	"states": {
+		"lit": {
+			"picture": "fire"
+		},
+		"dark": {
+			"picture": "nothingNamedSo"
+		}
+	}
+}

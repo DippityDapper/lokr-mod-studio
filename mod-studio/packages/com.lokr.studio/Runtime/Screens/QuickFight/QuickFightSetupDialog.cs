@@ -35,6 +35,10 @@ namespace Lokr.Studio
 
 		private string encounter;
 
+		private string battlefield;
+
+		private int seats;
+
 		private int seed;
 
 		private bool aiPlays;
@@ -60,6 +64,8 @@ namespace Lokr.Studio
 			allies = session.Allies.Select(Copy).ToList();
 			enemies = session.Enemies.Select(Copy).ToList();
 			encounter = session.Encounter;
+			battlefield = session.OnEncounter;
+			seats = battlefield == null ? 0 : session.Seats(battlefield);
 			seed = session.Seed;
 			aiPlays = session.AiPlaysPlayer;
 		}
@@ -117,7 +123,8 @@ namespace Lokr.Studio
 			middleList.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
 			middle.GetComponent<VerticalLayoutGroup>().padding = Ui.Pad(0, 22, 0, 4);
 			Picks(middle);
-			Ui.Text(middle, StudioText.Get("quick_fight.setup.allies"), WorkbenchUi.NoteSize, false, "muted");
+			Where(middle);
+			Ui.Text(middle, battlefield == null ? StudioText.Get("quick_fight.setup.allies") : StudioText.Get("quick_fight.setup.party"), WorkbenchUi.NoteSize, false, "muted");
 			FlowLayout allyChips = SentenceView.Flow(middle, "Allies");
 			TextMeshProUGUI allyLevels = LevelsProblem(middle, "Ally levels problem");
 			foreach (QuickFightPick ally in allies.ToList())
@@ -126,8 +133,74 @@ namespace Lokr.Studio
 			}
 			ThemedButton addAlly = WorkbenchUi.Small(allyChips.transform, StudioText.Get("quick_fight.setup.add_ally"), AddAlly, ButtonKind.Plain, 120f, 40f);
 			addAlly.name = "Add ally";
-			addAlly.interactable = allies.Count < MostAllies;
-			Ui.WhyDisabled(addAlly, () => StudioText.Sentence(StudioText.Get("quick_fight.setup.why_most_allies", ("most", MostAllies))));
+			addAlly.interactable = allies.Count < MostAlliesHere;
+			Ui.WhyDisabled(addAlly, () => StudioText.Sentence(battlefield == null ? StudioText.Get("quick_fight.setup.why_most_allies", ("most", MostAllies)) : StudioText.Plural("quick_fight.setup.why_seats", seats, ("fight", GameNames.Encounter(battlefield)))));
+			if (battlefield == null)
+			{
+				EnemiesRow(middle);
+			}
+			Seed(middle);
+			if (!string.IsNullOrEmpty(note))
+			{
+				Ui.Text(panel, note, WorkbenchUi.NoteSize, false, "error");
+			}
+			HorizontalLayoutGroup buttons = Ui.Row(panel, 12f, null, "Buttons");
+			Ui.Space(buttons.transform);
+			Ui.Button(buttons.transform, StudioText.Get("common.cancel"), app.CloseDialog, ButtonKind.Plain, 150f);
+			ThemedButton go = Ui.Button(buttons.transform, StudioText.Get("quick_fight.setup.fight"), Apply, ButtonKind.Go, 150f);
+			go.name = "Fight";
+			go.interactable = battlefield != null || enemies.Count > 0;
+			Ui.WhyDisabled(go, () => StudioText.Sentence(StudioText.Get("quick_fight.setup.why_no_enemy")));
+			LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
+			LayoutRebuilder.ForceRebuildLayoutImmediate(middle);
+			LayoutElement middleSize = Ui.Size(middleList);
+			middleSize.preferredHeight = LayoutUtility.GetPreferredHeight(middle);
+			middleSize.minHeight = Mathf.Min(DialogPlace.LeastList, middleSize.preferredHeight);
+		}
+
+		/// <summary>The most allies the fight takes now: the quick fight's most, or on a battlefield its seats after the player's.</summary>
+		private int MostAlliesHere => battlefield == null ? MostAllies : Math.Max(0, Math.Min(MostAllies, seats - 1));
+
+		/// <summary>Where the fight is: the quick fight's board with its enemies, or a fight's battlefield (its own enemies, rules and cutscenes, L5), with the buttons to pick one, change it or go back to the board.</summary>
+		private void Where(Transform middle)
+		{
+			Heading(middle, StudioText.Get("quick_fight.setup.where"));
+			HorizontalLayoutGroup row = Ui.Row(middle, 8f, null, "Where");
+			UiAnchors.Register("quick_fight.setup.where", (RectTransform)row.transform);
+			row.childAlignment = TextAnchor.MiddleLeft;
+			TextMeshProUGUI said = Ui.Text(row.transform, battlefield == null ? StudioText.Get("quick_fight.setup.on_board") : StudioText.Get("quick_fight.setup.battlefield_is", ("fight", GameNames.Encounter(battlefield))), WorkbenchUi.RowSize, false, "text", TextAlignmentOptions.MidlineLeft);
+			said.enableWordWrapping = true;
+			Ui.Size(said, flexibleWidth: 1f).minWidth = 0f;
+			if (battlefield == null)
+			{
+				WorkbenchUi.Small(row.transform, StudioText.Get("quick_fight.setup.on_battlefield"), PickBattlefield, ButtonKind.Plain, 220f, 40f).name = "On a battlefield";
+				return;
+			}
+			WorkbenchUi.Small(row.transform, StudioText.Get("quick_fight.setup.change_battlefield"), PickBattlefield, ButtonKind.Plain, 110f, 40f).name = "Change battlefield";
+			WorkbenchUi.Small(row.transform, StudioText.Get("quick_fight.setup.back_to_board"), () => { battlefield = null; Again(); }, ButtonKind.Plain, 180f, 40f).name = "Back to the board";
+			Ui.Text(middle, StudioText.Plural("quick_fight.setup.battlefield_note", seats), WorkbenchUi.NoteSize, false, "muted");
+		}
+
+		/// <summary>Opens the fights to play one on its battlefield (the content's encounters, each with where it comes from and its first room's enemies).</summary>
+		private void PickBattlefield()
+		{
+			StudioContent content = session.Content;
+			List<PickerItem> items = content.Catalogue.Encounters.Select(e => new PickerItem { Id = e.id, Name = GameNames.Encounter(e.id), Detail = EncounterPickers.About(e, content), Also = e.id }).OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+			app.ShowDialog(new CataloguePicker(StudioText.Get("quick_fight.setup.battlefield_title"), StudioText.Get("quick_fight.setup.battlefield_intro"), items, item =>
+			{
+				battlefield = item.Id;
+				seats = session.Seats(item.Id);
+				while (allies.Count > MostAlliesHere)
+				{
+					allies.RemoveAt(allies.Count - 1);
+				}
+				Again();
+			}) { Cancelled = Again });
+		}
+
+		/// <summary>The enemies on the quick fight's board: their chips, + Enemy and From an encounter.</summary>
+		private void EnemiesRow(Transform middle)
+		{
 			Heading(middle, StudioText.Get("quick_fight.setup.enemies"));
 			FlowLayout enemyChips = SentenceView.Flow(middle, "Enemies");
 			TextMeshProUGUI enemyLevels = LevelsProblem(middle, "Enemy levels problem");
@@ -144,6 +217,11 @@ namespace Lokr.Studio
 			{
 				Ui.Text(middle, StudioText.Get("quick_fight.setup.room_note", ("encounter", GameNames.Encounter(encounter))), WorkbenchUi.NoteSize, false, "muted");
 			}
+		}
+
+		/// <summary>The seed and whether the AI plays the player's side.</summary>
+		private void Seed(Transform middle)
+		{
 			HorizontalLayoutGroup seedRow = Ui.Row(middle, 8f, null, "Seed");
 			seedRow.childAlignment = TextAnchor.MiddleLeft;
 			TextMeshProUGUI seedWord = Ui.Text(seedRow.transform, StudioText.Get("quick_fight.setup.seed"), WorkbenchUi.RowSize, true, "text", TextAlignmentOptions.MidlineLeft);
@@ -176,22 +254,6 @@ namespace Lokr.Studio
 				box.sprite = StudioTheme.Current.SpriteOf(aiPlays ? "check_on" : "check_off");
 				StudioSound.Play("switch");
 			});
-			if (!string.IsNullOrEmpty(note))
-			{
-				Ui.Text(panel, note, WorkbenchUi.NoteSize, false, "error");
-			}
-			HorizontalLayoutGroup buttons = Ui.Row(panel, 12f, null, "Buttons");
-			Ui.Space(buttons.transform);
-			Ui.Button(buttons.transform, StudioText.Get("common.cancel"), app.CloseDialog, ButtonKind.Plain, 150f);
-			ThemedButton go = Ui.Button(buttons.transform, StudioText.Get("quick_fight.setup.fight"), Apply, ButtonKind.Go, 150f);
-			go.name = "Fight";
-			go.interactable = enemies.Count > 0;
-			Ui.WhyDisabled(go, () => StudioText.Sentence(StudioText.Get("quick_fight.setup.why_no_enemy")));
-			LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
-			LayoutRebuilder.ForceRebuildLayoutImmediate(middle);
-			LayoutElement middleSize = Ui.Size(middleList);
-			middleSize.preferredHeight = LayoutUtility.GetPreferredHeight(middle);
-			middleSize.minHeight = Mathf.Min(DialogPlace.LeastList, middleSize.preferredHeight);
 		}
 
 		private static void Heading(Transform parent, string text)
@@ -381,6 +443,14 @@ namespace Lokr.Studio
 			session.Enemies.Clear();
 			session.Enemies.AddRange(enemies);
 			session.Encounter = encounter;
+			if (session.OnEncounter != battlefield)
+			{
+				session.Rooms.Clear();
+				session.Scripts.Clear();
+				session.Unsaved.Clear();
+				session.WalkAround = false;
+			}
+			session.OnEncounter = battlefield;
 			session.Seed = seed;
 			session.AiPlaysPlayer = aiPlays;
 			fight?.Invoke();

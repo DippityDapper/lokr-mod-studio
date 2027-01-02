@@ -1,0 +1,249 @@
+{
+  "group": "adventures",
+  "order": 8,
+  "title": "tutorial.items.title",
+  "summary": "tutorial.items.summary",
+  "written": "docs/tutorials/67-items-loot-and-achievements.md",
+  "next": "map_steps",
+  "needs": [
+    "quests"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.items.intro.title",
+      "text": "tutorial.items.intro.text"
+    },
+    {
+      "id": "adventures",
+      "title": "tutorial.items.adventures.title",
+      "text": "tutorial.items.adventures.text",
+      "words": {
+        "adventures": "mod.adventures",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.adventures",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "AdventuresPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "new_item",
+      "title": "tutorial.items.new_item.title",
+      "text": "tutorial.items.new_item.text",
+      "words": {
+        "new_item": "adventures.new_item",
+        "adventures": "mod.adventures"
+      },
+      "anchor": "adventures.new_item",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "NewItemDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.items.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "make",
+      "title": "tutorial.items.make.title",
+      "text": "tutorial.items.make.text",
+      "words": {
+        "key": "item.new.key",
+        "make": "item.new.make",
+        "new_item": "adventures.new_item"
+      },
+      "anchor": "item.new.make",
+      "done": {
+        "event": "item.made"
+      },
+      "where": "tutorial.items.where_new",
+      "where_anchors": [
+        "adventures.new_item",
+        "mod.adventures",
+        "page.back"
+      ],
+      "clear": [
+        "item.new.name",
+        "item.new.key"
+      ]
+    },
+    {
+      "id": "icon",
+      "title": "tutorial.items.icon.title",
+      "text": "tutorial.items.icon.text",
+      "words": {
+        "own": "item.icon.own",
+        "game": "item.icon.game",
+        "open": "common.open"
+      },
+      "anchor": "item.own_icon",
+      "done": {
+        "event": "item.changed"
+      },
+      "where": "tutorial.items.where_item",
+      "where_anchors": [
+        "adventures.open_item",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "use",
+      "title": "tutorial.items.use.title",
+      "text": "tutorial.items.use.text",
+      "words": {
+        "like": "item.use.game",
+        "open": "common.open"
+      },
+      "anchor": "item.use.game",
+      "done": {
+        "event": "item.changed"
+      },
+      "where": "tutorial.items.where_item",
+      "where_anchors": [
+        "adventures.open_item",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.items.save.title",
+      "text": "tutorial.items.save.text",
+      "words": {
+        "save": "draft.save",
+        "open": "common.open"
+      },
+      "anchor": "item.save",
+      "done": {
+        "event": "item.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.items.where_item",
+      "where_anchors": [
+        "adventures.open_item",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "new_store",
+      "title": "tutorial.items.new_store.title",
+      "text": "tutorial.items.new_store.text",
+      "words": {
+        "new_store": "adventures.new_store",
+        "make": "loot.new.make",
+        "adventures": "mod.adventures"
+      },
+      "anchor": "adventures.new_store",
+      "done": {
+        "event": "loot.made"
+      },
+      "where": "tutorial.items.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "shelves",
+      "title": "tutorial.items.shelves.title",
+      "text": "tutorial.items.shelves.text",
+      "words": {
+        "item": "loot.kind.item",
+        "open": "common.open"
+      },
+      "anchor": "loot.entries",
+      "done": {
+        "event": "loot.changed"
+      },
+      "where": "tutorial.items.where_loot",
+      "where_anchors": [
+        "adventures.open_loot",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "try",
+      "title": "tutorial.items.try.title",
+      "text": "tutorial.items.try.text",
+      "words": {
+        "try": "loot.try.go",
+        "save": "draft.save",
+        "open": "common.open"
+      },
+      "anchor": "loot.try",
+      "done": {
+        "event": "loot.tried"
+      },
+      "show_me": true,
+      "where": "tutorial.items.where_loot",
+      "where_anchors": [
+        "adventures.open_loot",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "achievement",
+      "title": "tutorial.items.achievement.title",
+      "text": "tutorial.items.achievement.text",
+      "words": {
+        "new_achievement": "adventures.new_achievement",
+        "make": "achievement.new.make",
+        "adventures": "mod.adventures"
+      },
+      "anchor": "adventures.new_achievement",
+      "done": {
+        "event": "achievement.made"
+      },
+      "where": "tutorial.items.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save_achievement",
+      "title": "tutorial.items.save_achievement.title",
+      "text": "tutorial.items.save_achievement.text",
+      "words": {
+        "own": "achievement.icon.own",
+        "save": "draft.save",
+        "open": "common.open"
+      },
+      "anchor": "achievement.save",
+      "done": {
+        "event": "achievement.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.items.where_achievement",
+      "where_anchors": [
+        "adventures.open_achievement",
+        "mod.adventures",
+        "page.back"
+      ]
+    }
+  ]
+}

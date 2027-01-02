@@ -27,9 +27,9 @@ tools/check-content.sh --mods default --added
 4. Play it: in the copy the installer makes the folder is `LoKR Moddable/game/Mods`; in a built
    player it is `Mods/` next to the game's data folder (`builds/linux/Mods`); in the project it is
    `ExportedProject/Mods`; unless another was picked in the title screen's MODS menu (Change) or the
-   game was started with `-mods <folder>`. The MODS menu switches mods on and off, shows the
-   folder (Change, Open folder, Use default) and downloads mods from mod servers (`mod-servers.md`). Mod Studio edits
-   mods there itself.
+   game was started with `-mods <folder>`. The MODS menu switches mods on and off, sets their load order, tells their
+   clashes, shows the folder (Change, Open folder, Use default) and downloads mods from mod servers, with search, tags
+   and filters (`mod-servers.md`). Mod Studio edits mods there itself.
 
 The tools run Unity in batch mode, so the Unity Editor must not have the project open.
 
@@ -50,12 +50,21 @@ A folder with a `mod.json`:
 ```
 
 - `id` is required and unique; `dependencies` must be present and load first; `loadAfter` mods
-  load first when present.
+  load first when present. Among mods free to go either way, the order the player set in the Mods menu (Up and Down on
+  INSTALLED, kept in `mod-settings.json`) decides, else their ids.
 - `filter` (content API 3.26): how the mod's pictures are drawn when a picture's own file doesn't say:
   `"point"` keeps every pixel a sharp square (for pixel art), `"smooth"` (the default) blends them
   (`mod-assets.md`, "Sharp pixels"). Any other word is an error in the report, and the pictures are drawn smooth.
-- `description` (optional): a sentence or two about the mod, which a mod server's catalog shows; a `picture.png` beside
-  `mod.json` is the picture it shows (`mod-servers.md`). The game itself reads neither.
+- `description` (optional): a sentence or two about the mod, which the Mods menu and a mod server's catalog show; a
+  `picture.png` (or `.jpg`) beside `mod.json` is the picture they show (`mod-servers.md`).
+- `tags` (optional): tags you choose from the game's list, `"cosmetic"`, `"story"`, `"hard"`, `"easy"`, `"humor"`,
+  `"overhaul"`, `"balance"` and `"quality-of-life"` (others are ignored). What the mod holds (characters, abilities,
+  effects, adventures, atlases, maps, quests, encounters, items, sounds and music, translations, interface hooks, C#) is
+  worked out from its files by the game, a mod server's catalog tool and Mod Studio's Share alike, so it is never
+  written by hand. The Mods menu shows both and filters by them.
+- `mature` (optional): `true` when the mod holds gore, nudity or strong language; the Mods menu then blurs its picture
+  and hides its description until the player shows mature content. Mod Studio's Share asks. Older games ignore these
+  fields, so a mod with them still loads there.
 - A dependency is a mod's id (any version), or an id with the versions that work:
   `{"id": "other-mod", "version": ">=1.2 <2"}`. A range is one or more comparisons (`>=`, `>`,
   `<=`, `<`, `=`, or a bare version for that version alone), all of which must hold; versions
@@ -182,11 +191,75 @@ A folder with a `mod.json`:
     rim glow, brightness, masks, blending between frames, blend modes and a warp, stacked in order and tuned, with no
     Unity; what is wrong in them is a warning in the content report and drawn without it. Nothing removed, so 3.27
     mods still load.
+  - 3.29 (2026-12-31): adventures checked at load (`../content-checks.md`, "Adventures at load"): each adventure a
+    mod adds, and a game adventure whose file or quest assigner a mod changes, is checked as the game loads, its
+    problems warnings in the content report (settings the game doesn't read, quest groups and quests that aren't
+    there, assigner nodes not on the map, the start and boss nodes, a node with no road forward, a quest group with
+    fewer quests than its nodes, on no atlas, no brief or save-slot picture). A mod map's own song, `"music"` in
+    `map.json` (`map-json.md`). An adventure without its own brief or save-slot picture shows its polaroid's art,
+    else its polaroid's look's (`atlas-json.md`). The developer menu's adventure commands (`hooks.md`:
+    `game.goToNode`, `game.showNodes`, `game.rewardTier`, `game.unlockAdventure`, `game.lockAdventure`,
+    `game.winAdventure`, `game.replayUnlocks`, `game.newMap`), and `game.fightBoss` follows the adventure's `bossNode`.
+    Nothing removed, so 3.28 mods still load.
+  - 3.30 (2027-01-01): atlases (`atlas-json.md`): an atlas's art may be `"game:table"` (a copy of the game's
+    table) or none (a plain surface of our own); `"zoom": [nearest, farthest]`, how near and far its camera zooms
+    (the mouse wheel zooms every atlas now, toward the pointer); `"parts"`, its own marker, hovered marker,
+    padlock and Continue sign (pictures, still or animated; `"padlock": false` for none) and `"sparks": false`, a
+    locked polaroid without a look's scene showing the padlock over its picture; a polaroid's `"scale"` (0.25
+    to 4); a polaroid's pictures fitted into the polaroid whatever their size. Animated pictures
+    (`mod-assets.md`, "Animated pictures"): a folder of frames `0.png` ... in `art/` or `assets/images/`, played
+    in a loop, anywhere an atlas names a picture. **A polaroid that names no `look` is now empty** (its pictures,
+    else a plain stand-in; the marker, padlock, sign, glow and sparks stay): before, it was drawn like the forest's,
+    so a file that relied on that names `"look": "forest"` to keep it. An adventure without its own brief or
+    save-slot picture no longer shows a game picture unless its polaroid names a look. Nothing removed, so 3.29 mods
+    still load.
+  - 3.31 (2027-01-01): maps (`map-json.md`): a map's own `scenery` (pictures still or animated, effects and
+    sounds, placed, moving along paths, played again every few seconds, shown by chance or one of a `groups`,
+    hidden until a quest shows them, with looks a quest switches to, and what a click does: a sound, a bounce, a
+    picture played once, a counter in the guild's context with what happens at its count, an achievement, a
+    `SceneryClickedEvent` for mod C#); spawnable pieces (`assets/scenario/<Name>/piece.json`); `roads` drawn by the
+    game (`"plain"` ink or a picture tiled along each road, `"road": false` on a connection); `"plain": true`, a
+    plain surface of our own with none of the base's art or scenery; `"zoom": [nearest, farthest]` as an atlas's
+    (the mouse wheel zooms every map now, toward the pointer). A quest's own node markers and the mod's own comics,
+    pictures only (`markers-and-comics.md`): `assets/scenario/<Name>/marker.json` (states, each a picture, still or
+    animated, an `into` picture played first and a sound; the quest names it in `"visual"`) and
+    `assets/scenario/<Name>/comic.json` (pages and the panels drawn over them one tap at a time). Map steps in quest
+    JSON (`quest-json.md`, "Map steps"): `camera`, `scenery`, `spawn`, `effect`, `sound`, `shake`, `wait` and
+    `comic`, what scenery and spawn steps change kept with the run. The `helper` step gives helpers that take
+    functions, vectors or colours what they need (`CameraMoveToNode`, `AddFxToPosition`, `ShowComment`, ...).
+    Effects play on the map (they used to need the fight's effect manager). A mod's quests are checked at load by
+    the quest rules (`quest-json.md`, "Checks"): each problem is a warning in the content report, and check-content
+    says the same as errors and warnings. Items and loot tables (`data-json.md`, "Checks"): one set of rules at load,
+    in check-content and in Mod Studio; a broken item or table (a second table of an id, a hook that isn't there, a
+    value of the wrong kind) is left out and reported instead of stopping the game; an item's icon and a dialog line's
+    picture may be animated. A mod's own achievements (`data-json.md`, "Achievements"): `achievements/<id>.json`
+    (`icon`, still or animated, `goal`, `hidden`), listed after the game's on its Achievements screen, earned by a
+    scenery click, a quest step or C#, in the game only. Nothing removed, so 3.30 mods still load.
+  - 3.32 (2027-01-01): battlefields (`board-json.md`): a battlefield's own `scenery` (the map's pieces, `map-json.md`,
+    on a `layer`: `"ground"` under the units, `"units"` among them by height, `"front"` over everything; no
+    `click`), `groups`, and `parallax` (its own pieces along the top and bottom edges, drifting as the camera moves,
+    or `"none"`); every picture a board.json names (its background, a prop's or a thing's image, its pieces) found
+    in its folder, then among the mod's pictures, and animated when it is a folder of frames (floor images stay
+    still); props and pieces drawn among the units fade when a unit stands behind them, as the game's props do;
+    each piece's random is its own, never the fight's. A content set's unsaved board.json builds (Mod Studio's
+    drafts). Encounters (`encounter-json.md`): `"music"`, the track a fight starts with or `"none"` for silence; a
+    camera's `"zooms": [nearest, widest]`, with or without its `bounds`; the `Scenery` and `SpawnPiece` steps (a
+    battlefield's pieces shown, hidden, played or switched to a look, and pieces or pictures spawned at a named
+    position, a unit or a point), in the fight's view only (headless they do nothing); an encounter's file and steps
+    checked without a fight by one set of rules (`EncounterJsonLoader.Check`, `EncounterSteps`), an unsaved encounter
+    with its unsaved battlefield too.
+    Mods downloaded from a mod server (`mod-servers.md`): switched on only after the game shows what their C#
+    can do; their precompiled `assemblies/*.dll` stay off unless the player allows DLLs from servers, so share C# as
+    source in `scripts/`. Servers can sign their catalogs and revoke harmful versions; the game switches a revoked
+    version off and offers the last good one. Nothing removed, so 3.31 mods still load.
+  - 3.33 (2027-01-02): an atlas can replace the game's (`"replaces": "main"`, `atlas-json.md`); a run standing
+    on a node a mod's replacement map lacks is set aside; a replaced map is checked with the adventures using
+    it. Nothing removed, so 3.32 mods still load.
 - `saveRenames` (`[{"from": "OldId", "to": "NewId"}]`) keeps old saves working after an update
   renames an id.
 - Files go in **package** folders, one per kind (`units/`, `abilities/`, `quests/`,
-  `encounters/`, `items/`, `loottables/`, `mapmodifiers/`, `assigners/`). A mod is a package
-  itself (`MyMod/units/MyUnits.json`), or holds several (`MyMod/packages/trolls/units/...`,
+  `encounters/`, `items/`, `loottables/`, `mapmodifiers/`, `assigners/`, `achievements/`, ...).
+  A mod is a package itself (`MyMod/units/MyUnits.json`), or holds several (`MyMod/packages/trolls/units/...`,
   `MyMod/packages/trolls/abilities/...`), so one thing's content stays together. The game's own
   content is grouped the same way, in `Resources/packages/<region or family>/` (see the table
   below). The older layout, mirroring the game's `Resources` paths (`balance/abilitiesscript/...`),
@@ -199,11 +272,37 @@ A folder with a `mod.json`:
   (named like that file); the mod must then depend on that mod, so the patch loads after it (a
   patch loading before the file it patches is dropped and reported as a conflict, with the
   dependency that fixes it).
-- Later mods win over earlier ones, and every conflict is reported.
+- Later mods win over earlier ones, and every conflict is reported. The Mods menu's INSTALLED marks switched-on mods that
+  change the same thing and says which wins and why ("X and Y both change the unit Gerald; Y wins because it loads after
+  X"); a mod patching one it needs or loads after gets a softer line, as that is on purpose. The list comes from
+  `ModClashes.Find` (plain inputs: the mods in load order and their files), which Mod Studio can show too.
 - Saves record the mods they used. Removing a mod sets its run aside (not deleted) until the
   mod is back.
 
 Full rules: `../content-checks.md` ("Mods folder").
+
+## Copying and replacing the game's content
+
+A mod takes the place of the game's own content by giving it the game's name:
+
+| Content | To replace the game's |
+|---|---|
+| Atlas | an atlas of your own with `"replaces": "main"` (`atlas-json.md`) |
+| Adventure | `adventures/<id>.json` with the game's id (`forest`, ...), or `<id>.patch.json` to change part of it |
+| Map | `assets/scenario/<shipped map's name>/map.json` (`map-json.md`) |
+| Quests, encounters, units (heroes and enemies), abilities | the same file name, or a `.patch.json` |
+| Battlefields | `assets/templates/<the game's name>/board.json` |
+| Items, loot tables and stores | a `.patch.json` of the game's file (`items/basicItems.patch.json`, `loottables/LootTables.patch.json`) with only what changes; another file of your own can't take a game id (the game's is kept) |
+| Comics and node markers | `assets/scenario/<the game's name>/comic.json` or `marker.json` |
+| Effects and projectiles | `variants/<the game's name>.json` (`variants.md`), or a folder of that name under `assets/` |
+| Unit looks, sounds, pictures | a file or folder of the game's name under `assets/` (`mod-assets.md`) |
+
+Mod Studio makes these: **Replaces the game's …** in the New windows, **Change the game's own** for heroes,
+enemies and abilities, **Change a game item…** and **Change a game table…** on a mod's Adventures page, and
+**Replace a game one…** for comics, markers and sounds.
+
+Progress (wins, unlocks, achievements) belongs to the adventure's id, so replacing keeps it. Two mods replacing
+one thing are told to the player in the Mods menu; the later one wins.
 
 ## Older mods
 
@@ -241,10 +340,12 @@ language; shared text stays in `Resources/localization/`.
 | Battlefields (spawns, props, walkable hexes) | `assets/templates/<encounter>/board.json` | `board-json.md` | `--encounters Id` |
 | Adventures | `adventures/<id>.json` (each adventure its own file; `adventures/<id>.patch.json` changes one of the game's), `assigners/` or `balance/questsassigners/` | `../content-checks.md` ("Adventures and the roster") | `--adventures Id` |
 | Adventure maps (nodes, roads, art) | `assets/scenario/<Map>/map.json` | `map-json.md` | `--adventures Id` |
-| Atlases (the adventure-picking screen: polaroids, unlocks, art, music) | `atlases/<id>.json`; `atlases/main.patch.json` adds polaroids to the game's | `atlas-json.md` | `--mods` |
+| Node markers and comics (pictures, still or animated) | `assets/scenario/<Name>/marker.json`, `assets/scenario/<Name>/comic.json` | `markers-and-comics.md` | `--mods` |
+| Atlases (the adventure-picking screen: polaroids, unlocks, art, music) | `atlases/<id>.json`; `atlases/main.patch.json` adds polaroids to the game's; `"replaces": "main"` replaces it | `atlas-json.md` | `--mods` |
 | Items, loot tables, map buffs, the balance config | `items/`, `loottables/`, `mapmodifiers/` or `balance/content/`; `balance/balanceconfig/` (items, loot tables and map buffs made as prefabs in the kit, AB20: `../../../archive/mod-kit/docs/using.md`) | `data-json.md` | `--items` |
 | Hero roster, tavern recruits | `roster/<id>.json` (each hero its own file; `roster/<id>.patch.json` changes one of the game's; its `recruit` block makes it met in taverns and on the road, `quest-json.md`), the order in `balance/heroroster/HeroRoster.json` | `../content-checks.md` ("Adventures and the roster") | `--mods` |
-| Upgrades, achievements, arena | single files under `balance/` (patch them; the arena's fights: `ArenaDefinitions.patch.json` at the mod's root); achievements, the arena's modifiers and fights and the upgrades made as prefabs in the kit (AB20) | none yet: the shipped files are the reference | `--mods` |
+| A mod's own achievements | `achievements/<id>.json` (one each) | `data-json.md` ("Achievements") | `--mods` |
+| Upgrades, the game's achievements, arena | single files under `balance/` (patch them; the arena's fights: `ArenaDefinitions.patch.json` at the mod's root); achievements, the arena's modifiers and fights and the upgrades made as prefabs in the kit (AB20) | none yet: the shipped files are the reference | `--mods` |
 | Text and translations | `strings/<language>.json` (or `packages/<package>/strings/`) | `../content-checks.md` ("Text") | `--strings` |
 | New languages | `languages/<id>.json` | `../content-checks.md` ("New languages") | `--strings` |
 | Portraits, icons, any sprite; sounds; rigs; sprite effects; projectiles | `assets/` | `mod-assets.md` | `--mods` |
@@ -315,7 +416,9 @@ in the running game by itself (live reload, any mode): the game reloads it withi
 along the bottom of the screen. At the title screen the mods
 are read as a new start reads them; on the map the run goes on, its heroes with their new stats
 (their health as the run left it); in a fight the fight starts again with the change (text alone shows as
-it is next drawn), and in the arena its party takes the change too. Quests, maps and adventures a run already holds change from the next run. F5
+it is next drawn), and in the arena its party takes the change too. Quests, maps, adventures, atlases and quest assigners a run already holds change from the next run (started
+from the atlas or from Mod Studio). With no run going on, at the atlas, they are read again at once, your progress
+kept, and the atlas is drawn again where it is, on the same page, once no reveal or window shows over it. F5
 does the same for files you edit by hand.
 
 ## Limits today

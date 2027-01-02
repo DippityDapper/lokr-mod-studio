@@ -132,6 +132,23 @@
       ]
     },
     {
+      "id": "publish",
+      "title": "tutorial.share_mod.publish.title",
+      "text": "tutorial.share_mod.publish.text",
+      "words": {
+        "send": "publish.send",
+        "share": "share.button"
+      },
+      "anchor": "share.publish",
+      "where": "tutorial.share_mod.where_share",
+      "where_anchors": [
+        "mod.share",
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
       "id": "never",
       "title": "tutorial.share_mod.never.title",
       "text": "tutorial.share_mod.never.text"

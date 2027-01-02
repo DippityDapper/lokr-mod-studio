@@ -11,8 +11,8 @@ using UnityEngine.UI;
 
 namespace Lokr.Studio
 {
-	/// <summary>Share this mod (B9), reached from the mod page: in one scrolling column, its name and version as players read them in the game's Mods menu (written into mod.json as typed; Raise to the next version; its id never changes), every check of every thing in it run on its files as saved (ShareChecks, a progress bar while they run, Check again), what they found with errors first, each with where it is and the way there (its character on the workbench with its problems shown, or the fix carried out; its ability's screen; its look's; its script in the code editor; a file shown in the file browser), and the zip: what goes in and what is left out, the folder it is saved in (Change…), "share anyway" for warnings only, and Make the zip, refused with the reason while an error is left; once written, the zip shown in the file browser (never in a test or picture run) and remembered as shared.</summary>
-	public sealed class SharePage : StudioPage, IModPage
+	/// <summary>Share this mod (B9), reached from the mod page: in one scrolling column, its name and version as players read them in the game's Mods menu (written into mod.json as typed; Raise to the next version; its id never changes), what it offers (its tags worked out from its files, the tags the modder chooses and the mature question: ShareTags, written into mod.json), every check of every thing in it run on its files as saved (ShareChecks, its needs kept first, a progress bar while they run, Check again), what they found with errors first and notes last, each with where it is and the way there (its needs on the mod page's needs card, with Checked for a need updated since it was checked; its character on the workbench with its problems shown, or the fix carried out; its ability's screen; its look's; its script in the code editor; its adventure's, atlas's or map's screen; a file shown in the file browser), and the zip: what goes in and what is left out, the folder it is saved in (Change…), "share anyway" for warnings only, and Make the zip, refused with the reason while an error is left; once written, the zip shown in the file browser (never in a test or picture run) and remembered as shared; under it, Publish to a mod server (SharePage.Publish.cs).</summary>
+	public sealed partial class SharePage : StudioPage, IModPage
 	{
 		private StudioMod mod;
 
@@ -81,7 +81,7 @@ namespace Lokr.Studio
 		/// <summary>Why the zip can't be made now (a sentence), or null.</summary>
 		public string Refusal => checking ? StudioText.Get("share.why.checking") : ShareNotes.Refusal(report, shareAnyway);
 
-		/// <summary>Lays out the heading, the card of its name and version, the checks' card and the zip's card, in one column scrolling as a whole (where it was scrolled to kept across a new layout); starts the checks when they haven't run.</summary>
+		/// <summary>Lays out the heading, the card of its name and version, the checks' card and the zip's card, in one column scrolling as a whole (where it was scrolled to kept across a new layout); starts the checks when they haven't run. The Publish card is last.</summary>
 		public override void Build(RectTransform page, StudioApp app)
 		{
 			this.app = app;
@@ -95,8 +95,10 @@ namespace Lokr.Studio
 			Ui.Stretch((RectTransform)scroll.transform);
 			Heading(column);
 			Players(column);
+			TagsCard(column);
 			Checks(column);
 			ZipCard(column);
+			PublishCard(column);
 			scroll.verticalNormalizedPosition = kept;
 			if (report == null && !checking)
 			{
@@ -159,6 +161,95 @@ namespace Lokr.Studio
 			if (settingsProblem != null)
 			{
 				Ui.Text(card.transform, settingsProblem, Ui.BodySize - 4f, false, "error").name = "Share settings problem";
+			}
+		}
+
+		/// <summary>The card of what the mod offers: its tags worked out from its files (ShareTags.WorkedOut, as the game and the server's catalog tool work them out), the tags the modder chooses from the game's list (pressing one chooses it or takes it back), and the mature question (gore, nudity or strong language: Yes or No), each written into mod.json at once.</summary>
+		private void TagsCard(RectTransform column)
+		{
+			VerticalLayoutGroup card = Ui.Card(column, Ui.Pad(24, 24, 18, 22), 10f);
+			card.name = "What it offers";
+			Ui.Text(card.transform, StudioText.Get("share.tags.title"), 26f, true, "text");
+			System.Collections.Generic.List<string> worked = ShareTags.WorkedOut(mod.Root);
+			string holds = worked.Count == 0 ? StudioText.Get("share.tags.holds_none") : StudioText.Get("share.tags.holds", ("tags", string.Join(" \u00b7 ", worked.Select(TagWords))));
+			Ui.Text(card.transform, holds, Ui.BodySize - 2f, false, "text").name = "Worked out";
+			Ui.Text(card.transform, StudioText.Get("share.tags.holds_note"), Ui.BodySize - 4f, false, "muted");
+			Ui.Text(card.transform, StudioText.Get("share.tags.choose"), 20f, true, "text");
+			System.Collections.Generic.List<string> chosen = ShareTags.Chosen(mod.Root);
+			HorizontalLayoutGroup row = null;
+			for (int i = 0; i < Ironhide.Legends.Model.Content.ModTags.Chosen.Count; i++)
+			{
+				if (i % 4 == 0)
+				{
+					row = Ui.Row(card.transform, 10f, null, "Tags row " + (i / 4));
+					row.childAlignment = TextAnchor.MiddleLeft;
+				}
+				string tag = Ironhide.Legends.Model.Content.ModTags.Chosen[i];
+				bool on = chosen.Contains(tag);
+				WorkbenchUi.Small(row.transform, TagWords(tag), () =>
+				{
+					settingsProblem = ShareTags.Choose(mod.Root, tag, !on);
+					Again();
+				}, on ? ButtonKind.Primary : ButtonKind.Plain, 170f, 42f).name = "Tag " + tag;
+			}
+			Ui.Text(card.transform, StudioText.Get("share.tags.mature"), 20f, true, "text");
+			bool? mature = ShareTags.Mature(mod.Root);
+			HorizontalLayoutGroup answer = Ui.Row(card.transform, 10f, null, "Mature row");
+			answer.childAlignment = TextAnchor.MiddleLeft;
+			WorkbenchUi.Small(answer.transform, StudioText.Get("share.tags.mature_yes"), () =>
+			{
+				settingsProblem = ShareTags.Answer(mod.Root, true);
+				Again();
+			}, mature == true ? ButtonKind.Primary : ButtonKind.Plain, 120f, 42f).name = "Mature yes";
+			WorkbenchUi.Small(answer.transform, StudioText.Get("share.tags.mature_no"), () =>
+			{
+				settingsProblem = ShareTags.Answer(mod.Root, false);
+				Again();
+			}, mature == false ? ButtonKind.Primary : ButtonKind.Plain, 120f, 42f).name = "Mature no";
+			Ui.Space(answer.transform);
+			string said;
+			if (mature == true)
+			{
+				said = StudioText.Get("share.tags.mature_said_yes");
+			}
+			else if (mature == false)
+			{
+				said = StudioText.Get("share.tags.mature_said_no");
+			}
+			else
+			{
+				said = StudioText.Get("share.tags.mature_unanswered");
+			}
+			Ui.Text(card.transform, said, Ui.BodySize - 4f, false, "muted").name = "Mature answer";
+		}
+
+		/// <summary>A tag's words in Mod Studio's language (the same words as the game's MODS_TAG_ texts), its id for a tag Mod Studio doesn't know.</summary>
+		public static string TagWords(string tag)
+		{
+			switch (tag)
+			{
+				case "characters": return StudioText.Get("share.tag.characters");
+				case "abilities": return StudioText.Get("share.tag.abilities");
+				case "effects": return StudioText.Get("share.tag.effects");
+				case "adventures": return StudioText.Get("share.tag.adventures");
+				case "atlases": return StudioText.Get("share.tag.atlases");
+				case "maps": return StudioText.Get("share.tag.maps");
+				case "quests": return StudioText.Get("share.tag.quests");
+				case "encounters": return StudioText.Get("share.tag.encounters");
+				case "items": return StudioText.Get("share.tag.items");
+				case "sounds": return StudioText.Get("share.tag.sounds");
+				case "translations": return StudioText.Get("share.tag.translations");
+				case "interface": return StudioText.Get("share.tag.interface");
+				case "csharp": return StudioText.Get("share.tag.csharp");
+				case "cosmetic": return StudioText.Get("share.tag.cosmetic");
+				case "story": return StudioText.Get("share.tag.story");
+				case "hard": return StudioText.Get("share.tag.hard");
+				case "easy": return StudioText.Get("share.tag.easy");
+				case "humor": return StudioText.Get("share.tag.humor");
+				case "overhaul": return StudioText.Get("share.tag.overhaul");
+				case "balance": return StudioText.Get("share.tag.balance");
+				case "quality-of-life": return StudioText.Get("share.tag.quality_of_life");
+				default: return tag;
 			}
 		}
 
@@ -244,7 +335,20 @@ namespace Lokr.Studio
 		{
 			HorizontalLayoutGroup row = Ui.Row(card, 12f, Ui.Pad(0, 0, 6, 6), "Finding " + finding.Code);
 			row.childAlignment = TextAnchor.MiddleLeft;
-			TextMeshProUGUI level = Ui.Text(row.transform, finding.Level == ShareLevel.Error ? StudioText.Get("share.level.error") : StudioText.Get("share.level.warning"), 17f, true, finding.Level == ShareLevel.Error ? "error" : "text", TextAlignmentOptions.MidlineLeft);
+			string levelWords;
+			if (finding.Level == ShareLevel.Error)
+			{
+				levelWords = StudioText.Get("share.level.error");
+			}
+			else if (finding.Level == ShareLevel.Warning)
+			{
+				levelWords = StudioText.Get("share.level.warning");
+			}
+			else
+			{
+				levelWords = StudioText.Get("share.level.note");
+			}
+			TextMeshProUGUI level = Ui.Text(row.transform, levelWords, 17f, true, finding.Level == ShareLevel.Error ? "error" : finding.Level == ShareLevel.Note ? "muted" : "text", TextAlignmentOptions.MidlineLeft);
 			LayoutElement levelSize = Ui.Size(level, 96f);
 			levelSize.minWidth = 96f;
 			VerticalLayoutGroup words = Ui.Column(row.transform, 2f, null, "Words");
@@ -262,6 +366,16 @@ namespace Lokr.Studio
 			{
 				ShareFinding fixing = finding;
 				WorkbenchUi.Small(row.transform, fix, () => OpenCharacter(fixing, true), ButtonKind.Plain, 110f, 40f).name = "Fix " + finding.Code;
+			}
+			if (finding.Code == ShareChecks.NeedUpdate && finding.Id != null)
+			{
+				string need = finding.Id;
+				WorkbenchUi.Small(row.transform, StudioText.Get("mod.settings.checked"), () =>
+				{
+					ModNeeds.Checked(mod.Root, need);
+					report = null;
+					Again();
+				}, ButtonKind.Primary, 110f, 40f).name = "Checked " + need;
 			}
 			string open = OpenWords(finding);
 			if (open != null)
@@ -283,6 +397,13 @@ namespace Lokr.Studio
 				case ShareWhere.Sound: thing = StudioText.Get("share.where.sound", ("name", finding.Name ?? finding.Id)); break;
 				case ShareWhere.Script: thing = finding.File == null ? null : StudioText.Get("share.where.script", ("file", finding.File), ("line", finding.Line)); break;
 				case ShareWhere.Files: thing = finding.Id == null ? null : StudioText.Get("share.where.file", ("file", finding.Id)); break;
+				case ShareWhere.Adventure: thing = finding.Id == null ? null : StudioText.Get("share.where.adventure", ("name", finding.Name ?? finding.Id)); break;
+				case ShareWhere.Atlas: thing = finding.Id == null ? null : finding.Id == Ironhide.Legends.Model.Metagame.Adventures.AtlasConfig.MainId ? StudioText.Get("share.where.game_atlas") : StudioText.Get("share.where.atlas", ("name", finding.Name ?? finding.Id)); break;
+				case ShareWhere.Map: thing = finding.Id == null ? null : StudioText.Get("share.where.map", ("name", finding.Name ?? finding.Id)); break;
+				case ShareWhere.Quest: thing = finding.Id == null ? null : StudioText.Get("share.where.quest", ("name", finding.Name ?? finding.Id)); break;
+				case ShareWhere.Encounter: thing = finding.Id == null ? null : StudioText.Get("share.where.encounter", ("name", finding.Name ?? finding.Id)); break;
+				case ShareWhere.Battlefield: thing = finding.Id == null ? null : StudioText.Get("share.where.battlefield", ("name", finding.Name ?? finding.Id)); break;
+				case ShareWhere.Needs: thing = StudioText.Get("share.where.needs", ("name", finding.Name ?? finding.Id ?? "")); break;
 				default: thing = StudioText.Get("share.where.settings"); break;
 			}
 			return thing == null ? null : string.IsNullOrEmpty(finding.Part) ? thing : StudioText.Get("share.where.part", ("thing", thing), ("part", finding.Part));
@@ -295,15 +416,21 @@ namespace Lokr.Studio
 			{
 				case ShareWhere.Character: return finding.Id == null ? null : StudioText.Get("common.open");
 				case ShareWhere.Ability:
-				case ShareWhere.Effect: return finding.Id == null ? null : StudioText.Get("common.open");
+				case ShareWhere.Effect:
+				case ShareWhere.Adventure:
+				case ShareWhere.Atlas:
+				case ShareWhere.Map:
+				case ShareWhere.Encounter:
+				case ShareWhere.Battlefield: return finding.Id == null ? null : StudioText.Get("common.open");
 				case ShareWhere.Script: return finding.File == null ? null : StudioText.Get("share.open_script");
+				case ShareWhere.Needs: return StudioText.Get("share.open_needs");
 				case ShareWhere.Files:
 				case ShareWhere.Sound: return finding.Path == null ? null : StudioText.Get("share.show_file");
 				default: return null;
 			}
 		}
 
-		/// <summary>Goes to a finding: its character on the workbench, its ability's or look's screen, its script in the code editor, its file in the file browser.</summary>
+		/// <summary>Goes to a finding: its character on the workbench, its ability's or look's screen, its script in the code editor, its adventure's, atlas's, map's, encounter's or battlefield's screen, its file in the file browser.</summary>
 		public void Open(ShareFinding finding)
 		{
 			kept = scroll != null ? scroll.verticalNormalizedPosition : 1f;
@@ -311,6 +438,9 @@ namespace Lokr.Studio
 			{
 				case ShareWhere.Character:
 					OpenCharacter(finding, false);
+					break;
+				case ShareWhere.Needs:
+					app.Show(new ModPage(StudioMods.Read(mod.Root) ?? mod) { ShowSettings = true });
 					break;
 				case ShareWhere.Ability:
 					StudioMod back = mod;
@@ -321,6 +451,21 @@ namespace Lokr.Studio
 					break;
 				case ShareWhere.Script:
 					ScriptCard.Open(mod.Root, mod.Id, finding.File, finding.Line, null);
+					break;
+				case ShareWhere.Adventure:
+					AdventureScreen.Open(app, mod.Root, finding.Id);
+					break;
+				case ShareWhere.Atlas:
+					AtlasScreen.Open(app, mod.Root, finding.Id);
+					break;
+				case ShareWhere.Map:
+					MapScreen.Open(app, mod.Root, finding.Id);
+					break;
+				case ShareWhere.Encounter:
+					EncounterScreen.Open(app, mod.Root, finding.Id, Encounters.EncounterFiles.Of(mod.Root).FirstOrDefault(e => e.Id == finding.Id)?.ChangesGame ?? false);
+					break;
+				case ShareWhere.Battlefield:
+					BattlefieldScreen.Open(app, mod.Root, finding.Id);
 					break;
 				case ShareWhere.Files:
 				case ShareWhere.Sound:

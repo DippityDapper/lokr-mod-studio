@@ -74,6 +74,23 @@ them.
 | [57. A shader of your own, with Unity](57-own-shader-with-unity.md) | A shader you write and build with Unity 2020.3.18f1 into your mod's bundles for Linux and Windows, picked on the effects screen (From your bundle) for a look, a particle layer or a body, its colours and numbers set | 30 minutes |
 | [58. Building-block shaders, no Unity](58-building-block-shaders.md) | An effect drawn with the game's shader of stacked blocks (dissolve, colour ramps, rim glow, picture layers moving through it, masks, blends, warps): a ready stack, its blocks tuned, ordered and switched off, on a projectile, a particle layer or a body too | 15 minutes |
 
+## Adventures and atlases
+
+| Tutorial | What you'll learn | Time |
+|---|---|---|
+| [59. An atlas of your own](59-an-atlas-of-your-own.md) | The Adventures page and the atlas screen: an atlas of your own, polaroids dragged into place, the game's scene or a picture of your own on each, their sizes, Unlocked by, its brief and music, how far players zoom, its art and its size, checked and saved; the game's own atlas changed by patch | 20 minutes |
+| [60. An adventure of your own](60-an-adventure-of-your-own.md) | The adventure screen: an adventure copied from the game's forest, where it starts and ends, its run's settings, a quest group made from the quest catalogue, the boss's quest, a seed previewed, played headless by the game's own code, checked and saved; a game adventure changed by patch | 20 minutes |
+| [61. A map of your own](61-a-map-of-your-own.md) | The map screen: a copy of a game map drawn as the game draws it (or an Empty one on a plain surface), nodes moved and added, a road connected, bent on the game's curve and given a stop, the camera's box and how far players zoom, roads the game draws (plain ink or your picture), checked by the game's own builder and saved | 20 minutes |
+| [64. Scenery on your map](64-scenery-on-your-map.md) | A map's own scenery drawn live by the game's builder: an animated picture of your own placed, a crow on a path, a click in words (a bounce, a counter, an event at 3) tried on the board, shown sometimes, one of a group, hidden, looks a quest switches to; a spawnable piece | 20 minutes |
+| [62. Map buffs](62-map-buffs.md) | The Adventures page's map buffs: a buff of your own with its category, level, icon from your own picture, name and description, who gives it and what plays it in a fight, checked by the game's own reading code, saved and given to a hero in the running game; a game buff changed by patch | 10 minutes |
+| [63. Quests of your own](63-quests-of-your-own.md) | The quest screen: an empty quest, its marker, node icon and fight on the map, a dialog as a graph of lines and replies (a reply that starts the fight, a dice challenge), rewards at the game's tiers, what happens after the fight, checked by the game's own rules and builder, played headless by the game's run code, saved and tried in the game; a game quest changed by patch | 20 minutes |
+| [66. Markers and comics of your own](66-markers-and-comics.md) | A node marker of your own (a camp that burns after a won fight: each state's Plays first… and Then shows…, a look of its own, a sound), built and switched by the game's own code; a comic of your own, pages and panels dragged to order, played by the game's own comic player; checked by the game's rules and saved | 15 minutes |
+| [67. Items, loot and achievements](67-items-loot-and-achievements.md) | An item of your own (an animated icon, one of the game's 14 behaviours with your numbers, its price), a store's loot table drawn twenty times by the game's own draw and shown as shelves, an achievement of your own (its icon, goal, hidden, what earns it), each checked by the game's rules and saved | 15 minutes |
+| [68. Map steps in a quest](68-map-steps.md) | A quest's steps acting on the map: the camera moved to a node picked from the adventure's map, your cart put beside the quest's node and hidden after its fight, effects, sounds, comics and achievements named through pickers, where each acts shown on a still of the map, each checked by the game's own parser and tried one step at a time in the running game | 15 minutes |
+| [69. A place to fight](69-a-place-to-fight.md) | The battlefield screen: a battlefield of your own drawn live by the game's builder (Empty, a copy of a game battlefield or on its art), its hexes painted walkable or blocked, the party's places, an enemy and a named position placed and dragged onto hexes, your own ground, a prop and an animated piece of scenery on the ground, among the units or over everything, edges of its own, checked by the game's own builder and saved | 15 minutes |
+| [70. Fights of your own](70-fights.md) | The encounter screen: an empty fight on a place of its own, units put on its hexes (an orc chief, a wave, one a step brings in, a sleeping camp), how it ends, what happens as it begins and when the chief is hurt, a parley, its music and camera, each in words; checked by the game's own checks, played headless by the game's fight code, saved and tried in the game one step at a time | 20 minutes |
+| [71. Fights in quests](71-fights-in-quests.md) | A quest's fights picked with where each comes from, a new one made from the quest screen, two rooms in order with the party walked into the second, played headless through both rooms by the game's run code and saved | 10 minutes |
+
 ## Trying it
 
 | Tutorial | What you'll learn | Time |
@@ -125,13 +142,12 @@ them.
 
 These are being built now. They get their own tutorials once they are in Mod Studio:
 
-- **Fights of your own:** encounters and battlefields made in Mod Studio.
 - **Trying abilities a character uses on itself on the workbench's stage.** Until then, try them in a quick fight
   ([tutorial 40](40-quick-fight.md)) or in the game.
 
 ## In Mod Studio: the Tutorials menu
 
-Twenty guided tutorials run inside Mod Studio, step by step, each naming its written page here:
+Forty-one guided tutorials run inside Mod Studio, step by step, each naming its written page here:
 
 | Group | In Mod Studio | Written |
 |---|---|---|
@@ -152,14 +168,26 @@ Twenty guided tutorials run inside Mod Studio, step by step, each naming its wri
 | | Rays, lightning and particle shots | [55](55-rays-lightning-and-particle-shots.md) |
 | | Effects: layered particles and stages | [56](56-layered-particles.md) |
 | | Effects: building-block shaders | [58](58-building-block-shaders.md) |
+| Adventures and atlases | An atlas of your own | [59](59-an-atlas-of-your-own.md) |
+| | An adventure of your own | [60](60-an-adventure-of-your-own.md) |
+| | A map of your own | [61](61-a-map-of-your-own.md) |
+| | Scenery on your map | [64](64-scenery-on-your-map.md) |
+| | Map buffs | [62](62-map-buffs.md) |
+| | Quests of your own | [63](63-quests-of-your-own.md) |
+| | Markers and comics of your own | [66](66-markers-and-comics.md) |
+| | Items, loot and achievements | [67](67-items-loot-and-achievements.md) |
+| | Map steps in a quest | [68](68-map-steps.md) |
+| | A place to fight | [69](69-a-place-to-fight.md) |
+| | Fights of your own | [70](70-fights.md) |
+| | Fights in quests | [71](71-fights-in-quests.md) |
 | Testing | A quick fight | [40](40-quick-fight.md) |
 | | Try it in the game | [21](21-link-to-the-game.md) to [24](24-test-profiles.md) |
 | | Add to the game's menus and settings | [51](51-adds-to-the-game.md) |
 | | Your own section in the developer menu | [54](54-your-own-developer-menu.md) |
 | Sharing | Get your mod ready to share | [25](25-sharing.md) |
 
-- **Tutorials** (the bar) opens the menu: the groups (getting started, characters, abilities, effects, testing,
-  sharing), each tutorial with its summary, how far you got, where its written page is (with **Open it**: the build
+- **Tutorials** (the bar) opens the menu: the groups (getting started, characters, abilities, effects, adventures and
+  atlases, testing, sharing), each tutorial with its summary, how far you got, where its written page is (with **Open it**: the build
   copies these pages, their pictures and the example art into Mod Studio's folder, `docs/tutorials`), and **Start**,
   **Continue** or **Start again**.
 - A running tutorial shows a card away from the part it points at (and from an open dialog), in a lower corner when it

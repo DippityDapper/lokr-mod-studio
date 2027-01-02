@@ -1,0 +1,195 @@
+{
+  "group": "adventures",
+  "order": 12,
+  "title": "tutorial.fights_in_quests.title",
+  "summary": "tutorial.fights_in_quests.summary",
+  "written": "docs/tutorials/71-fights-in-quests.md",
+  "next": "quick_fight",
+  "needs": [
+    "quests",
+    "fights"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.fights_in_quests.intro.title",
+      "text": "tutorial.fights_in_quests.intro.text"
+    },
+    {
+      "id": "open_quest",
+      "title": "tutorial.fights_in_quests.open_quest.title",
+      "text": "tutorial.fights_in_quests.open_quest.text",
+      "words": {
+        "adventures": "mod.adventures",
+        "open": "common.open"
+      },
+      "anchor": "adventures.open_quest",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "QuestScreen"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.fights_in_quests.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "map",
+      "title": "tutorial.fights_in_quests.map.title",
+      "text": "tutorial.fights_in_quests.map.text",
+      "words": {
+        "map": "quest.section.map"
+      },
+      "anchor": "quest.section.map",
+      "done": {
+        "event": "quest.section_shown"
+      },
+      "show_me": true,
+      "where": "tutorial.fights_in_quests.where_screen",
+      "where_anchors": [
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "pick",
+      "title": "tutorial.fights_in_quests.pick.title",
+      "text": "tutorial.fights_in_quests.pick.text",
+      "words": {
+        "pick": "quest.map.pick_fight"
+      },
+      "anchor": "quest.pick_fight",
+      "done": {
+        "event": "quest.fight_added"
+      },
+      "where": "tutorial.fights_in_quests.where_map",
+      "where_anchors": [
+        "quest.section.map",
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "new_room",
+      "title": "tutorial.fights_in_quests.new_room.title",
+      "text": "tutorial.fights_in_quests.new_room.text",
+      "words": {
+        "new_fight": "quest.map.new_fight",
+        "make": "encounters.new.make"
+      },
+      "anchor": "quest.new_fight",
+      "done": {
+        "event": "encounter.made"
+      },
+      "show_me": true,
+      "where": "tutorial.fights_in_quests.where_map",
+      "where_anchors": [
+        "quest.section.map",
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "rooms",
+      "title": "tutorial.fights_in_quests.rooms.title",
+      "text": "tutorial.fights_in_quests.rooms.text",
+      "anchor": "quest.fights",
+      "where": "tutorial.fights_in_quests.where_map",
+      "where_anchors": [
+        "quest.section.map",
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "walk_in",
+      "title": "tutorial.fights_in_quests.walk_in.title",
+      "text": "tutorial.fights_in_quests.walk_in.text",
+      "words": {
+        "open": "common.open",
+        "walk": "encounters.where.walk_in"
+      },
+      "anchor": "encounter.walk_in",
+      "done": {
+        "event": "encounter.walk_in"
+      },
+      "where": "tutorial.fights_in_quests.where_room",
+      "where_anchors": [
+        "quest.fights",
+        "quest.section.map",
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save_room",
+      "title": "tutorial.fights_in_quests.save_room.title",
+      "text": "tutorial.fights_in_quests.save_room.text",
+      "words": {
+        "save": "quest.save",
+        "back": "encounters.back"
+      },
+      "anchor": "encounter.save",
+      "done": {
+        "event": "encounter.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.fights_in_quests.where_room",
+      "where_anchors": [
+        "quest.fights",
+        "quest.section.map",
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "play",
+      "title": "tutorial.fights_in_quests.play.title",
+      "text": "tutorial.fights_in_quests.play.text",
+      "words": {
+        "play": "quest.side.play_button"
+      },
+      "anchor": "quest.play",
+      "done": {
+        "event": "quest.played"
+      },
+      "show_me": true,
+      "where": "tutorial.fights_in_quests.where_screen",
+      "where_anchors": [
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.fights_in_quests.save.title",
+      "text": "tutorial.fights_in_quests.save.text",
+      "words": {
+        "save": "quest.save"
+      },
+      "anchor": "quest.save",
+      "done": {
+        "event": "quest.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.fights_in_quests.where_screen",
+      "where_anchors": [
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    }
+  ]
+}

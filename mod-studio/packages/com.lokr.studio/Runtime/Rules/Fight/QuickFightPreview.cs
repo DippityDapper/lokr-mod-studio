@@ -66,8 +66,7 @@ namespace Lokr.Studio
 				return null;
 			}
 			QuickFight fork = new QuickFight(started) { content = content };
-			fork.metagame = new RulesMetagame(started.seed);
-			fork.scope = new FightScope(content, fork.metagame, started.seed);
+			fork.scope = fork.MakeScope(content);
 			using (fork.scope.Enter())
 			{
 				fork.Guarded(fork.Build);
@@ -95,7 +94,7 @@ namespace Lokr.Studio
 		/// <summary>The walk to a hex of the player's unit as the game walks it (its move controller's path, cut where its walk left ends: MoveAndSkillInterface.WalkablePath): the hexes stepped, then those past its reach; null while the fight isn't waiting for the player or the hex can't be walked toward.</summary>
 		public WalkPath PathTo(BoardHex hex)
 		{
-			if (State != FightStates.Waiting || party.WaitingUnit == null || !RulesBoard.Contains(hex))
+			if (State != FightStates.Waiting || party.WaitingUnit == null || !OnBoard(hex))
 			{
 				return null;
 			}

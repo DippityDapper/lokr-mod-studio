@@ -1,5 +1,5 @@
 {
 	"polaroids": [
-		{ "id": "kitTrail", "position": [5.2, -1.6] }
+		{ "id": "kitTrail", "position": [5.2, -1.6], "look": "forest" }
 	]
 }

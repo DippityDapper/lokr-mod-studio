@@ -1,0 +1,10 @@
+{
+  "id": "crow-c",
+  "name": "Crow C",
+  "version": "1.0.0",
+  "gameApi": "3.31",
+  "description": "Builds on Crow B: even more health.",
+  "dependencies": [
+    "crow-b"
+  ]
+}

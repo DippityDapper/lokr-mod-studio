@@ -41,7 +41,7 @@ package; each stands for one of the game's bundles, and the rules below are the 
   an image, used wherever the game asks for that name. A modded hero `MyHero`, for example, gets
   its portraits from `Asst_MiniPortraitMyHero`, `Asst_BigPortraitMyHero` and `Asst_Banner_MyHero`.
 - **Two mods with the same image:** the later one in load order wins, and the conflict is
-  reported, as for text content.
+  reported, as for text content; the Mods menu marks both mods and says which wins.
 - To find a shipped image's name, look in `ExportedProject/Assets` (the extracted bundle assets
   keep their names, e.g. `Asst_MiniPortraitGerald.png`) or at the loader below.
 
@@ -55,7 +55,7 @@ What uses mod images (every sprite the game loads by name):
 | Ability (skill) icons | `skill_icon_<icon>` (the ability's icon field; in the kit, the ability's Icon's picture writes it) |
 | Achievement icons | `achievement_icon_<id>` |
 | Arena modifier icons | `arena_diversifier_icon_<id>` |
-| Adventure map previews and slot art | `Asst_MapPreview_<adventure>`, `Asst_SlotAdventure_<adventure>` |
+| Adventure map previews and slot art (without them: the polaroid's art, `atlas-json.md`) | `Asst_MapPreview_<adventure>`, `Asst_SlotAdventure_<adventure>` |
 | Victory screen hero art and icons | `VictoryScreen<map>_<heroId>`, `Asst_VictoryScreenIcon_<name>` |
 | Localized victory and defeat banners | `Asst_LocalizedVictoryCombat_...`, `Asst_LocalizedVictoryScreen_...` |
 | Dialog choice icons | the dialog node's `icon` |
@@ -106,6 +106,31 @@ Not covered yet:
   - `filter` (content API 3.26): `"point"` draws its pixels sharp, `"smooth"` blends them; without it, as its
     mod says ("Sharp pixels" below).
   - Any other key is an error.
+
+## Animated pictures
+
+Content API 3.30. Where an atlas names a picture (a polaroid's pictures, the atlas's own parts: `atlas-json.md`), it
+may be animated: a folder named for the picture, among the mod's images, holding its frames. Since 3.31 so may a
+map's scenery and roads (`map-json.md`), which also find a picture in the map's own folder first, and since 3.32
+every picture a battlefield names (its background, props, things' looks and scenery, but not its floor images:
+`board-json.md`, Pictures), found in the battlefield's own folder first.
+
+```
+Mods/my-mod/
+  art/camp_fire/0.png ... 5.png     the picture camp_fire, six frames played in a loop
+  art/camp_fire/flipbook.json       optional: { "fps": 8, "filter": "point" }
+```
+
+- **The folder is the picture.** It is in `art/` or `assets/images/` (any depth, the mod's own or a package's), and
+  its name is the picture's name, as a still image's file name is. It holds `0.png` to `<N-1>.png` (leading zeros
+  read the same, as the flipbook units' frames), all one size, and no `Stand` folder (that is a flipbook unit). Its
+  frames are never pictures of their own, so two animated pictures can both have a `0.png`.
+- **Settings, all optional** (`flipbook.json`): `fps`, frames a second (12), and `filter` (`"point"` or `"smooth"`;
+  without it, as the mod says: "Sharp pixels"). Any other key is an error.
+- A frame missing, two files of one number and frames of different sizes are errors naming them (the content report,
+  and the atlas check on the atlas naming it). Where only one picture can show (an adventure's brief and save slot
+  falling back to its polaroid's art), its first frame is shown.
+- A still picture and an animated one of the same name in one mod are two files with the same name: an error.
 
 ## Sharp pixels
 
@@ -715,6 +740,8 @@ shipped name replaces it.
     whose template isn't one, particles naming no particle effect, `ModProjectileKinds`' refusals above); a staged effect's stage with an unknown setting, a `frames` folder that isn't
     there (or is outside the effect's), frames looping for ever, nothing to show, play or shake; a `delay` outside a
     stage; a `shake` or `holdsTurn` that isn't one;
+  - an animated picture's frames: one missing, two of one number, two sizes, or an unknown setting in its
+    `flipbook.json`;
   - two files with the same bundle and name in one mod.
 - **`tools/check-content.sh --mods DIR`** reads every image (against the loaded bundles, so the
   report tells replacements from additions), every WAV, OGG and sound group settings file, builds every

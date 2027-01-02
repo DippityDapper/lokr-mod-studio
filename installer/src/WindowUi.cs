@@ -24,6 +24,8 @@ namespace Lokr.Installer
 
 		private readonly CheckBox playBox = new CheckBox { Text = "Steam's Play button starts the modded game", AutoSize = true, Checked = true };
 
+		private readonly CheckBox progressBox = new CheckBox { Text = "Copy my Steam saves into the modded game (your Steam saves aren't changed)", AutoSize = true, Checked = true, MaximumSize = new Size(580, 0) };
+
 		private readonly CheckBox devBox = new CheckBox { Text = "in developer mode, so LoKR Mod Studio connects to it", AutoSize = true, Checked = true, Margin = new Padding(24, 0, 0, 6) };
 
 		private readonly Label phaseLabel = new Label { AutoSize = true, Font = new Font(SystemFonts.MessageBoxFont.FontFamily, 11f, FontStyle.Bold), MaximumSize = new Size(580, 0) };
@@ -145,6 +147,11 @@ namespace Lokr.Installer
 			playBox.CheckedChanged += (s, e) => devBox.Enabled = playBox.Checked;
 			column.Controls.Add(playBox);
 			column.Controls.Add(devBox);
+			progressBox.Checked = plan.SteamProgress;
+			if (Setup.CopyHasNoSaves(plan.Game))
+			{
+				column.Controls.Add(progressBox);
+			}
 			column.Controls.Add(Words(installed
 				? "It is installed there already: Update makes it again from what changed (your mods are kept), Uninstall takes it out."
 				: "The first install takes about five minutes and about 6 GB of disk; it downloads Python and the .NET runtime (about 50 MB) and AssetRipper, each checked against its pinned file."));
@@ -217,6 +224,7 @@ namespace Lokr.Installer
 			plan.Workspace = folderBox.Text.Trim();
 			plan.Play = playBox.Checked;
 			plan.Dev = playBox.Checked && devBox.Checked;
+			plan.SteamProgress = progressBox.Checked && Setup.CopyHasNoSaves(plan.Game);
 			setupPage.Visible = false;
 			workPage.Visible = true;
 			phaseLabel.Text = uninstall ? "Uninstalling" : "Installing";

@@ -4,8 +4,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Lokr.Studio.Abilities;
+using Lokr.Studio.Adventures;
 using Lokr.Studio.Characters;
 using Lokr.Studio.Import;
+using Lokr.Studio.Share;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -487,7 +489,7 @@ namespace Lokr.Studio
 			}
 		}
 
-		/// <summary>What a pack holds, in words: its heroes by name, enemies, abilities, portraits, sounds, new looks, text tables and other pieces, those it has none of left out.</summary>
+		/// <summary>What a pack holds, in words: its heroes by name, enemies, abilities, portraits, sounds, new looks, text tables, adventures, atlases and other pieces, those it has none of left out.</summary>
 		public static string Holds(ImportPack pack)
 		{
 			List<string> parts = new List<string>();
@@ -503,6 +505,9 @@ namespace Lokr.Studio
 			Add(parts, "import.holds.reskins", pack.Count(ImportKind.Reskin));
 			Add(parts, "import.holds.icons", pack.Count(ImportKind.Icon));
 			Add(parts, "import.holds.texts", pack.Count(ImportKind.Text));
+			Add(parts, "import.holds.adventures", pack.Count(ImportKind.Adventure));
+			Add(parts, "import.holds.atlases", pack.Count(ImportKind.Atlas));
+			Add(parts, "import.holds.encounters", pack.Count(ImportKind.Encounter));
 			Add(parts, "import.holds.others", pack.Count(ImportKind.Roster) == 0 ? pack.Items.Count(i => i.Problem == null && (i.Kind == ImportKind.Effect || i.Kind == ImportKind.Projectile || i.Kind == ImportKind.Rig || i.Kind == ImportKind.Language)) : pack.Items.Count(i => i.Problem == null && (i.Kind == ImportKind.Roster || i.Kind == ImportKind.Effect || i.Kind == ImportKind.Projectile || i.Kind == ImportKind.Rig || i.Kind == ImportKind.Language)));
 			return parts.Count == 0 ? StudioText.Get("import.holds.nothing") : StudioText.List(parts);
 		}
@@ -534,6 +539,15 @@ namespace Lokr.Studio
 					case "import.holds.texts":
 						parts.Add(StudioText.Plural("import.holds.texts", count));
 						break;
+					case "import.holds.encounters":
+						parts.Add(StudioText.Plural("import.holds.encounters", count));
+						break;
+					case "import.holds.adventures":
+						parts.Add(StudioText.Plural("import.holds.adventures", count));
+						break;
+					case "import.holds.atlases":
+						parts.Add(StudioText.Plural("import.holds.atlases", count));
+						break;
 					default:
 						parts.Add(StudioText.Plural("import.holds.others", count));
 						break;
@@ -551,7 +565,7 @@ namespace Lokr.Studio
 			Decided();
 		}
 
-		/// <summary>A piece's row: its tick (only one that can be taken), its kind and name, and under them what it becomes or why it can't be taken.</summary>
+		/// <summary>A piece's row: its tick (only one that can be taken), its kind and name, and under them what it becomes or why it can't be taken (a Lab adventure's or atlas's on up to ten lines: its files and what isn't kept).</summary>
 		private void PieceRow(Transform parent, ImportPack pack, ImportItem item)
 		{
 			HorizontalLayoutGroup row = Ui.Row(parent, 10f, Ui.Pad(4, 4, 2, 2), "Piece " + item.Source);
@@ -568,7 +582,7 @@ namespace Lokr.Studio
 			string under = item.Problem != null ? StudioText.Sentence(item.Problem) : item.Becomes != null ? StudioText.Get("import.becomes", ("becomes", item.Becomes)) : null;
 			if (under != null)
 			{
-				TextLines.Cap(Ui.Text(words.transform, under, 17f, false, item.Problem != null ? "error" : "muted"), 4);
+				TextLines.Cap(Ui.Text(words.transform, under, 17f, false, item.Problem != null ? "error" : "muted"), item.Kind == ImportKind.Adventure || item.Kind == ImportKind.Atlas || item.Kind == ImportKind.Encounter ? 10 : 4);
 			}
 			if (item.Problem != null || pack == null)
 			{
@@ -620,6 +634,12 @@ namespace Lokr.Studio
 					return StudioText.Get("import.kind.rig");
 				case ImportKind.Script:
 					return StudioText.Get("import.kind.script");
+				case ImportKind.Adventure:
+					return StudioText.Get("import.kind.adventure");
+				case ImportKind.Atlas:
+					return StudioText.Get("import.kind.atlas");
+				case ImportKind.Encounter:
+					return StudioText.Get("import.kind.encounter");
 				case ImportKind.Project:
 					return StudioText.Get("import.kind.project");
 				default:
@@ -696,6 +716,7 @@ namespace Lokr.Studio
 				}
 				yield return null;
 			}
+			ForgetDrafts(report);
 			Debug.Log("STUDIO_IMPORT done: " + report.Imported + " pieces into " + report.Mods.Count + " mod(s), " + report.Mods.Sum(m => m.Written.Count) + " files written, " + report.Mods.Sum(m => m.Kept.Count) + " kept, " + report.Problems.Count + " problem(s)");
 			StudioEvents.Raise("import.done", ("mods", report.Mods.Count), ("pieces", report.Imported));
 			stage = Stage.Report;
@@ -716,6 +737,34 @@ namespace Lokr.Studio
 			if (doing != null)
 			{
 				doing.text = words ?? "";
+			}
+		}
+
+		/// <summary>Forgets the drafts the adventure, atlas, map, encounter and battlefield screens keep of what an import wrote again, when they hold no change of the modder's (so the screens read the files the import wrote; one with unsaved changes stays as it is).</summary>
+		public static void ForgetDrafts(ImportReport report)
+		{
+			foreach (ImportModResult mod in report.Mods)
+			{
+				foreach (string id in mod.Adventures.Where(a => AdventureScreen.Kept(mod.Root, a) is AdventureDraft draft && !draft.Unsaved))
+				{
+					AdventureScreen.Forget(mod.Root, id);
+				}
+				foreach (string id in mod.Atlases.Where(a => AtlasScreen.Kept(mod.Root, a) is AtlasDraft draft && !draft.Unsaved))
+				{
+					AtlasScreen.Forget(mod.Root, id);
+				}
+				foreach (string id in mod.Maps.Where(m => MapScreen.Kept(mod.Root, m) is Lokr.Studio.Maps.MapDraft draft && !draft.Unsaved))
+				{
+					MapScreen.Forget(mod.Root, id);
+				}
+				foreach (string id in mod.Encounters.Where(e => EncounterScreen.Kept(mod.Root, e, false) is Encounters.EncounterDraft draft && !draft.Unsaved))
+				{
+					EncounterScreen.Forget(mod.Root, id, false);
+				}
+				foreach (string id in mod.Encounters.Where(b => BattlefieldScreen.Kept(mod.Root, b) is Battlefields.BattlefieldDraft draft && !draft.Unsaved))
+				{
+					BattlefieldScreen.Forget(mod.Root, id);
+				}
 			}
 		}
 
@@ -798,7 +847,7 @@ namespace Lokr.Studio
 			RestoreScroll();
 		}
 
-		/// <summary>A mod's card in the report: its name (new or not), its files, the files kept as the modder changed them since an earlier import, Open mod and Abilities; each character it got with its problems (errors and warnings, each with its fix) and Open; its abilities' problems with their fixes.</summary>
+		/// <summary>A mod's card in the report: its name (new or not), its files, the files kept as the modder changed them since an earlier import, Open mod and Abilities; each character it got with its problems (errors and warnings, each with its fix) and Open; its abilities' problems with their fixes; the adventures, atlases and maps it got with what the game's checks found in them.</summary>
 		private void ModCard(Transform content, ImportModResult mod)
 		{
 			VerticalLayoutGroup card = Ui.Card(content, null, 6f);
@@ -845,6 +894,92 @@ namespace Lokr.Studio
 				{
 					AbilityRow(card.transform, ability);
 				}
+			}
+			if (mod.GotAdventures)
+			{
+				AdventuresRow(card.transform, mod);
+			}
+		}
+
+		/// <summary>The adventures, atlases, maps and fights a mod got, in the report: how many of each with Adventures (its Adventures page), then what the game's checks found in them (ModAdventureChecks), each with where it is and Open (its screen), or that they found nothing.</summary>
+		private void AdventuresRow(Transform card, ImportModResult mod)
+		{
+			VerticalLayoutGroup box = Ui.Column(card, 2f, Ui.Pad(14, 4, 6, 6), "Adventures");
+			HorizontalLayoutGroup row = Ui.Row(box.transform, 10f);
+			row.childAlignment = TextAnchor.MiddleLeft;
+			List<string> things = new List<string>();
+			if (mod.Adventures.Count > 0)
+			{
+				things.Add(StudioText.Plural("import.holds.adventures", mod.Adventures.Count));
+			}
+			if (mod.Atlases.Count > 0)
+			{
+				things.Add(StudioText.Plural("import.holds.atlases", mod.Atlases.Count));
+			}
+			if (mod.Maps.Count > 0)
+			{
+				things.Add(StudioText.Plural("import.report.maps", mod.Maps.Count));
+			}
+			if (mod.Encounters.Count > 0)
+			{
+				things.Add(StudioText.Plural("import.holds.encounters", mod.Encounters.Count));
+			}
+			TextMeshProUGUI said = Ui.Text(row.transform, StudioText.Get("import.report.adventures", ("things", StudioText.List(things))), Ui.BodySize - 2f, true, "text", TextAlignmentOptions.MidlineLeft);
+			Ui.Size(said, flexibleWidth: 1f);
+			TextLines.Cap(said, 2);
+			string root = mod.Root;
+			WorkbenchUi.Small(row.transform, StudioText.Get("import.report.adventures_open"), () =>
+			{
+				FileDrop.Taker = null;
+				StudioMod opened = StudioMods.Read(root);
+				if (opened != null)
+				{
+					app.Show(new AdventuresPage(opened));
+				}
+			}, ButtonKind.Plain, 140f, 40f).name = "Adventures";
+			if (mod.AdventureFindings.Count == 0)
+			{
+				Ui.Text(box.transform, StudioText.Get("import.report.adventures_clean"), 18f, false, "ok");
+				return;
+			}
+			Ui.Text(box.transform, StudioText.Plural("import.report.adventure_problems", mod.AdventureFindings.Count), 20f, true, "text");
+			foreach (ModAdventureFinding finding in mod.AdventureFindings.Take(20))
+			{
+				HorizontalLayoutGroup line = Ui.Row(box.transform, 10f, Ui.Pad(12, 0, 0, 0));
+				line.childAlignment = TextAnchor.MiddleLeft;
+				ShareFinding shown = new ShareFinding { Where = ShareChecks.WhereOf(finding.Kind), Id = finding.Id, Name = finding.Id, Text = finding.Text };
+				TextMeshProUGUI words = Ui.Text(line.transform, StudioText.Get("import.report.adventure_finding", ("thing", SharePage.Where(shown)), ("text", StudioText.Sentence(finding.Text))), 18f, false, finding.Error ? "error" : "text", TextAlignmentOptions.MidlineLeft);
+				Ui.Size(words, flexibleWidth: 1f);
+				TextLines.Cap(words, 3);
+				if (finding.Kind != AdventureThing.Quest)
+				{
+					ModAdventureFinding opening = finding;
+					WorkbenchUi.Small(line.transform, StudioText.Get("common.open"), () => OpenThing(root, opening), ButtonKind.Plain, 100f, 38f).name = "Open " + finding.Kind + " " + finding.Id;
+				}
+			}
+		}
+
+		/// <summary>Opens an imported adventure, atlas, map, encounter or battlefield on its screen.</summary>
+		private void OpenThing(string root, ModAdventureFinding finding)
+		{
+			FileDrop.Taker = null;
+			switch (finding.Kind)
+			{
+				case AdventureThing.Atlas:
+					AtlasScreen.Open(app, root, finding.Id);
+					break;
+				case AdventureThing.Map:
+					MapScreen.Open(app, root, finding.Id);
+					break;
+				case AdventureThing.Encounter:
+					EncounterScreen.Open(app, root, finding.Id, Encounters.EncounterFiles.Of(root).FirstOrDefault(e => e.Id == finding.Id)?.ChangesGame ?? false);
+					break;
+				case AdventureThing.Battlefield:
+					BattlefieldScreen.Open(app, root, finding.Id);
+					break;
+				default:
+					AdventureScreen.Open(app, root, finding.Id);
+					break;
 			}
 		}
 

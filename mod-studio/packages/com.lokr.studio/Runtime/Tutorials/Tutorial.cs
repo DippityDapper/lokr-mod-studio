@@ -292,7 +292,7 @@ namespace Lokr.Studio
 		public const string ResourcesFolder = "StudioTutorials";
 
 		/// <summary>The groups of the Tutorials menu, in its order.</summary>
-		public static readonly IReadOnlyList<string> Groups = new[] { "getting_started", "characters", "abilities", "effects", "testing", "sharing" };
+		public static readonly IReadOnlyList<string> Groups = new[] { "getting_started", "characters", "abilities", "effects", "adventures", "testing", "sharing" };
 
 		private static List<Tutorial> all;
 

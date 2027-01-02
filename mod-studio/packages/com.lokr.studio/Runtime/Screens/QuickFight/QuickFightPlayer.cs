@@ -53,7 +53,7 @@ namespace Lokr.Studio
 	}
 
 	/// <summary>Plays a quick fight on the stage beat by beat as the rules made it (QuickFight.Advance, a beat ahead at a time): each unit standing on its hex with its bar as the game draws it over a unit (health pips in its side's colour, armor over them, its statuses' icons over both: StageBar.MakeForFight), walking hex by hex along its steps (its walk animation, turned the way it goes, the hex of the unit whose turn it is lit under it), playing the ability it used turned toward its aim (its target's hex and its own tinted), its looks as the fight showed them (shots from their user's cast point, cast and hit effects), each hit's reaction and number, misses and dodges, healing, statuses on and off, deaths (the body taken away after) and units joining, and the sounds the fight asked for (FightSounds: the abilities' and the units' own, at the fight box's own volume), at the times the rules gave them (faster or slower: Speed); at each beat's end every unit is put as the rules left it. The camera shows the whole fighting ground, or zoomed in (Zoom) follows the unit whose turn it is and what it aims at. Pause stops between beats, Step plays one unit's turn; Rush plays every beat at once up to a unit's turn (the fight's JumpTo), Hurry plays them fast (PlayUpTo); it stops by itself when the player must give an order or the fight is over.</summary>
-	public sealed class QuickFightPlayer : MonoBehaviour
+	public sealed partial class QuickFightPlayer : MonoBehaviour
 	{
 		/// <summary>The colour of healing.</summary>
 		public static readonly Color HealColor = new Color(0.45f, 0.95f, 0.5f);
@@ -253,6 +253,7 @@ namespace Lokr.Studio
 		public void Begin(int from = 0)
 		{
 			Stage.StopAllCoroutines();
+			ShowPlace();
 			Stage.Clear();
 			Stage.ClearLooks();
 			Stage.ClearHighlights();
@@ -437,10 +438,10 @@ namespace Lokr.Studio
 		private void Frame(IEnumerable<FightUnitState> units)
 		{
 			framedOn = units?.ToList();
-			List<BoardHex> hexes = new List<BoardHex> { new BoardHex(3, 1), new BoardHex(10, 7), new BoardHex(3, 7), new BoardHex(10, 1) };
+			List<BoardHex> hexes = GroundHexes();
 			if (units != null)
 			{
-				hexes.AddRange(units.Select(u => u.hex).Where(RulesBoard.Contains));
+				hexes.AddRange(units.Select(u => u.hex).Where(Stage.Contains));
 			}
 			Stage.FrameGround(hexes, 0.02f, 0.7f, 0.15f);
 			ground = Stage.Framed;
@@ -475,6 +476,7 @@ namespace Lokr.Studio
 					StudioFrames.Wake(0.3f);
 				}
 			}
+			frame = SceneFrame(frame, instant);
 			if (frame != Stage.Framed)
 			{
 				Stage.FrameArea(frame);
@@ -504,7 +506,7 @@ namespace Lokr.Studio
 			}
 			Bounds figure = actor.Figure();
 			Vector2 at = new Vector2(actor.transform.position.x, (actor.transform.position.y + figure.center.y) / 2f);
-			if (beat != null && aimed.HasValue && RulesBoard.Contains(aimed.Value))
+			if (beat != null && aimed.HasValue && Stage.Contains(aimed.Value))
 			{
 				at = (at + Stage.Center(aimed.Value)) / 2f;
 			}
@@ -513,7 +515,7 @@ namespace Lokr.Studio
 
 		private void Add(FightUnitState unit)
 		{
-			if (unit.dead || unit.gone || !RulesBoard.Contains(unit.hex) || unstandable.Contains(unit.index))
+			if (unit.dead || unit.gone || !Stage.Contains(unit.hex) || unstandable.Contains(unit.index))
 			{
 				return;
 			}
@@ -615,7 +617,10 @@ namespace Lokr.Studio
 			if (beat != null)
 			{
 				StudioFrames.Wake(0.5f);
-				time += Time.deltaTime * PlaysAt;
+				if (Holding == null || !Holding())
+				{
+					time += Time.deltaTime * PlaysAt;
+				}
 				Run();
 				if (time >= duration)
 				{
@@ -715,6 +720,7 @@ namespace Lokr.Studio
 			this.next = 0;
 			nextLook = 0;
 			nextSound = 0;
+			nextCue = 0;
 			aimed = null;
 			if (hurryTo >= 0 && next.kind == FightBeatKinds.Turn && next.actor == hurryTo)
 			{
@@ -727,7 +733,7 @@ namespace Lokr.Studio
 			walkStart.Clear();
 			Names?.Learn(next.units);
 			float last = 0f;
-			foreach (IGrouping<int, FightEvent> steps in next.events.Where(e => e.kind == FightEventKinds.Step && e.hasHex && RulesBoard.Contains(e.hex)).GroupBy(e => e.unit))
+			foreach (IGrouping<int, FightEvent> steps in next.events.Where(e => e.kind == FightEventKinds.Step && e.hasHex && Stage.Contains(e.hex)).GroupBy(e => e.unit))
 			{
 				List<(float at, Vector2 to)> path = steps.Select(e => (Seconds(e.frame), Stage.Center(e.hex))).ToList();
 				walks[steps.Key] = path;
@@ -754,6 +760,7 @@ namespace Lokr.Studio
 			{
 				duration = Mathf.Max(duration, TurnSeconds);
 			}
+			duration = Mathf.Max(duration, CuesEnd(next));
 			StageActor acting = ActorOf(next.actor);
 			if (acting != null)
 			{
@@ -798,6 +805,7 @@ namespace Lokr.Studio
 
 		private void Run()
 		{
+			RunCues(false);
 			while (beat.looks != null && nextLook < beat.looks.Count && Seconds(beat.looks[nextLook].frame) <= time)
 			{
 				ShowLook(beat.looks[nextLook]);
@@ -867,23 +875,23 @@ namespace Lokr.Studio
 					{
 						actor.Play(Walk(actor));
 					}
-					if (e.unit == beat.actor && e.hasHex && RulesBoard.Contains(e.hex))
+					if (e.unit == beat.actor && e.hasHex && Stage.Contains(e.hex))
 					{
 						Stage.Highlight(null, null, null, false, e.hex, null);
 					}
 					break;
 				case FightEventKinds.Used:
-					if (e.hasHex && RulesBoard.Contains(e.hex))
+					if (e.hasHex && Stage.Contains(e.hex))
 					{
 						aimed = e.hex;
 					}
 					if (actor != null)
 					{
-						if (e.hasHex && e.hex != actor.Hex && RulesBoard.Contains(e.hex))
+						if (e.hasHex && e.hex != actor.Hex && Stage.Contains(e.hex))
 						{
 							actor.FaceToward(Stage.Center(e.hex));
 						}
-						StagePlay play = actor.Play(AnimationOf(e.ability), e.hasHex && RulesBoard.Contains(e.hex) ? Stage.Center(e.hex) : (Vector2?)null);
+						StagePlay play = actor.Play(AnimationOf(e.ability), e.hasHex && Stage.Contains(e.hex) ? Stage.Center(e.hex) : (Vector2?)null);
 						if (play.how != StagePlays.Played)
 						{
 							for (int i = 0; i < casts.Count; i++)
@@ -897,7 +905,7 @@ namespace Lokr.Studio
 							}
 						}
 					}
-					Stage.Highlight(null, null, e.hasHex && RulesBoard.Contains(e.hex) ? e.hex : (BoardHex?)null, false, actor != null ? actor.Hex : (BoardHex?)null, null);
+					Stage.Highlight(null, null, e.hasHex && Stage.Contains(e.hex) ? e.hex : (BoardHex?)null, false, actor != null ? actor.Hex : (BoardHex?)null, null);
 					break;
 				case FightEventKinds.Damage:
 					if (actor != null)
@@ -995,6 +1003,7 @@ namespace Lokr.Studio
 
 		private void Finish()
 		{
+			RunCues(true);
 			while (next < beat.events.Count)
 			{
 				if (!quietly)
@@ -1042,7 +1051,7 @@ namespace Lokr.Studio
 					RemoveBar(unit.index);
 					continue;
 				}
-				if (RulesBoard.Contains(unit.hex) && (actor.Hex != unit.hex || walks.ContainsKey(unit.index)))
+				if (Stage.Contains(unit.hex) && (actor.Hex != unit.hex || walks.ContainsKey(unit.index)))
 				{
 					actor.MoveTo(unit.hex, Stage.Center(unit.hex));
 				}

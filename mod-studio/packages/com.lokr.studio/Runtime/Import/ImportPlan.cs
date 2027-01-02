@@ -6,7 +6,7 @@ using KVLib;
 
 namespace Lokr.Studio.Import
 {
-	/// <summary>What a piece of an older mod is: units (heroes and enemies), abilities, a roster entry, an ability icon, a hero's portrait, a unit's sounds, a reskinned body, text, a language, a sprite effect, a projectile, a part rig, a script, a Lab project of a kind Mod Studio doesn't take, or something not taken at all.</summary>
+	/// <summary>What a piece of an older mod is: units (heroes and enemies), abilities, a roster entry, an ability icon, a hero's portrait, a unit's sounds, a reskinned body, text, a language, a sprite effect, a projectile, a part rig, a script, a Lab adventure project (its adventure, map and quests), a Lab atlas project, a Lab encounter project (its battlefield and encounter), a Lab project of a kind Mod Studio doesn't take, or something not taken at all.</summary>
 	public enum ImportKind
 	{
 		Units,
@@ -22,6 +22,9 @@ namespace Lokr.Studio.Import
 		Projectile,
 		Rig,
 		Script,
+		Adventure,
+		Atlas,
+		Encounter,
 		Project,
 		NotTaken
 	}
@@ -145,6 +148,27 @@ namespace Lokr.Studio.Import
 
 		/// <summary>The ability ids it defines.</summary>
 		public readonly List<string> AbilityIds = new List<string>();
+
+		/// <summary>The adventures it makes (a Lab adventure project's), by id.</summary>
+		public readonly List<string> Adventures = new List<string>();
+
+		/// <summary>The atlases it makes or adds polaroids to (a Lab atlas project's), by id (main for the game's).</summary>
+		public readonly List<string> Atlases = new List<string>();
+
+		/// <summary>The maps it makes (a map drawn in the Lab), by name.</summary>
+		public readonly List<string> Maps = new List<string>();
+
+		/// <summary>The quests it makes (a Lab adventure's combat quests), by id.</summary>
+		public readonly List<string> Quests = new List<string>();
+
+		/// <summary>The encounters it makes (a Lab encounter project's, each with its battlefield of the same name), by id.</summary>
+		public readonly List<string> Encounters = new List<string>();
+
+		/// <summary>The mod's files (relative to the mod) its own content goes in by a name of its own (a Lab adventure's entry, an atlas's file, an encounter's file and its battlefield's), by which an import of its pack again finds the mod an earlier import made.</summary>
+		internal readonly List<string> Owns = new List<string>();
+
+		/// <summary>What a Lab adventure, atlas or encounter piece becomes in words for the mod its pack goes into (notes it adds for that mod go in the list given), or null.</summary>
+		internal Func<ImportPack, List<string>, string> Say;
 
 		/// <summary>Puts what it becomes into an import's output.</summary>
 		internal Action<ImportOutput> Fill;

@@ -4,19 +4,22 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using Ironhide.Legends.Model.Content;
 using Lokr.Studio.Abilities;
 using Lokr.Studio.Art;
 using Lokr.Studio.Abilities.Advanced;
+using Lokr.Studio.Adventures;
 using Lokr.Studio.Characters;
 using Lokr.Studio.Checks;
 using Lokr.Studio.Effects;
 using Lokr.Studio.Import;
+using Lokr.Studio.Maps;
 using Lokr.Studio.Scripts;
 using Lokr.Studio.Sounds;
 
 namespace Lokr.Studio.Share
 {
-	/// <summary>Every check of every thing in a mod, as Share this mod runs them before making its zip, the same ones the screens show, on the mod's files as saved (what the zip holds): its mod.json as the game reads it with the folder's other mods (the mod page's problem card), its version and name; changes open in the program not saved yet; each character as the workbench and the import check it (CharacterChecks against the game: body, stats, abilities, hero's roster and portraits, sounds and words, unit fields) with its art file still there; each ability as its screen and the import check it (AbilityChecks), its C# actions (ScriptChecks), its sounds (SoundChecks) and its looks (an effect or projectile neither the game nor the mod has); the mod's C# compiled as the game does (ScriptCompile); the game's own checks (a GameCheckRun of every unit and ability, its duels played in slices) and what the game logged reading the mod; each of its sounds' files; the case warnings (ShareCase). Run a slice at a time (Run) or all at once (All).</summary>
+	/// <summary>Every check of every thing in a mod, as Share this mod runs them before making its zip, the same ones the screens show, on the mod's files as saved (what the zip holds): its needs kept first (ModNeeds.Keep, so mod.json is current), its mod.json as the game reads it with the folder's other mods (the mod page's problem card), its version and name; its needs (Needs: what it uses of another mod without needing it, needs missing, switched off or outside their range, updates not marked Checked, a hand-added need with no range); changes open in the program not saved yet; each character as the workbench and the import check it (CharacterChecks against the game: body, stats, abilities, hero's roster and portraits, sounds and words, unit fields) with its art file still there; each ability as its screen and the import check it (AbilityChecks), its C# actions (ScriptChecks), its sounds (SoundChecks) and its looks (an effect or projectile neither the game nor the mod has); the mod's C# compiled as the game does (ScriptCompile); the game's own checks (a GameCheckRun of every unit and ability, its duels played in slices) and what the game logged reading the mod; each of its sounds' files; the game's whole checks of its adventures, atlases, maps and quests and its quick checks of its encounters and battlefields (ModAdventureChecks); the case warnings (ShareCase). Run a slice at a time (Run) or all at once (All).</summary>
 	public static class ShareChecks
 	{
 		/// <summary>The code of the game wouldn't load the mod (the mod page's problem card).</summary>
@@ -58,6 +61,33 @@ namespace Lokr.Studio.Share
 		/// <summary>The code of a mod with nothing in it.</summary>
 		public const string Empty = "empty";
 
+		/// <summary>The code of another switched-on mod changing the same parts of the same items, loot tables, units or abilities.</summary>
+		public const string ChangesToo = "changes_too";
+
+		/// <summary>The code of what the game's adventure, atlas, map or quest checks found.</summary>
+		public const string AdventureCheck = "adventure_check";
+
+		/// <summary>The code of another switched-on mod replacing the same atlas, adventure, map or battlefield of the game's.</summary>
+		public const string ReplacesToo = "replaces_too";
+
+		/// <summary>The code of another mod the mod uses something of without needing it (taken out with Undo, or it needs the mod back).</summary>
+		public const string NeedNotKept = "need_not_kept";
+
+		/// <summary>The code of a need not in the mods folder.</summary>
+		public const string NeedMissing = "need_missing";
+
+		/// <summary>The code of a need switched off, or one the game won't load.</summary>
+		public const string NeedOff = "need_off";
+
+		/// <summary>The code of a need whose version is outside the range the mod names.</summary>
+		public const string NeedOutside = "need_outside";
+
+		/// <summary>The code of a need updated since it was last checked (ModNeeds.Updates, not marked Checked).</summary>
+		public const string NeedUpdate = "need_update";
+
+		/// <summary>The code of a need added by hand with no version range.</summary>
+		public const string NeedNoRange = "need_no_range";
+
 		/// <summary>The milliseconds of work a slice of the checks does before it yields (the game's own checks run in slices of this too).</summary>
 		public const double SliceMs = 12;
 
@@ -68,11 +98,17 @@ namespace Lokr.Studio.Share
 			string modsRoot = Path.GetDirectoryName(root);
 			report.ModRoot = root;
 			progress?.Invoke(0f, StudioText.Get("share.doing.mod"));
+			if (ModNeeds.Automatic)
+			{
+				ModNeeds.Keep(root);
+			}
 			StudioMod mod = StudioMods.In(modsRoot).FirstOrDefault(m => m.Root == root) ?? StudioMods.Read(root);
 			report.ModId = mod?.Id ?? Path.GetFileName(root);
 			report.ModName = mod?.Name ?? report.ModId;
 			report.Version = mod?.Version ?? "";
 			Settings(root, mod, report);
+			Replacements(modsRoot, mod, report);
+			Needs(root, report);
 			UnsavedChanges(root, modsRoot, report);
 			yield return null;
 			ICharacterSource game = ContentCharacterSource.Game;
@@ -108,6 +144,13 @@ namespace Lokr.Studio.Share
 				}
 			}
 			Sounds(root, report);
+			List<ModAdventureFinding> adventures = new List<ModAdventureFinding>();
+			if (ModAdventureChecks.Things(root).Count > 0)
+			{
+				progress?.Invoke(done / (float)total, StudioText.Get("share.doing.adventures"));
+				yield return null;
+				adventures = Adventures(root, modsRoot, report);
+			}
 			progress?.Invoke(done / (float)total, StudioText.Get("share.doing.game"));
 			yield return null;
 			GameCheckRun run = new GameCheckRun(modsRoot, () => new Dictionary<string, string>(), drafts.Values.SelectMany(d => d.LevelIds).Distinct().ToList(), abilities.Select(a => (root, a)).ToList());
@@ -121,7 +164,7 @@ namespace Lokr.Studio.Share
 					progress?.Invoke(from + (1f - from) * 0.9f * (1f - 1f / (1f + slices / 40f)), StudioText.Get("share.doing.game"));
 					yield return null;
 				}
-				Game(root, run, drafts, own, report);
+				Game(root, run, drafts, own, adventures, report);
 			}
 			finally
 			{
@@ -153,6 +196,27 @@ namespace Lokr.Studio.Share
 		}
 
 		/// <summary>The mod.json's findings: why the game wouldn't load it, a version it can't read or none, no name of its own, a version shared already.</summary>
+		/// <summary>Warns of each other switched-on mod of the mods folder that replaces the game's atlas, or an adventure, map or battlefield of the game's, that this mod replaces too (the game's clash list, ModClashes).</summary>
+		public static void Replacements(string modsRoot, StudioMod mod, ShareReport report)
+		{
+			if (mod == null)
+			{
+				return;
+			}
+			List<ClashMod> mods = StudioMods.In(modsRoot).Where(m => m.Enabled || m.Root == mod.Root).Select(m => ModClashes.Read(m.Root)).ToList();
+			foreach (ContentClash clash in ModClashes.Find(mods).Where(c => c.Involves(mod.Id) && (c.kind == "atlasreplace" || c.kind == "adventure" && GameAdventures.Ids.Contains(c.thing) || c.kind == "map" && GameMaps.InBundle(c.thing) || c.kind == "battlefield" && StageBattlefield.GameBattlefields().Contains(c.thing, StringComparer.OrdinalIgnoreCase))))
+			{
+				string others = string.Join(", ", clash.mods.Where(id => id != mod.Id));
+				string thing = clash.kind == "atlasreplace" ? StudioText.Get("share.replaces.atlas") : clash.thing;
+				report.Add(new ShareFinding { Level = ShareLevel.Warning, Where = ShareWhere.Settings, Code = ReplacesToo, Text = StudioText.Get("share.problem.replaces_too", ("mod", others), ("thing", thing)) });
+			}
+			foreach (ContentClash clash in ModClashes.Find(mods).Where(c => c.Involves(mod.Id) && (c.how == ClashHow.SameValues || c.how == ClashHow.PatchLost) && (c.kind == "item" || c.kind == "loot" || c.kind == "unit" || c.kind == "ability")))
+			{
+				string others = string.Join(", ", clash.mods.Where(id => id != mod.Id));
+				report.Add(new ShareFinding { Level = ShareLevel.Warning, Where = ShareWhere.Settings, Code = ChangesToo, Text = StudioText.Get("share.problem.changes_too", ("mod", others), ("thing", clash.thing)) });
+			}
+		}
+
 		private static void Settings(string root, StudioMod mod, ShareReport report)
 		{
 			if (mod?.Problem != null)
@@ -177,6 +241,61 @@ namespace Lokr.Studio.Share
 			if (manifest != null && string.IsNullOrWhiteSpace(manifest.Name))
 			{
 				report.Add(new ShareFinding { Level = ShareLevel.Warning, Where = ShareWhere.Settings, Code = NoName, Text = StudioText.Get("share.problem.no_name", ("id", report.ModId)) });
+			}
+		}
+
+		/// <summary>The mod's needs as Share checks them, each with the way to the mod page's needs card: an error for each mod of the folder it uses something of (ModUses) without needing it (taken out with Undo, or one that needs it back); errors for a need not in the mods folder, switched off (or one the game won't load), or of a version outside its range; for each need updated since it was last checked (ModNeeds.Updates) a warning to try it and press Checked, an error when the new version is outside the range; a note for a need added by hand with no range, with the range ModNeeds.RangeFor gives its version.</summary>
+		public static void Needs(string root, ShareReport report)
+		{
+			ModManifestDraft draft = ModManifestDraft.Read(root, out string _);
+			if (draft == null)
+			{
+				return;
+			}
+			List<ModNeed> needs = draft.Dependencies;
+			HashSet<string> needed = new HashSet<string>(needs.Select(n => n.Id), StringComparer.Ordinal);
+			foreach (ModUsesOf used in ModUses.Of(root).Where(u => !needed.Contains(u.Mod.Id)))
+			{
+				string what = ModUses.WhatWords(used.Uses[0], used.Mod) + (used.Uses.Count > 1 ? " " + StudioText.Plural("share.problem.need_more", used.Uses.Count - 1) : "");
+				report.Add(new ShareFinding { Level = ShareLevel.Error, Where = ShareWhere.Needs, Code = NeedNotKept, Id = used.Mod.Id, Name = used.Mod.Name, Text = StudioText.Get("share.problem.need_not_kept", ("mod", used.Mod.Name), ("what", what)) });
+			}
+			List<StudioMod> folder = OtherMods.Of(root);
+			List<NeedUpdate> updates = ModNeeds.Updates(root);
+			NeedRecord record = NeedRecord.Read(root);
+			foreach (ModNeed need in needs)
+			{
+				StudioMod mod = folder.FirstOrDefault(m => m.Id == need.Id);
+				string range = (need.Range ?? "").Trim();
+				bool anyVersion = range.Length == 0 || range == "*";
+				if (mod == null)
+				{
+					report.Add(new ShareFinding { Level = ShareLevel.Error, Where = ShareWhere.Needs, Code = NeedMissing, Id = need.Id, Name = need.Id, Text = StudioText.Get("share.problem.need_missing", ("id", need.Id)) });
+					continue;
+				}
+				NeedState state = ModNeeds.StateOf(mod);
+				if (state == NeedState.Off)
+				{
+					report.Add(new ShareFinding { Level = ShareLevel.Error, Where = ShareWhere.Needs, Code = NeedOff, Id = need.Id, Name = mod.Name, Text = StudioText.Get("share.problem.need_off", ("mod", mod.Name)) });
+				}
+				else if (state == NeedState.WontLoad)
+				{
+					report.Add(new ShareFinding { Level = ShareLevel.Error, Where = ShareWhere.Needs, Code = NeedOff, Id = need.Id, Name = mod.Name, Text = StudioText.Get("share.problem.need_wont_load", ("mod", mod.Name), ("why", StudioText.Sentence(mod.Problem))) });
+				}
+				NeedUpdate update = updates.FirstOrDefault(u => u.Id == need.Id);
+				if (update != null)
+				{
+					report.Add(new ShareFinding { Level = update.Outside ? ShareLevel.Error : ShareLevel.Warning, Where = ShareWhere.Needs, Code = NeedUpdate, Id = need.Id, Name = mod.Name, Text = update.Outside ? StudioText.Get("share.problem.need_update_outside", ("mod", mod.Name), ("now", update.Now), ("range", ModNeeds.RangeWords(range))) : StudioText.Get("share.problem.need_update", ("mod", mod.Name), ("now", update.Now), ("checked", update.Checked)) });
+				}
+				else if (!anyVersion && Ironhide.Legends.Model.Content.ModVersions.IsRange(range) && Ironhide.Legends.Model.Content.ModVersions.Misfit(range, mod.Version) != null)
+				{
+					report.Add(new ShareFinding { Level = ShareLevel.Error, Where = ShareWhere.Needs, Code = NeedOutside, Id = need.Id, Name = mod.Name, Text = StudioText.Get("share.problem.need_outside", ("mod", mod.Name), ("version", mod.Version ?? ""), ("range", ModNeeds.RangeWords(range))) });
+				}
+				NeedNote note = record.Need(need.Id);
+				string suggested = ModNeeds.RangeFor(mod.Version);
+				if (anyVersion && (note == null || note.ByHand) && !string.IsNullOrEmpty(suggested))
+				{
+					report.Add(new ShareFinding { Level = ShareLevel.Note, Where = ShareWhere.Needs, Code = NeedNoRange, Id = need.Id, Name = mod.Name, Text = StudioText.Get("share.problem.need_no_range", ("mod", mod.Name), ("range", suggested)) });
+				}
 			}
 		}
 
@@ -417,8 +536,42 @@ namespace Lokr.Studio.Share
 			}
 		}
 
-		/// <summary>The game's own findings: a unit's go to its character as the workbench words them (what it says already left out), an ability's to the ability as its screen words them (a value nothing uses only for an ability beyond the sentence), and what the game logged reading the mod that names it but no unit or ability checked.</summary>
-		private static void Game(string root, GameCheckRun run, Dictionary<string, CharacterDraft> drafts, Dictionary<string, List<CharacterProblem>> own, ShareReport report)
+		/// <summary>What the game's own checks find in the mod's adventures, atlases, maps, quests, encounters and battlefields as saved (ModAdventureChecks, on the mods folder's content), each a finding of its screen; the findings, so what the game logged saying the same isn't said twice.</summary>
+		private static List<ModAdventureFinding> Adventures(string root, string modsRoot, ShareReport report)
+		{
+			List<ModAdventureFinding> found;
+			try
+			{
+				found = ModAdventureChecks.Of(StudioContent.Load(modsRoot), root);
+			}
+			catch (Exception exception) when (!(exception is OutOfMemoryException))
+			{
+				UnityEngine.Debug.LogWarning("STUDIO_SHARE the adventure checks couldn't run: " + exception.Message);
+				found = new List<ModAdventureFinding> { new ModAdventureFinding { Kind = AdventureThing.Adventure, Error = true, Text = StudioText.Get("adventure.checks.stopped", ("why", exception.Message)) } };
+			}
+			foreach (ModAdventureFinding finding in found)
+			{
+				report.Add(new ShareFinding { Level = finding.Error ? ShareLevel.Error : ShareLevel.Warning, Where = WhereOf(finding.Kind), Code = AdventureCheck, Id = finding.Id, Name = finding.Id, Text = StudioText.Sentence(finding.Text) });
+			}
+			return found;
+		}
+
+		/// <summary>Where a finding of the game's adventure checks is shown.</summary>
+		public static ShareWhere WhereOf(AdventureThing kind)
+		{
+			switch (kind)
+			{
+				case AdventureThing.Atlas: return ShareWhere.Atlas;
+				case AdventureThing.Map: return ShareWhere.Map;
+				case AdventureThing.Quest: return ShareWhere.Quest;
+				case AdventureThing.Encounter: return ShareWhere.Encounter;
+				case AdventureThing.Battlefield: return ShareWhere.Battlefield;
+				default: return ShareWhere.Adventure;
+			}
+		}
+
+		/// <summary>The game's own findings: a unit's go to its character as the workbench words them (what it says already left out), an ability's to the ability as its screen words them (a value nothing uses only for an ability beyond the sentence), and what the game logged reading the mod that names it but no unit or ability checked (nor the adventure checks said).</summary>
+		private static void Game(string root, GameCheckRun run, Dictionary<string, CharacterDraft> drafts, Dictionary<string, List<CharacterProblem>> own, List<ModAdventureFinding> adventures, ShareReport report)
 		{
 			foreach (KeyValuePair<string, CharacterDraft> pair in drafts)
 			{
@@ -444,7 +597,7 @@ namespace Lokr.Studio.Share
 			foreach (string line in run.Logged.Select(l => l.Split('\n')[0].Trim()).Where(l => l.Length > 0).Distinct())
 			{
 				bool names = GameCheckRun.Names(line, id) || GameCheckRun.Names(line, folder);
-				bool covered = run.Findings.Any(f => f.Text != null && f.Text.Contains(line));
+				bool covered = run.Findings.Any(f => f.Text != null && f.Text.Contains(line)) || adventures.Any(f => f.Text != null && (f.Text.Contains(line) || line.Contains(f.Text)));
 				if (names && !covered)
 				{
 					report.Add(new ShareFinding { Level = ShareLevel.Error, Where = ShareWhere.Files, Code = GameLogged, Text = StudioText.Get("share.problem.game_logged", ("said", line)) });

@@ -576,3 +576,9 @@ worshippers
 wrap
 yellow
 fixture
+
+# Words of the content formats themselves and of the game's song names, met in every mod that uses them.
+bossfight     # krl_music_combat_<region>_bossfight songs
+hover         # an atlas's parts: markerHover
+padlock       # an atlas's parts: padlock
+pixels        # pixelsPerUnit of atlases, maps and battlefields

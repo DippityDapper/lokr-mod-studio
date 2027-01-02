@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace Lokr.Studio
 {
 	/// <summary>A quick fight inside the program (milestone 4, "Play it"): the character (at its level, with its picks) and its allies against chosen enemies on a small board, played with the game's own rules (QuickFight) and shown on the stage turn by turn (QuickFightPlayer). Across the top Back, what is fought, Change the fight (QuickFightSetupDialog), Tools (the testing tools' card in place of the turn order list: QuickFightToolsPanel, each tool said in What happened), the seed, Restart (the same seed) and New seed; under it a status line (with Report a bug beside it when the fight couldn't be started or the game's rules failed in it: StudioBugReport, the failure in its What happened); over the stage the turn order as the game's initiative bar (QuickFightTurnBar: portraits, the round's end, hovering for a unit's health, armor, statuses and cooldowns, a click for Its turn now, Play up to it and whether the AI plays it, any unit, an enemy too, played by hand) with the fight box's own sound and zoom beside it; the stage in the middle with the ability cards of the unit played by hand under it on its turn (a card picks the ability and tints its reach; a click on a unit uses it, on an empty hex walks there, and on a hex aims an ability aimed at hexes; hovering shows its area and target), End turn, then the speed controls (pause, one turn, faster) and "The AI plays my side"; on the right the units in turn order with their health, armor and statuses, and "What happened" for every beat, the summary at the end with a banner on the stage. Coming back after editing the character or an ability (or while it shows) applies the change to the fight in place (its units keep their damage and place), or restarts it with the same seed when it can't, saying why.</summary>
-	public sealed class QuickFightPage : StudioPage
+	public sealed partial class QuickFightPage : StudioPage
 	{
 		/// <summary>The right column's width.</summary>
 		public const float SideWidth = 440f;
@@ -289,6 +289,7 @@ namespace Lokr.Studio
 		/// <summary>The page's pieces went: when another page shows now (Back's, or any other), the opener is told (left; it tells Back's own page from another).</summary>
 		private void PiecesGone()
 		{
+			StopComic();
 			if (app != null && app.Page != this)
 			{
 				left?.Invoke();
@@ -444,6 +445,7 @@ namespace Lokr.Studio
 			picture.gameObject.AddComponent<QuickFightZoom>().Zoomed = ZoomBy;
 			badges = Ui.Stretch(Ui.Node("Badges", picture.transform));
 			chips = Ui.Stretch(Ui.Node("Aim chips", picture.transform));
+			balloons = Ui.Stretch(Ui.Node("Balloons", picture.transform));
 			banner = Ui.Node("Banner", holder);
 			banner.anchorMin = new Vector2(0.5f, 0f);
 			banner.anchorMax = new Vector2(0.5f, 0f);
@@ -528,6 +530,8 @@ namespace Lokr.Studio
 			};
 			player.Stopped = Stopped;
 			player.Ticked = Tick;
+			player.Cued = Cued;
+			player.Holding = () => Comic != null;
 			if (!Application.isPlaying || session.Content == null)
 			{
 				player.enabled = false;
@@ -571,6 +575,9 @@ namespace Lokr.Studio
 			pickingHex = false;
 			endArmedAt = -1;
 			previews.Clear();
+			StopComic();
+			Clear(balloons, "Balloon");
+			CuesSaid.Clear();
 			names = new QuickFightNames(session.Content, OwnName);
 			if (player != null)
 			{
@@ -646,6 +653,11 @@ namespace Lokr.Studio
 		{
 			fullTitle = StudioText.Get("quick_fight.heading", ("side", StudioText.List(SideNames())), ("enemies", StudioText.List(EnemyNames())));
 			shortTitle = StudioText.Get("quick_fight.heading", ("side", session.Allies.Count == 0 ? names.Plain(session.PlayerUnit) : StudioText.Plural("quick_fight.heading_allies", session.Allies.Count, ("name", names.Plain(session.PlayerUnit)))), ("enemies", session.Enemies.Count == 1 ? StudioText.List(EnemyNames()) : StudioText.Plural("quick_fight.heading_enemies", session.Enemies.Count)));
+			if (session.OnBattlefield)
+			{
+				fullTitle = BattlefieldTitle(StudioText.List(SideNames()));
+				shortTitle = BattlefieldTitle(session.Allies.Count == 0 ? names.Plain(session.PlayerUnit) : StudioText.Plural("quick_fight.heading_allies", session.Allies.Count, ("name", names.Plain(session.PlayerUnit))));
+			}
 			FitTitle();
 			seedLabel.text = StudioText.Get("quick_fight.seed", ("seed", session.Seed));
 			Ui.Size(seedLabel).minWidth = Mathf.Max(90f, seedLabel.GetPreferredValues(seedLabel.text).x + 24f);

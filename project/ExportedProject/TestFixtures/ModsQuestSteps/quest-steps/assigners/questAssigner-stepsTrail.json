@@ -1,0 +1,56 @@
+{
+	"adventures": [
+		{
+			"id": "stepsTrail",
+			"level": 1,
+			"mapPrefab": "stepsMap",
+			"mapOrientation": "Horizontal",
+			"defaultQuest": "rlDefault",
+			"defaultQuestGroup": "empty",
+			"globalQuests": [],
+			"emergentInterruptChance": 0,
+			"guild": {
+				"food": 9,
+				"loot": 0
+			},
+			"inventory": [],
+			"newMapGenerationConfig": {
+				"enabled": false,
+				"roads": [],
+				"rules": []
+			},
+			"limits": [],
+			"nodes": [
+				{
+					"name": "start",
+					"questGroup": "empty",
+					"quests": []
+				},
+				{
+					"name": "camp",
+					"questGroup": "empty",
+					"quests": [],
+					"forcedQuest": "StepsCamp"
+				},
+				{
+					"name": "ruin",
+					"questGroup": "empty",
+					"quests": [],
+					"forcedQuest": "StepsRuin"
+				},
+				{
+					"name": "boss",
+					"questGroup": "empty",
+					"quests": [],
+					"forcedQuest": "KrumThrone"
+				}
+			],
+			"questGroups": [
+				{
+					"name": "empty",
+					"quests": []
+				}
+			]
+		}
+	]
+}

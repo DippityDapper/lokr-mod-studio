@@ -1933,7 +1933,7 @@ namespace Lokr.Studio
 			return picker;
 		}
 
-		/// <summary>Opens the ability editor (through AbilityEditing) for an ability (null: a new one) and comes back to the workbench when it's done, the content read again (other abilities may have been saved there); only the ability it was opened for counts: a new one saved goes into the slot, or into the first free pick (the AI's abilities for an enemy), one saved under another id takes its place; other abilities made or copied there never go into a slot. One of the game's own abilities can't be changed in the mod: Edit asks first to make a copy of it (AbilityCopy.OfGame). While there's no editor, says it's coming.</summary>
+		/// <summary>Opens the ability editor (through AbilityEditing) for an ability (null: a new one) and comes back to the workbench when it's done, the content read again (other abilities may have been saved there); only the ability it was opened for counts: a new one saved goes into the slot, or into the first free pick (the AI's abilities for an enemy), one saved under another id takes its place; other abilities made or copied there never go into a slot. One of the game's own abilities, or another mod's, can't be changed in the mod: Edit asks first to make a copy of it (AbilityCopy.OfGame, AbilityCopy.OfMod). While there's no editor, says it's coming.</summary>
 		public void EditAbility(string abilityId, WorkbenchSlot slot)
 		{
 			if (!AbilityEditing.Available)
@@ -1945,6 +1945,12 @@ namespace Lokr.Studio
 			if (abilityId != null && GameOnly(abilityId))
 			{
 				AskCopyOfGameAbility(abilityId, slot);
+				return;
+			}
+			StudioMod from = abilityId == null ? null : OtherModOf(abilityId);
+			if (from != null)
+			{
+				AskCopyOfModAbility(abilityId, from, slot);
 				return;
 			}
 			AbilityEditing.Open(new AbilityEditRequest
@@ -1992,6 +1998,55 @@ namespace Lokr.Studio
 		private bool GameOnly(string abilityId)
 		{
 			return AbilityFiles.Load(session.ModRoot, abilityId) == null && session.Content?.Catalogue.Abilities.Any(a => a.id == abilityId && a.mod == null) == true;
+		}
+
+		/// <summary>The other mod of the folder an ability comes from when it isn't one of this mod's own (so this mod can't change it), else null.</summary>
+		private StudioMod OtherModOf(string abilityId)
+		{
+			if (AbilityFiles.Load(session.ModRoot, abilityId) != null)
+			{
+				return null;
+			}
+			string modId = session.Content?.Catalogue.Abilities.FirstOrDefault(a => a.id == abilityId)?.mod;
+			List<StudioMod> others = OtherMods.Of(session.ModRoot);
+			return others.FirstOrDefault(m => m.Id == modId && OtherMods.AbilityIdsIn(m.Root).Contains(abilityId)) ?? others.FirstOrDefault(m => OtherMods.AbilityIdsIn(m.Root).Contains(abilityId));
+		}
+
+		/// <summary>Edit on another mod's ability: asks first (this mod can't change it, so Make a copy writes "&lt;name&gt; copy" into it with its icon's picture, AbilityCopy.OfMod), then puts the copy in the ability's slot (everywhere it is when no slot is known), says so with Undo to put the other mod's back, and opens the copy on the ability screen; once nothing else uses the other mod, saving takes it out of the mods this one needs (ModNeeds).</summary>
+		private void AskCopyOfModAbility(string abilityId, StudioMod from, WorkbenchSlot slot)
+		{
+			string name = AbilityFiles.NameOf(from.Root, abilityId, StudioText.Current.Code);
+			string character = NameOf(session);
+			app.ShowDialog(new ConfirmDialog(StudioText.Get("workbench.abilities.copy_mod.title", ("ability", name)), StudioText.Get("workbench.abilities.copy_mod.text", ("ability", name), ("from", from.Name), ("mod", StudioMods.Read(session.ModRoot).Name), ("character", character)), StudioText.Get("workbench.abilities.copy_mod.go"), () =>
+			{
+				string copied;
+				try
+				{
+					copied = AbilityCopy.OfMod(session.ModRoot, session.Content, from.Root, abilityId, session.CastUnit);
+				}
+				catch (Exception failed) when (failed is ModChangeBlocked || failed is ModChangeFailed || ModChange.IsFileProblem(failed))
+				{
+					app.ShowDialog(DeleteDialogs.ChangeFailed(StudioText.Get("copy_ability.failed_title", ("name", NameLine.Marker)), name, null, failed, session.ModRoot));
+					return;
+				}
+				if (copied == null)
+				{
+					ShowCaption(StudioText.Get("workbench.abilities.copy_mod.failed", ("ability", name), ("from", from.Name)));
+					return;
+				}
+				session.Ready();
+				if (slot != null)
+				{
+					PutInSlot(slot, copied);
+				}
+				else
+				{
+					session.Replace(abilityId, copied);
+					session.Picked = copied;
+				}
+				session.Happened = StudioText.Get("workbench.abilities.copy_mod.done", ("copy", WorkbenchAbilities.Name(session.Content, copied) ?? copied), ("ability", name), ("from", from.Name));
+				EditAbility(copied, slot == null ? null : new WorkbenchSlot { Kind = slot.Kind, Level = slot.Level, Index = slot.Index, Ability = copied });
+			}) { GoKind = ButtonKind.Primary });
 		}
 
 		/// <summary>Edit on one of the game's own abilities: asks first (it can't be changed in the mod, so Make a copy writes "&lt;name&gt; copy" into it, AbilityCopy), then puts the copy in the ability's slot (everywhere it is when no slot is known), says so with Undo to put the game's back, and opens the copy on the ability screen.</summary>

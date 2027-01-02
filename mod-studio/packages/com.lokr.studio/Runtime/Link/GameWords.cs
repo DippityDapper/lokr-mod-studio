@@ -217,6 +217,28 @@ namespace Lokr.Studio
 			return lines;
 		}
 
+		/// <summary>One of the run's events in words: a run started (its adventure, seed and the node it starts at), a node or stop reached (its quest, and whether the quest plays there), the run won or lost.</summary>
+		public static string RunEvent(RunEvent happened)
+		{
+			if (happened == null)
+			{
+				return "";
+			}
+			string adventure = GameNames.AdventureById(happened.Adventure);
+			switch (happened.Kind)
+			{
+				case RunEventKinds.Started:
+					return happened.Seed == null ? StudioText.Get("game.run.started", ("adventure", adventure), ("node", NodeName(happened.Node))) : StudioText.Get("game.run.started_seed", ("adventure", adventure), ("seed", happened.Seed), ("node", NodeName(happened.Node)));
+				case RunEventKinds.Reached:
+					string where = happened.Stop ? StudioText.Get("game.run.stop", ("where", Node(happened.Node))) : NodeName(happened.Node);
+					return happened.Quest == null ? StudioText.Get("game.run.reached", ("node", where)) : happened.Plays ? StudioText.Get("game.run.reached_quest", ("node", where), ("quest", happened.Quest)) : StudioText.Get("game.run.reached_quiet", ("node", where), ("quest", happened.Quest));
+				case RunEventKinds.Ended:
+					return happened.Won ? StudioText.Get("game.run.won", ("adventure", adventure)) : StudioText.Get("game.run.lost", ("adventure", adventure));
+				default:
+					return happened.Kind ?? "";
+			}
+		}
+
 		/// <summary>A unit of the fight by name, by its runtime id (the context's unit, numbered in the fight's order when others share its name: "Orc Warrior 2"; one gone from the fight by the name it had, when known; else "unit 12").</summary>
 		public static string UnitName(GameContext context, string unit, IReadOnlyDictionary<string, string> known = null)
 		{
@@ -569,6 +591,8 @@ namespace Lokr.Studio
 					return StudioText.Get("game.layer.developer");
 				case GameLayerKinds.Loading:
 					return StudioText.Get("game.layer.loading");
+				case GameLayerKinds.TestFightEnd:
+					return StudioText.Get("game.layer.test_fight_end");
 				default:
 					return StudioText.Get("game.layer.other");
 			}
@@ -610,6 +634,10 @@ namespace Lokr.Studio
 			if (atlas == null)
 			{
 				return;
+			}
+			if (atlas.Page != null && atlas.Pages.Count > 1)
+			{
+				lines.Add(GameLine.Of(StudioText.Get("game.where.atlas_page", ("atlas", GameNames.Atlas(atlas.Page)), ("page", atlas.Pages.ToList().IndexOf(atlas.Page) + 1), ("pages", atlas.Pages.Count))));
 			}
 			if (atlas.RosterHero != null)
 			{

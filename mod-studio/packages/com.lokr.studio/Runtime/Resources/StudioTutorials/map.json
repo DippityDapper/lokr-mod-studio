@@ -1,0 +1,241 @@
+{
+  "group": "adventures",
+  "order": 3,
+  "title": "tutorial.map.title",
+  "summary": "tutorial.map.summary",
+  "written": "docs/tutorials/61-a-map-of-your-own.md",
+  "next": "scenery",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.map.intro.title",
+      "text": "tutorial.map.intro.text"
+    },
+    {
+      "id": "adventures",
+      "title": "tutorial.map.adventures.title",
+      "text": "tutorial.map.adventures.text",
+      "words": {
+        "adventures": "mod.adventures",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.adventures",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "AdventuresPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "new_map",
+      "title": "tutorial.map.new_map.title",
+      "text": "tutorial.map.new_map.text",
+      "words": {
+        "new_map": "adventures.new_map",
+        "adventures": "mod.adventures"
+      },
+      "anchor": "adventures.new_map",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "NewMapDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.map.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "make",
+      "title": "tutorial.map.make.title",
+      "text": "tutorial.map.make.text",
+      "words": {
+        "from_game": "map.new.from_game",
+        "make": "map.new.make",
+        "new_map": "adventures.new_map"
+      },
+      "anchor": "map.new.make",
+      "done": {
+        "event": "map.made"
+      },
+      "where": "tutorial.map.where_new",
+      "where_anchors": [
+        "adventures.new_map",
+        "mod.adventures",
+        "page.back"
+      ],
+      "clear": [
+        "map.new.name",
+        "map.new.from_game"
+      ]
+    },
+    {
+      "id": "move",
+      "title": "tutorial.map.move.title",
+      "text": "tutorial.map.move.text",
+      "anchor": "map.board",
+      "done": {
+        "event": "map.node_moved"
+      },
+      "where": "tutorial.map.where_map",
+      "where_anchors": [
+        "adventures.open_map",
+        "mod.adventures",
+        "page.back"
+      ],
+      "words": {
+        "open": "common.open"
+      }
+    },
+    {
+      "id": "add",
+      "title": "tutorial.map.add.title",
+      "text": "tutorial.map.add.text",
+      "words": {
+        "add": "map.add_node",
+        "open": "common.open"
+      },
+      "anchor": "map.add_node",
+      "done": {
+        "event": "map.node_added"
+      },
+      "show_me": true,
+      "where": "tutorial.map.where_map",
+      "where_anchors": [
+        "adventures.open_map",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "connect",
+      "title": "tutorial.map.connect.title",
+      "text": "tutorial.map.connect.text",
+      "words": {
+        "connect": "map.node.connect"
+      },
+      "anchor": "map.connect_from",
+      "done": {
+        "event": "map.connected"
+      },
+      "where": "tutorial.map.where_node",
+      "where_anchors": [
+        "map.board",
+        "adventures.open_map",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "bend",
+      "title": "tutorial.map.bend.title",
+      "text": "tutorial.map.bend.text",
+      "words": {
+        "bend": "map.road.add_bend"
+      },
+      "anchor": "map.add_bend",
+      "done": {
+        "event": "map.bend_moved"
+      },
+      "where": "tutorial.map.where_road",
+      "where_anchors": [
+        "map.board",
+        "adventures.open_map",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "stops",
+      "title": "tutorial.map.stops.title",
+      "text": "tutorial.map.stops.text",
+      "anchor": "map.stop_count",
+      "done": {
+        "event": "map.stops_changed"
+      },
+      "where": "tutorial.map.where_road",
+      "where_anchors": [
+        "map.board",
+        "adventures.open_map",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "box",
+      "title": "tutorial.map.box.title",
+      "text": "tutorial.map.box.text",
+      "words": {
+        "fit": "map.box.fit",
+        "open": "common.open"
+      },
+      "anchor": "map.fit_box",
+      "done": {
+        "event": "map.box_changed"
+      },
+      "show_me": true,
+      "where": "tutorial.map.where_map",
+      "where_anchors": [
+        "adventures.open_map",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "roads",
+      "title": "tutorial.map.roads.title",
+      "text": "tutorial.map.roads.text",
+      "words": {
+        "plain": "map.roads.plain",
+        "open": "common.open"
+      },
+      "anchor": "map.roads_plain",
+      "done": {
+        "event": "map.roads_changed"
+      },
+      "show_me": true,
+      "where": "tutorial.map.where_map",
+      "where_anchors": [
+        "adventures.open_map",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.map.save.title",
+      "text": "tutorial.map.save.text",
+      "words": {
+        "save": "map.save",
+        "open": "common.open"
+      },
+      "anchor": "map.save",
+      "done": {
+        "event": "map.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.map.where_map",
+      "where_anchors": [
+        "adventures.open_map",
+        "mod.adventures",
+        "page.back"
+      ],
+      "clear": [
+        "map.checks"
+      ]
+    }
+  ]
+}

@@ -200,6 +200,30 @@ namespace Lokr.Studio
 			};
 		}
 
+		/// <summary>The atlas picture use's id.</summary>
+		public const string AtlasPictureId = "atlas-picture";
+
+		/// <summary>A picture for an atlas (a polaroid's, one of its parts), still or animated: a PNG (a still), an Aseprite, Krita or Photoshop file (its first animation), or a folder of PNG frames.</summary>
+		public static FileUse AtlasPicture(string modRoot, string current)
+		{
+			string source = string.IsNullOrEmpty(modRoot) ? null : Path.Combine(modRoot, Ironhide.Legends.Model.Content.ModFolders.Source);
+			return new FileUse
+			{
+				Id = AtlasPictureId,
+				Title = StudioText.Get("picker.atlas_picture.title"),
+				Kind = FilePickKind.FileOrFolder,
+				Extensions = ArtExtensions,
+				FilterWords = StudioText.Get("picker.filter.art", ("extensions", StudioText.List(ArtExtensions))),
+				FilterName = StudioText.Get("picker.filter.art_name"),
+				Start = string.IsNullOrWhiteSpace(current) ? null : current,
+				Default = source != null && Directory.Exists(source) ? source : null,
+				ModFolder = modRoot,
+				Previewer = new ArtPreviewer(),
+				Pictures = true,
+				OthersWords = count => StudioText.Plural("picker.foot.not_art", count)
+			};
+		}
+
 		/// <summary>The picture use's id.</summary>
 		public const string PictureId = "picture";
 

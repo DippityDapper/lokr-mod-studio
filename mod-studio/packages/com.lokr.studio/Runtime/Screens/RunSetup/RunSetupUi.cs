@@ -278,6 +278,14 @@ namespace Lokr.Studio
 					return StudioText.Get("testing.why.unknown", ("thing", Value("quest", thing)));
 				case "unknownDifficulty":
 					return StudioText.Get("testing.why.unknown", ("thing", Value("difficulty", thing)));
+				case "unknownAtlas":
+					return StudioText.Get("testing.why.unknown_atlas", ("atlas", thing ?? Value("atlas", "")), ("pages", StudioText.List(GameState.Strings(refusal.ValueNode("pages")))));
+				case "unknownMap":
+					return StudioText.Get("testing.why.unknown_map", ("map", Value("map", thing)));
+				case "noProfile":
+					return StudioText.Get("testing.why.no_profile");
+				case "badSeed":
+					return StudioText.Get("testing.why.bad_seed", ("seed", Value("seed", "")));
 				case "unknown":
 					return thing == null ? StudioText.Get("testing.why.unknown_thing") : StudioText.Get("testing.why.unknown", ("thing", thing));
 				case "unknownDo":

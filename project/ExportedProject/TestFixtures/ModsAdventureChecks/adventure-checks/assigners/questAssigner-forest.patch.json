@@ -1,0 +1,5 @@
+{
+	"adventures": [
+		{ "id": "forest", "questGroups": [ { "name": "woods-easy", "$append": { "quests": ["NoSuchPatchQuest"] } } ] }
+	]
+}

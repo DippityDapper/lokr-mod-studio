@@ -21,8 +21,12 @@ own mod.
 The game's developer menu drops down from the top when you press the key under Escape, in every game (players' too):
 the screen's commands (win the fight, reveal the map...), the party's, the run's, the profile's and the game's, each a
 row with a button, a switch, a number box, a slider or pickers. The amber **changes your save** tag marks the rows that
-change the profile the game plays. Mods add their own sections after the game's. Everything here is kept in your mod's
-`ui/hooks.json`, which the game reads each time it reads your mod: no C# needed.
+change the profile the game plays. For trying an adventure, the atlas has **Unlock an adventure**, **Lock an
+adventure**, **Win an adventure** (the atlas opens again and plays what the win unlocks) and **Replay the unlocks**, and
+its map has **Show node ids** (each node's id, its quest and where the quest came from), **Go to a node**, **Fight the
+boss**, **Reward tier** and **New map** (the same adventure on a new seed). Mods add their own sections after the
+game's. Everything here is kept in your mod's `ui/hooks.json`, which the game reads each time it reads your mod: no C#
+needed.
 
 ## A section of yours
 

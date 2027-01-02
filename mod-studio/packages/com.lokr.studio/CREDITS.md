@@ -20,5 +20,6 @@ The Examples' art and sounds (`Examples~/`, copied beside the program as `exampl
 Example is made): the heroes are the Pixel Prototype Player pack (its licence: it can be modified, or used personally
 and commercially, with no credit required); the effects are from PVFX Foundry by Studio Deimos (CC0; *VFX from PVFX
 Foundry by Studio Deimos*), and the abilities' icons were made from them; the chime and the sound card's speaker are
-Kenney's (Interface Sounds and Game Icons, CC0). Only what the Examples use is there; `Examples~/CREDITS.md` says which
+Kenney's (Interface Sounds and Game Icons, CC0), and so are the map and atlas Examples' parchment, ink drawings, sea,
+sand, palms and hills (Cartography Pack, Pirate Pack and Background Elements Redux, CC0). Only what the Examples use is there; `Examples~/CREDITS.md` says which
 file comes from which pack and how it was changed. A mod shared with an Example's art in it credits them in its README.

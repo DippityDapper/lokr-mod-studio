@@ -1,0 +1,49 @@
+{
+	"adventures": [
+		{
+			"id": "bossNodeTrail",
+			"level": 1,
+			"mapPrefab": "MapContentZogMapWIP",
+			"defaultQuest": "rlDefault",
+			"defaultQuestGroup": "empty",
+			"defaultEmergentQuestGroup": "allEmergents",
+			"globalQuests": [],
+			"emergentInterruptChance": 0,
+			"mapOrientation": "Horizontal",
+			"guild": {
+				"food": 9,
+				"loot": 0
+			},
+			"inventory": [],
+			"newMapGenerationConfig": {
+				"enabled": false,
+				"roads": [],
+				"rules": []
+			},
+			"limits": [],
+			"nodes": [
+				{
+					"name": "start",
+					"questGroup": "empty",
+					"quests": []
+				},
+				{
+					"name": "zog5",
+					"questGroup": "empty",
+					"quests": [],
+					"forcedQuest": "KrumThrone"
+				}
+			],
+			"questGroups": [
+				{
+					"name": "empty",
+					"quests": []
+				},
+				{
+					"name": "allEmergents",
+					"quests": []
+				}
+			]
+		}
+	]
+}

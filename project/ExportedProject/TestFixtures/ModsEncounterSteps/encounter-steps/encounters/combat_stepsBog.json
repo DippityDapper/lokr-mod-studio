@@ -1,0 +1,33 @@
+{
+	"id": "combat_stepsBog",
+	"music": "none",
+	"events": [
+		{
+			"on": "roundStart",
+			"round": 1,
+			"once": true,
+			"steps": [
+				{
+					"Scenery": [
+						"idol",
+						"state",
+						"lit"
+					]
+				},
+				{
+					"Scenery": [
+						"sign",
+						"show"
+					]
+				},
+				{
+					"SpawnPiece": [
+						"StepsLantern",
+						"shrine",
+						"lamp"
+					]
+				}
+			]
+		}
+	]
+}

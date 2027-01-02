@@ -1,0 +1,20 @@
+{
+	"states": {
+		"default": {
+			"picture": "tent"
+		},
+		"solved": {
+			"into": "tent_burning",
+			"picture": "ashes",
+			"sound": "fixtureFire"
+		},
+		"burning": {
+			"picture": "fire"
+		}
+	},
+	"offset": [
+		0,
+		0.1
+	],
+	"scale": 1.2
+}

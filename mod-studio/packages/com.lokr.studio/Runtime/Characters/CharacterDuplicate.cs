@@ -7,8 +7,8 @@ namespace Lokr.Studio.Characters
 	/// <summary>Duplicating a mod's character (the mod page card's Duplicate): a separate working copy under a new id and name ("&lt;name&gt; copy", "&lt;name&gt; copy 2" when that is taken), saved at once: its units, roster entry, words and portraits (CharacterFiles.Duplicate), and its own art duplicated too (the body's folder copied under the copy's id with the program's art settings for it), so changing one never changes the other.</summary>
 	public static class CharacterDuplicate
 	{
-		/// <summary>Duplicates a saved character of a mod and returns the copy's id (null when the mod has no such character of its own: one of the game's it changes is started from instead). Its art folder is copied before the save and taken away again when the save fails.</summary>
-		public static string Make(string modRoot, string characterId, ICharacterSource source, IPortraitPainter painter = null)
+		/// <summary>Duplicates a saved character of a mod and returns the copy's id (null when the mod has no such character of its own: one of the game's it changes is started from instead), named as given (a number added when taken; null: "&lt;name&gt; copy"). Its art folder is copied before the save and taken away again when the save fails.</summary>
+		public static string Make(string modRoot, string characterId, ICharacterSource source, IPortraitPainter painter = null, string named = null)
 		{
 			modRoot = Path.GetFullPath(modRoot);
 			CharacterDraft original = CharacterFiles.Load(modRoot, characterId, source);
@@ -16,7 +16,7 @@ namespace Lokr.Studio.Characters
 			{
 				return null;
 			}
-			string name = StudioText.Get("character.duplicate.name", ("name", string.IsNullOrWhiteSpace(original.Name.InEnglish) ? characterId : original.Name.InEnglish));
+			string name = !string.IsNullOrWhiteSpace(named) ? named.Trim() : StudioText.Get("character.duplicate.name", ("name", string.IsNullOrWhiteSpace(original.Name.InEnglish) ? characterId : original.Name.InEnglish));
 			Func<string, bool> taken = CharacterFiles.Taken(modRoot, source);
 			string first = name;
 			for (int n = 2; taken(CharacterIds.FromName(name)) && n < 100; n++)

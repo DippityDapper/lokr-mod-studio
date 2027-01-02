@@ -8,7 +8,7 @@ using Lokr.Studio.Characters;
 
 namespace Lokr.Studio.Import
 {
-	/// <summary>The prototype Lab's projects (the archived kit's importer, ported): a character project (LokrCharacterLab/&lt;id&gt;/, or an older Characters/&lt;id&gt;/ folder: character.json, definition/rlheroes.txt, roster.json, localizations/&lt;language&gt;.txt or localization_&lt;language&gt;.txt, rig/, portraits/, sounds/), an ability library (LokrAbilityLab/&lt;library&gt;/ with project.json and a folder per ability: ability.txt, icons/, fx/, projectiles/, localizations/) or an older ability folder (Abilities/&lt;id&gt;/), read as the Lab's loaders read them: each folder's $alias names from its aliases.json, the Lab's generated ids (18 to 20 digits, which no #name can start with) given a leading c everywhere, a summon's bare UnitName a #name, the Lab's leftover #RANGED hit tag #PROJECTILE; then into the older packs' pieces (OldPacks). Encounter, adventure and atlas projects are listed, not taken: Mod Studio makes characters and abilities.</summary>
+	/// <summary>The prototype Lab's projects (the archived kit's importer, ported): a character project (LokrCharacterLab/&lt;id&gt;/, or an older Characters/&lt;id&gt;/ folder: character.json, definition/rlheroes.txt, roster.json, localizations/&lt;language&gt;.txt or localization_&lt;language&gt;.txt, rig/, portraits/, sounds/), an ability library (LokrAbilityLab/&lt;library&gt;/ with project.json and a folder per ability: ability.txt, icons/, fx/, projectiles/, localizations/) or an older ability folder (Abilities/&lt;id&gt;/), read as the Lab's loaders read them: each folder's $alias names from its aliases.json, the Lab's generated ids (18 to 20 digits, which no #name can start with) given a leading c everywhere, a summon's bare UnitName a #name, the Lab's leftover #RANGED hit tag #PROJECTILE; then into the older packs' pieces (OldPacks). Adventure projects become adventures with their maps and quests (LabAdventures), atlas projects atlases (LabAtlases), encounter projects battlefields and encounters (LabEncounters).</summary>
 	public static class LabProjects
 	{
 		private static readonly Regex AliasRef = new Regex(@"\$([A-Za-z][A-Za-z0-9_]*)");
@@ -63,7 +63,7 @@ namespace Lokr.Studio.Import
 			OldPacks.Finish(pack);
 		}
 
-		/// <summary>Adds a Lab project's pieces to a pack (its own, or the older mod's folder holding it); a folder that isn't a project, or a project of a kind Mod Studio doesn't make, a piece unticked with why.</summary>
+		/// <summary>Adds a Lab project's pieces to a pack (its own, or the older mod's folder holding it): a character, an ability library or ability, an adventure, an atlas, an encounter; a folder that isn't a project, or a project of a kind Mod Studio doesn't make, a piece unticked with why.</summary>
 		internal static void Add(ImportPack pack, string folder)
 		{
 			if (!IsProject(folder))
@@ -89,6 +89,15 @@ namespace Lokr.Studio.Import
 					break;
 				case "ability":
 					Ability(pack, folder);
+					break;
+				case "adventure":
+					LabAdventures.Add(pack, folder);
+					break;
+				case "atlas":
+					LabAtlases.Add(pack, folder);
+					break;
+				case "encounter":
+					LabEncounters.Add(pack, folder);
 					break;
 				default:
 					OldPacks.Left(pack, folder, ImportKind.Project, Path.GetFileName(folder), StudioText.Get("import.why.lab_kind", ("kind", kind)));

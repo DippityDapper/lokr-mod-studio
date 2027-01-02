@@ -1,0 +1,242 @@
+{
+  "group": "adventures",
+  "order": 7,
+  "title": "tutorial.markers.title",
+  "summary": "tutorial.markers.summary",
+  "written": "docs/tutorials/66-markers-and-comics.md",
+  "next": "items_loot",
+  "needs": [
+    "quests"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.markers.intro.title",
+      "text": "tutorial.markers.intro.text"
+    },
+    {
+      "id": "adventures",
+      "title": "tutorial.markers.adventures.title",
+      "text": "tutorial.markers.adventures.text",
+      "words": {
+        "adventures": "mod.adventures",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.adventures",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "AdventuresPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "new_marker",
+      "title": "tutorial.markers.new_marker.title",
+      "text": "tutorial.markers.new_marker.text",
+      "words": {
+        "new_marker": "adventures.new_marker",
+        "adventures": "mod.adventures"
+      },
+      "anchor": "adventures.new_marker",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "NewMarkerDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.markers.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "make",
+      "title": "tutorial.markers.make.title",
+      "text": "tutorial.markers.make.text",
+      "words": {
+        "make": "map.new.make",
+        "new_marker": "adventures.new_marker"
+      },
+      "anchor": "marker.new.make",
+      "done": {
+        "event": "marker.made"
+      },
+      "where": "tutorial.markers.where_new",
+      "where_anchors": [
+        "adventures.new_marker",
+        "mod.adventures",
+        "page.back"
+      ],
+      "clear": [
+        "marker.new.name"
+      ]
+    },
+    {
+      "id": "picture",
+      "title": "tutorial.markers.picture.title",
+      "text": "tutorial.markers.picture.text",
+      "words": {
+        "own": "marker.pick_picture",
+        "open": "common.open"
+      },
+      "anchor": "marker.pick_picture",
+      "done": {
+        "event": "marker.changed"
+      },
+      "where": "tutorial.markers.where_screen",
+      "where_anchors": [
+        "adventures.open_marker",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "solved",
+      "title": "tutorial.markers.solved.title",
+      "text": "tutorial.markers.solved.text",
+      "words": {
+        "into": "marker.into",
+        "then": "marker.then",
+        "open": "common.open"
+      },
+      "anchor": "marker.states",
+      "where": "tutorial.markers.where_screen",
+      "where_anchors": [
+        "adventures.open_marker",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "show",
+      "title": "tutorial.markers.show.title",
+      "text": "tutorial.markers.show.text",
+      "words": {
+        "open": "common.open"
+      },
+      "anchor": "marker.show",
+      "done": {
+        "event": "marker.shown"
+      },
+      "show_me": true,
+      "where": "tutorial.markers.where_screen",
+      "where_anchors": [
+        "adventures.open_marker",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.markers.save.title",
+      "text": "tutorial.markers.save.text",
+      "words": {
+        "save": "draft.save",
+        "open": "common.open"
+      },
+      "anchor": "marker.save",
+      "done": {
+        "event": "marker.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.markers.where_screen",
+      "where_anchors": [
+        "adventures.open_marker",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "new_comic",
+      "title": "tutorial.markers.new_comic.title",
+      "text": "tutorial.markers.new_comic.text",
+      "words": {
+        "new_comic": "adventures.new_comic",
+        "make": "map.new.make",
+        "adventures": "mod.adventures"
+      },
+      "anchor": "adventures.new_comic",
+      "done": {
+        "event": "comic.made"
+      },
+      "where": "tutorial.markers.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "pages",
+      "title": "tutorial.markers.pages.title",
+      "text": "tutorial.markers.pages.text",
+      "words": {
+        "add_page": "comic.add_page",
+        "add_panel": "comic.add_panel",
+        "open": "common.open"
+      },
+      "anchor": "comic.add_page",
+      "done": {
+        "event": "comic.changed"
+      },
+      "where": "tutorial.markers.where_comic",
+      "where_anchors": [
+        "adventures.open_comic",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "play",
+      "title": "tutorial.markers.play.title",
+      "text": "tutorial.markers.play.text",
+      "words": {
+        "play": "comic.play",
+        "open": "common.open"
+      },
+      "anchor": "comic.play",
+      "done": {
+        "event": "comic.play"
+      },
+      "show_me": true,
+      "where": "tutorial.markers.where_comic",
+      "where_anchors": [
+        "adventures.open_comic",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save_comic",
+      "title": "tutorial.markers.save_comic.title",
+      "text": "tutorial.markers.save_comic.text",
+      "words": {
+        "save": "draft.save",
+        "open": "common.open"
+      },
+      "anchor": "comic.save",
+      "done": {
+        "event": "comic.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.markers.where_comic",
+      "where_anchors": [
+        "adventures.open_comic",
+        "mod.adventures",
+        "page.back"
+      ]
+    }
+  ]
+}

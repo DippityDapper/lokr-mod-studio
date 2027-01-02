@@ -1,0 +1,250 @@
+{
+  "group": "adventures",
+  "order": 6,
+  "title": "tutorial.quests.title",
+  "summary": "tutorial.quests.summary",
+  "written": "docs/tutorials/63-quests-of-your-own.md",
+  "next": "markers_comics",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.quests.intro.title",
+      "text": "tutorial.quests.intro.text"
+    },
+    {
+      "id": "adventures",
+      "title": "tutorial.quests.adventures.title",
+      "text": "tutorial.quests.adventures.text",
+      "words": {
+        "adventures": "mod.adventures",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.adventures",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "AdventuresPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "new_quest",
+      "title": "tutorial.quests.new_quest.title",
+      "text": "tutorial.quests.new_quest.text",
+      "words": {
+        "new_quest": "adventures.new_quest",
+        "adventures": "mod.adventures"
+      },
+      "anchor": "adventures.new_quest",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "NewQuestDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.quests.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "make",
+      "title": "tutorial.quests.make.title",
+      "text": "tutorial.quests.make.text",
+      "words": {
+        "empty": "quest.new.empty",
+        "make": "quest.new.make",
+        "new_quest": "adventures.new_quest"
+      },
+      "anchor": "quest.new.make",
+      "done": {
+        "event": "quest.made"
+      },
+      "where": "tutorial.quests.where_new",
+      "where_anchors": [
+        "adventures.new_quest",
+        "mod.adventures",
+        "page.back"
+      ],
+      "clear": [
+        "quest.new.empty",
+        "quest.new.name"
+      ]
+    },
+    {
+      "id": "fight",
+      "title": "tutorial.quests.fight.title",
+      "text": "tutorial.quests.fight.text",
+      "words": {
+        "map": "quest.section.map",
+        "open": "common.open"
+      },
+      "anchor": "quest.add_fight",
+      "done": {
+        "event": "quest.fight_added"
+      },
+      "where": "tutorial.quests.where_screen",
+      "where_anchors": [
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "dialog",
+      "title": "tutorial.quests.dialog.title",
+      "text": "tutorial.quests.dialog.text",
+      "words": {
+        "dialogs": "quest.section.dialogs",
+        "add": "quest.dialogs.add"
+      },
+      "anchor": "quest.add_dialog",
+      "done": {
+        "event": "quest.dialog_added"
+      },
+      "show_me": true,
+      "where": "tutorial.quests.where_dialogs",
+      "where_anchors": [
+        "quest.section.dialogs",
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "line",
+      "title": "tutorial.quests.line.title",
+      "text": "tutorial.quests.line.text",
+      "words": {
+        "picture": "quest.node.picture_game",
+        "own": "quest.node.picture_own"
+      },
+      "anchor": "quest.text",
+      "where": "tutorial.quests.where_node",
+      "where_anchors": [
+        "quest.graph",
+        "quest.section.dialogs",
+        "adventures.open_quest",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "reply",
+      "title": "tutorial.quests.reply.title",
+      "text": "tutorial.quests.reply.text",
+      "words": {
+        "reply": "quest.kind.reply",
+        "yes": "quest.yes"
+      },
+      "anchor": "quest.add_reply",
+      "done": {
+        "event": "quest.node_added"
+      },
+      "show_me": true,
+      "where": "tutorial.quests.where_node",
+      "where_anchors": [
+        "quest.graph",
+        "quest.section.dialogs",
+        "adventures.open_quest",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "rewards",
+      "title": "tutorial.quests.rewards.title",
+      "text": "tutorial.quests.rewards.text",
+      "words": {
+        "rewards": "quest.section.rewards",
+        "add_list": "quest.rewards.add_list",
+        "gold": "quest.reward.gold",
+        "open": "common.open"
+      },
+      "anchor": "quest.add_list",
+      "done": {
+        "event": "quest.reward_added"
+      },
+      "where": "tutorial.quests.where_screen",
+      "where_anchors": [
+        "quest.section.rewards",
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "steps",
+      "title": "tutorial.quests.steps.title",
+      "text": "tutorial.quests.steps.text",
+      "words": {
+        "steps": "quest.section.steps",
+        "rewards": "quest.step.rewards",
+        "open": "common.open"
+      },
+      "anchor": "quest.steps",
+      "done": {
+        "event": "quest.step_added"
+      },
+      "where": "tutorial.quests.where_screen",
+      "where_anchors": [
+        "quest.section.steps",
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "play",
+      "title": "tutorial.quests.play.title",
+      "text": "tutorial.quests.play.text",
+      "words": {
+        "play": "quest.side.play_button",
+        "open": "common.open"
+      },
+      "anchor": "quest.play",
+      "done": {
+        "event": "quest.played"
+      },
+      "show_me": true,
+      "where": "tutorial.quests.where_screen",
+      "where_anchors": [
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.quests.save.title",
+      "text": "tutorial.quests.save.text",
+      "words": {
+        "save": "quest.save",
+        "open": "common.open"
+      },
+      "anchor": "quest.save",
+      "done": {
+        "event": "quest.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.quests.where_screen",
+      "where_anchors": [
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    }
+  ]
+}

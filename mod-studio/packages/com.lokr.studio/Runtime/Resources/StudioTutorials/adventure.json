@@ -1,0 +1,233 @@
+{
+  "group": "adventures",
+  "order": 2,
+  "title": "tutorial.adventure.title",
+  "summary": "tutorial.adventure.summary",
+  "written": "docs/tutorials/60-an-adventure-of-your-own.md",
+  "next": "map",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.adventure.intro.title",
+      "text": "tutorial.adventure.intro.text"
+    },
+    {
+      "id": "adventures",
+      "title": "tutorial.adventure.adventures.title",
+      "text": "tutorial.adventure.adventures.text",
+      "words": {
+        "adventures": "mod.adventures",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.adventures",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "AdventuresPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "new_adventure",
+      "title": "tutorial.adventure.new_adventure.title",
+      "text": "tutorial.adventure.new_adventure.text",
+      "words": {
+        "new_adventure": "adventures.new_adventure"
+      },
+      "anchor": "adventures.new_adventure",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "NewAdventureDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.adventure.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "make",
+      "title": "tutorial.adventure.make.title",
+      "text": "tutorial.adventure.make.text",
+      "words": {
+        "from_game": "adventure.new.from_game",
+        "make": "adventure.new.make"
+      },
+      "anchor": "adventure.new.make",
+      "done": {
+        "event": "adventure.made",
+        "with": {
+          "from": "game"
+        }
+      },
+      "where": "tutorial.adventure.where_new",
+      "where_anchors": [
+        "adventures.new_adventure",
+        "mod.adventures",
+        "page.back"
+      ],
+      "clear": [
+        "adventure.new.from_game",
+        "adventure.new.name"
+      ]
+    },
+    {
+      "id": "pictures",
+      "title": "tutorial.adventure.pictures.title",
+      "text": "tutorial.adventure.pictures.text",
+      "copy": "docs/tutorials/art/adventure-pictures",
+      "words": {
+        "picture": "adventure.picture.pick",
+        "save": "adventure.save"
+      },
+      "anchor": "adventure.picture.brief",
+      "done": {
+        "event": "adventure.picture_given"
+      },
+      "where": "tutorial.adventure.where_screen",
+      "where_anchors": [
+        "adventures.open_adventure",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "group",
+      "title": "tutorial.adventure.group.title",
+      "text": "tutorial.adventure.group.text",
+      "words": {
+        "groups": "adventure.section.groups",
+        "make": "adventure.groups.make"
+      },
+      "anchor": "adventure.group_make",
+      "done": {
+        "event": "adventure.group_made"
+      },
+      "where": "tutorial.adventure.where_groups",
+      "where_anchors": [
+        "adventure.section.groups",
+        "adventures.open_adventure",
+        "mod.adventures"
+      ],
+      "clear": [
+        "adventure.group_name"
+      ]
+    },
+    {
+      "id": "quests",
+      "title": "tutorial.adventure.quests.title",
+      "text": "tutorial.adventure.quests.text",
+      "words": {
+        "add": "adventure.groups.add",
+        "add_one": "quests.add",
+        "close": "common.close"
+      },
+      "anchor": "adventure.group_add",
+      "done": {
+        "event": "adventure.group_quest_added"
+      },
+      "show_me": true,
+      "where": "tutorial.adventure.where_group",
+      "where_anchors": [
+        "adventure.group_open",
+        "adventure.section.groups",
+        "adventures.open_adventure"
+      ]
+    },
+    {
+      "id": "forced",
+      "title": "tutorial.adventure.forced.title",
+      "text": "tutorial.adventure.forced.text",
+      "words": {
+        "nodes": "adventure.section.nodes",
+        "pick": "adventure.pick",
+        "use": "common.use"
+      },
+      "anchor": "adventure.node_forced",
+      "done": {
+        "event": "adventure.node_forced"
+      },
+      "where": "tutorial.adventure.where_node",
+      "where_anchors": [
+        "adventure.node_open",
+        "adventure.section.nodes",
+        "adventures.open_adventure"
+      ]
+    },
+    {
+      "id": "preview",
+      "title": "tutorial.adventure.preview.title",
+      "text": "tutorial.adventure.preview.text",
+      "words": {
+        "preview": "adventure.side.preview_button"
+      },
+      "anchor": "adventure.preview",
+      "done": {
+        "event": "adventure.previewed"
+      },
+      "show_me": true,
+      "where": "tutorial.adventure.where_screen",
+      "where_anchors": [
+        "adventures.open_adventure",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "play",
+      "title": "tutorial.adventure.play.title",
+      "text": "tutorial.adventure.play.text",
+      "words": {
+        "play": "adventure.side.play_button"
+      },
+      "anchor": "adventure.play",
+      "done": {
+        "event": "adventure.played"
+      },
+      "show_me": true,
+      "where": "tutorial.adventure.where_screen",
+      "where_anchors": [
+        "adventures.open_adventure",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.adventure.save.title",
+      "text": "tutorial.adventure.save.text",
+      "words": {
+        "save": "adventure.save"
+      },
+      "anchor": "adventure.save",
+      "done": {
+        "event": "adventure.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.adventure.where_screen",
+      "where_anchors": [
+        "adventures.open_adventure",
+        "mod.adventures",
+        "page.back"
+      ],
+      "clear": [
+        "adventure.checks"
+      ]
+    }
+  ]
+}

@@ -1,11 +1,12 @@
-# The link to Mod Studio: protocol reference (protocol 4)
+# The link to Mod Studio: protocol reference (protocol 7)
 
 The game's side of the link between the moddable game and Mod Studio (`mod-studio/`, which mirrors this page in
 its `docs/link.md`). Code: `ExportedProject/Assets/Scripts/Ironhide.Legends/Ironhide/Legends/Services/Diagnostics/`
 (`StudioLink.cs` the connection, `StudioLinkProtocol.cs` what every part shares, `StudioLinkRequests.cs` the
 dispatch and the first requests, `StudioLinkPlaytest.cs`, `StudioLinkControls.cs`, `StudioLinkShow.cs`,
 `StudioLinkRun.cs` (and `StudioLinkRun.Tavern.cs`) with `StudioProfiles.cs`, `StudioLinkControls.Level.cs`, `StudioLinkHooks.cs`, `StudioLinkCommands.cs`, `StudioLinkState.cs`, `StudioLinkContext*.cs`,
-`StudioLinkActions.cs`;
+`StudioLinkActions.cs`, `StudioLinkAdventures.cs`, `StudioLinkRunEvents.cs` (protocol 5), `StudioLinkMapSteps.cs`
+(protocol 6) and `StudioLinkFightSteps.cs` (protocol 7);
 live changes in `Model/Content/LiveReload.cs`, `LiveRefresh.cs`). How developer mode, live reload and test profiles
 behave for the player: `docs/linux.md`.
 
@@ -40,8 +41,11 @@ behave for the player: `docs/linux.md`.
   a click); `show`, `aim` and `answer` while scenes change (`show unitDetails` also while the turn order moves,
   `show` and `answer` while the atlas's unlock reveal is coming); `goto`, `profile use`/`game` and `snapshot restore`
   while scenes change, a switch waits or the title settles; `goto node`, `run`, `unlock`, `snapshot take` and
-  `cinematic play` on the map until it waits for the player; `cinematic skip` while the unlock reveal is coming or a
-  book opens; `fightcontrol` `win`, `lose`, `beatEnemies`, `nextRoom`, `step` and `aiPlaysPlayer` on while the game's
+  `cinematic play` on the map until it waits for the player; `mapStep` (protocol 6) while scenes change and on the map
+  until it waits for the player's next node with nothing playing (so a second step waits for the first); `fightStep`
+  (protocol 7) while scenes change and in a fight going on until it waits for the player with nothing playing (so a
+  second step waits for the first); `map`, `assign` and `check` while scenes change;
+  `cinematic skip` while the unlock reveal is coming or a book opens; `fightcontrol` `win`, `lose`, `beatEnemies`, `nextRoom`, `step` and `aiPlaysPlayer` on while the game's
   options menu over the fight is opening or closing; nothing while a profile switch waits for its scene to go. The rest at once.
 - **The context comes first**: when a request changed the context, the game sends the new context right before the
   request's answer, so the program's context is the one the request left when the answer comes.
@@ -74,7 +78,45 @@ behave for the player: `docs/linux.md`.
 
 ## Versions
 
-`hello` answers `"protocol": 4` (since 2026-12-28). What 4 added to 3 (Mod Studio's E5: the Hooks page's panels,
+`hello` answers `"protocol": 7` (since 2027-01-01). What 7 added to 6 (Part L's L2: a fight's steps):
+
+- the `fightStep` request (one encounter step played in the running test fight by the game's own binding, Mod
+  Studio's Try this step in the game for a fight) and the event `fightStepDone` once it has played; `fightBusy`
+  (and `needsStep`, `badStep`, `notInFight`, `notTestFight`, `fightNotGoingOn` as the other requests give them).
+- the test fight's end panel (2027-01-01, a tester's test fight that seemed frozen once over: "Test fights" below),
+  the context's `testFightEnd` layer while it shows and the `testFightEnd` event once it is pressed. Nothing to send:
+  a Mod Studio of protocol 6 ignores the event, names the layer "something else", and its `leave` and `restartFight`
+  work as before.
+
+A game of protocol 6 answers `fightStep` `unknownRequest`; Mod Studio of protocol 7 doesn't send it to it
+(`GameLink.Needs`) and answers `oldGame` itself. A Mod Studio of protocol 6 never sends it, and a game of protocol 7
+answers everything it does send as before (`StudioLinkFightStepsPlayTests.AnOlderModStudioIsAnsweredAsBefore`).
+
+What 6 added to 5 (Part K's K4: the map's steps and scenery):
+
+- the `mapStep` request (one quest step played on the running map by the game's own parser, Mod Studio's Try this
+  step in the game) and the event `mapStepDone` once it has played; `needsStep`, `badStep`, `needsQuest`;
+- `show` `scenery` (a piece of the map's scenery shown, hidden, played or switched to a look, not kept with the run);
+  `unknownScenery`, `unknownState`.
+
+A game of protocol 5 answers `mapStep` `unknownRequest` and `show scenery` `unknownWhat`; Mod Studio of protocol 6
+doesn't send them to it (`GameLink.Needs`) and answers `oldGame` itself. A Mod Studio of protocol 5 never sends them,
+and a game of protocol 6 answers everything it does send as before.
+
+What 5 added to 4 (Part J's J2: adventures, maps and atlases):
+
+- `show` `atlas` (an atlas's page shown; `unknownAtlas`) and the context's atlas `page` and `pages`;
+- the `map` request (the run's map as laid out), the `assign` request (a seed's quest layout without playing) and the
+  `check` request (the game's checks of an adventure, atlas, quest or map); `noProfile`, `unknownMap`;
+- `unlock`'s `won` (an adventure noted won) and `seen` (an unlock's reveal to show again), answered with `won` and `seen`
+  (with no `on`, the unlock left as it is);
+- the events `runStarted`, `nodeReached` and `runEnded`;
+- `reload`'s and `apply`'s `atRest` (the atlas drawn once at rest) and the `refreshed` event's `later` (that redraw done).
+
+A game of protocol 4 answers the new requests `unknownRequest` (`show atlas` `unknownWhat`) and ignores `won` and
+`seen`; Mod Studio of protocol 5 doesn't send them to it and answers `oldGame` itself.
+
+What 4 added to 3 (Mod Studio's E5: the Hooks page's panels,
 commands and keys, the Game panel's commands):
 
 - the `commands` request (every panel, its sections and rows, every command with its parameters, every key, and the
@@ -152,10 +194,24 @@ the exception is in the player log).
 
 | type | fields | answer (ok) | refused |
 |---|---|---|---|
-| `hello` | `program`, `version`, `protocol` (the program's), `instance` (the same for one program's every connection: Mod Studio makes one for each link it runs; the game knows the same program coming back by it), `pid` (its process, for the log) | `game` (`moddable` or `steam`), `protocol` (3), `version` (the game's), `contentApi`, `modsFolder`, `port`, `state`, `context` | `taken` (`program`, `version`: a newcomer while another program has the game, see Connection) |
+| `hello` | `program`, `version`, `protocol` (the program's), `instance` (the same for one program's every connection: Mod Studio makes one for each link it runs; the game knows the same program coming back by it), `pid` (its process, for the log) | `game` (`moddable` or `steam`), `protocol` (7), `version` (the game's), `contentApi`, `modsFolder`, `port`, `state`, `context` | `taken` (`program`, `version`: a newcomer while another program has the game, see Connection) |
 | `where` | | `state`, `context` | |
 | `reload` | `mod` (a mod folder; none: every mod), `files` (paths in it; none: all of it) | `place` (`title`, `fight`, `run`), `fightAgain`, `notLoaded` (mod ids), `refreshed`, `nextTime`, `problems` (as `apply`) | `busy` |
-| `apply` | `mod` (the mod's folder name), `files` ({path: whole text}, laid over the mod's files in memory only), `touched` (paths rewritten on disk: read again), `removed` (paths treated as gone) | as `reload`: `refreshed` {`fight`: unit ids, `roster`: hero ids, `party`: unit ids, `screens`: names}, `nextTime` [{`what`, `why`: a nextTime code}], `problems` (as the event) | `busy`, `needsMod`, `unknownMod` (`mod`, `modsFolder`), `outsideMod` (`mod`, `path`) |
+| `apply` | `mod` (the mod's folder name), `files` ({path: whole text}, laid over the mod's files in memory only), `touched` (paths rewritten on disk: read again), `removed` (paths treated as gone) | as `reload`: `refreshed` {`fight`: unit ids, `roster`: hero ids, `party`: unit ids, `screens`: names}, `atRest` (screens drawn again only once at rest: `atlas`, told later by a `refreshed` with `later`), `nextTime` [{`what`, `why`: a nextTime code}], `problems` (as the event) | `busy`, `needsMod`, `unknownMod` (`mod`, `modsFolder`), `outsideMod` (`mod`, `path`) |
+
+What `reload` and `apply` read again, and when (2026-12-31). Units, abilities, text and pictures show at once
+wherever the game is (`refreshed`). What a run reads when it starts (adventures, atlases, quests, quest assigners,
+items, loot tables, map modifiers) depends on whether a run is going on:
+- **During a run** (on the map, in a fight, or a run left at the atlas to go on later) the run keeps what it started
+  with; the answer lists those files in `nextTime` as `runStarted`. The next run reads them before it starts: the
+  atlas's brief, `goto adventure` and `tavern` (`MetagameManager.ForNewRun`).
+- **With no run going on** (the atlas; the title reads everything again anyway) they are read again at once, the save
+  kept: wins, unlocks seen, achievements, the roster, the difficulty picked (`MetagameManager.ReadContentAgain`).
+  The atlas is drawn again in place, on the page shown with the camera where it is (`AtlasPages.Refresh`), and
+  `refreshed.screens` has `atlas`. While the atlas isn't at rest (its unlock reveal, a window, the options or a dialog
+  open, a polaroid unlocking, the camera moving to one) it waits, `screens` lacks `atlas`, `atRest` has it, and it is
+  drawn once at rest, told then by a `refreshed` event with `later` true and only `atlas` in its screens.
+- `goto atlas` with no run going on reads them again too; `goto title` reads everything again, as before.
 
 ### Test fights (`StudioLinkPlaytest`, `StudioLinkRequests`)
 
@@ -178,7 +234,19 @@ No achievement or leaderboard score moves during a test fight, the profile's or 
 nowhere), on any profile; on a test profile only the profile's own achievements move (its saves are its own, so
 `unlock achievement` and a run played there test them), the platform (Steam's achievements and leaderboards) never
 told. A test fight stays on its battlefield once its end is decided and its victory or defeat sign pressed (no HUD:
-the fight is over); `leave` takes it back to the title from there, as from any moment of it.
+the fight is over); `leave` takes it back to the title from there, as from any moment of it. Since 2027-01-01 the game
+then shows its own **end panel** over it (`UITestFightEnd`, `StudioTestFightEnd`; never for a fight Mod Studio didn't
+start): the result in words (Victory; Defeat with the party's units that fell), **Restart** and **Exit**. Restart plays
+the last play test again from its first room with the same rooms, party, levels and picks and a **new seed** (it
+becomes the play test `fightcontrol restartFight` plays again; `restartFight` itself keeps the seed). Exit leaves behind
+the loading screen for the **atlas** when a save slot was loaded before the test fight (it started anywhere but the
+title) on the player's own profile and its tutorial is done, else for the **title**; from a test profile it goes back to
+the player's own profile and its title (as `profile game`), the test profile left as it was saved. Saving stays off
+until the fight's scene is gone, then the test fight ends, saving back, and the save is read again from disk, so the
+test fight changes nothing. Enter presses the button selected (Restart first), Esc or the pad's B exits, the arrows
+or the pad move between them; the game reads no Escape under it (its options menu doesn't open). The developer line
+says `TEST FIGHT OVER (defeat): Restart or Exit`. What the player pressed is told by the `testFightEnd` event; while
+the panel shows the context has its `testFightEnd` layer (`TestFightEndPlayTests`, `StudioTestFightEndTests`).
 `quickStart` (true): the fight's opening cinematic is skipped as the player's skip does and the game runs at 8x
 (`StudioLinkQuickStart.QuickSpeed`, 4x until 2026-12-24) from the fight scene's start, so what comes before the cinematic,
 the rest of it once its skip ends (the battle banner) and the fight's first steps are quick too (the skip's own faster
@@ -224,7 +292,7 @@ empty stage in its last frames).
 
 | type | fields | answer (ok) | refused |
 |---|---|---|---|
-| `show` | `what`: `rosterHero` (`hero`; the roster opened from the atlas first), `adventureBrief` (`adventure`; its atlas page and polaroid shown), `heroDetails` (`hero`: a party hero's roster id, unit id or archetype; on the map), `node` (`node`; the map's camera on it), `unitDetails` (`unit`), `options` (protocol 3: the options window where the game is, as its options button opens it: the title's settings, the pause menu on the atlas, the map or in a fight; `tab` `mods` its Mods tab, at `mod`'s settings when given), `panel` (protocol 4: a panel of the hooks, `panel` its id, dropped down as its key opens it, the panel showing replaced; `search` fills its search box, as typing it does) | `what` and its field (`hero` the roster id or unique id found; options: `tab`, `where`: `title`, `atlas`, `map`, `fight`; panel: `panel`, `search`, `rows`: the words of the rows it draws, at most 40) | `notOnAtlas` (`place`), `notOnMap` (`place`), `notInFight` (`place`), `fightNotGoingOn` (`place`, `result`), `unknownWhat` (`what`), `unknownHero` (`hero`), `unknownAdventure` (`adventure`), `locked` (`adventure`), `runInProgress` (`adventure`, `run`), `notInParty` (`hero`), `unknownNode` (`node`), `unknownUnit` (`unit`), `cantReach` (`hero`, or none), `waitsForClick` (`layer`: the atlas's `unlock` reveal or a `modal` message), `busy`, `mapBusy`; options: `unknownTab` (`tab`), `noOptions` (`place`); panel: `unknownPanel` (`panel`) |
+| `show` | `what`: `rosterHero` (`hero`; the roster opened from the atlas first), `adventureBrief` (`adventure`; its atlas page and polaroid shown), `heroDetails` (`hero`: a party hero's roster id, unit id or archetype; on the map), `node` (`node`; the map's camera on it), `unitDetails` (`unit`), `options` (protocol 3: the options window where the game is, as its options button opens it: the title's settings, the pause menu on the atlas, the map or in a fight; `tab` `mods` its Mods tab, at `mod`'s settings when given), `panel` (protocol 4: a panel of the hooks, `panel` its id, dropped down as its key opens it, the panel showing replaced; `search` fills its search box, as typing it does), `atlas` (protocol 5: `atlas` an atlas's id; its page shown as the atlas's arrows show it: the camera kept in the page's box, its polaroids' states played, its music), `scenery` (protocol 6: `scenery` a piece's id, its map.json's or one a spawn step gave; `do`: `show`, `hide`, `play` (its look again from its start) or `state` with `state` the look's name; done as the quest's scenery step does it, on the map shown, the run's kept state untouched: a `mapStep` scenery step keeps it) | `what` and its field (`hero` the roster id or unique id found; options: `tab`, `where`: `title`, `atlas`, `map`, `fight`; panel: `panel`, `search`, `rows`: the words of the rows it draws, at most 40; atlas: `page` the atlas shown, `pages` every page's atlas in the arrows' order; scenery: `do`, `shown`, `state` (its look now), `states` (its looks)) | `notOnAtlas` (`place`), `notOnMap` (`place`), `notInFight` (`place`), `fightNotGoingOn` (`place`, `result`), `unknownWhat` (`what`), `unknownHero` (`hero`), `unknownAdventure` (`adventure`), `locked` (`adventure`), `runInProgress` (`adventure`, `run`), `notInParty` (`hero`), `unknownNode` (`node`), `unknownUnit` (`unit`), `cantReach` (`hero`, or none), `waitsForClick` (`layer`: the atlas's `unlock` reveal or a `modal` message), `busy`, `mapBusy`; options: `unknownTab` (`tab`), `noOptions` (`place`); panel: `unknownPanel` (`panel`); atlas: `unknownAtlas` (`atlas`, `pages`: no page of that id, or an atlas with no polaroids, which isn't shown), `busy` (an unlock playing on the page shown); scenery: `unknownScenery` (`scenery`, `pieces`: the map's), `unknownDo` (`do`), `unknownState` (`scenery`, `state`, `states`) |
 | `aim` | `ability` (none: the one chosen now), `unit` or `hex` (a unit, for an ability aimed at hexes such as an area heal: the hex it stands on, the caster's own too), `cast` (true: confirm it as a second click) | `ability`, `caster` (runtime id), `unit` and/or `hex` aimed at, `chance`, `wouldHit` [runtime ids], `cast` | `notInFight`, `fightNotGoingOn`, `notPlayersTurn` (`turn`: whose turn, 0 for no one's), `unknownAbility` (`ability`, `unit`), `cantUse` (`ability`, `unit`, `cooldown`), `unknownUnit` (`unit`), `badHex` (`hex`), `unknownHex` (`hex`), `needsTarget`, `ownHex` (`ability`, `unit`, `hex`), `cantReach` (`ability`, `unit` or `hex`); refused after the ability was chosen, it is left armed afresh (as chosen again in the skill bar), nothing half aimed |
 | `answer` | `choice` (a reply's index, -1 the continue: a book's continue, else its only reply; on the atlas -1 closes the unlock reveal) | `choice`, `answers` (replies shown), `replies` (as the dialog layer's, before the choice; given with a refusal too), `dialog`, `ended`, `node` (the dialog's node now); the reveal: `closed` (`unlock`), `ended` | `needsChoice`, `noDialog`, `unknownAnswer` (`choice`, `answers`, `continue`), `notEnabled` (`choice`), `busy` |
 
@@ -247,13 +315,62 @@ with `busy` while scenes change, `inFight` in a fight and `mapBusy` on a map tha
 | type | fields | answer (ok) | refused |
 |---|---|---|---|
 | `profile` | `do`: `list`; `use` (`kind`: `throwaway`, wiped each use, or `saved` with `name`, made if new; opens its atlas); `game` (back to the player's own profile, read from disk; opens the title); `delete` (`name`); `copy` (`from`: a test profile, or `game` with `slot` 1 to 3 or 0 for the last played, only read; `name`) | `active` {`kind`, `name`}; `profiles` [{`name`, `kind`, `lastUsed`}] (list); `fresh` (use); `changed` (game) | `busy`, `inTestFight`, `unknownKind` (`kind`), `badName` (`name`), `unknownProfile` (`name`), `profileInUse` (`name`), `profileExists` (`name`), `cantWrite` (`folder`, `folders`: use, delete, copy), `unknownDo` (`do`) |
-| `goto` | `where`: `title`, `atlas` (its tutorial done), `adventure` (`adventure`, `seed`, `difficulty`, `party` [hero ids]: a new seeded run), `node` (`node`: the party put there, its quest played from its arrival) | `adventure`, `seed`, `difficulty`, `party` (adventure); `node` (node) | `busy`, `unknownAdventure` (`adventure`), `unknownDifficulty` (`difficulty`), `unknownHero` (`hero`), `notOnMap`, `mapBusy`, `unknownNode` (`node`), `unknownWhere` (`where`) |
+| `goto` | `where`: `title`, `atlas` (its tutorial done; the content read again when it changed and no run is going on), `adventure` (`adventure`, `seed`, `difficulty`, `party` [hero ids]: a new seeded run, on the content as it is then), `node` (`node`: the party put there, its quest played from its arrival) | `adventure`, `seed`, `difficulty`, `party` (adventure); `node` (node) | `busy`, `unknownAdventure` (`adventure`), `unknownDifficulty` (`difficulty`), `unknownHero` (`hero`), `notOnMap`, `mapBusy`, `unknownNode` (`node`), `unknownWhere` (`where`) |
 | `tavern` | `hero` (the hero to meet: its roster id, or a unit id of it), `seed`, `party` [hero ids] (none: the roster's party without the hero, else the roster's first other hero), `quest` (default `TavernNew`, the forest's tavern), `adventure` (default `forest`) | `hero` (its roster id), `quest`, `adventure`, `seed`, `party`, `offer` (`own`: its roster entry's recruit offer; `trial`: one made for this test, at no cost) | `busy`, `inTestFight`, `needsHero`, `unknownHero` (`hero`), `unknownQuest` (`quest`), `unknownAdventure` (`adventure`), `heroInParty` (`hero`), `badParty` (`count`, `most`) |
 | `run` | `do`: `setGold`, `setGems`, `setFood`, `setFame` (`value` 0 or more), `addItem`, `removeItem` (`item`, `value` how many, default 1), `setLevel` (`hero`, `level`, `picks` from level 2 as an array, or by level from 1 as an object), `addXp` (`value`; `hero`: a roster hero's, else the run's), `setParty` (`party` [hero ids], 1 to 3), `recruit` (`hero`, `level`, `picks`) | `run` (as the context's), `saved` (false while a map window holds the flow: the game's own next save takes it) | `noRun`, `badValue` (`value`), `unknownItem` (`item`), `inventoryFull` (`item`), `notInParty` (`hero`), `badLevel` (`level`), `unknownPick` (`level`), `unknownHero` (`hero`), `badParty` (`count`, `most`), `partyFull` (`hero`), `mapBusy`, `unknownDo` (`do`) |
-| `unlock` | `what`: `hero`, `adventure` (its gates won too), `achievement`, and the thing under its kind's name (`"hero": "..."`); `on` (default true; false undoes it) | `what` and its field, `unlocked`, `saved` | `unknownHero` (`hero`), `unknownAdventure` (`adventure`), `unknownAchievement` (`achievement`), `unknownWhat` (`what`) |
+| `unlock` | `what`: `hero`, `adventure` (its gates won too), `achievement`, and the thing under its kind's name (`"hero": "..."`); `on` (default true; false undoes it; protocol 5: a request with `won` or `seen` and no `on` leaves the unlock as it is, so `seen` false on a locked adventure does nothing); protocol 5: `won` (an adventure: true notes it won as a real win records it, `RunEnd.RecordWin`: its victory achievements progressed for the profile's difficulty, so what they unlock and the polaroids it gates unlock; false clears the win and its victory achievements), `seen` (a hero or an adventure: false marks its unlock not seen, so the atlas's unlock reveal shows it again the next time the atlas opens, `goto atlas`; an adventure only shows there when something gated it: an unlock achievement or a polaroid's `unlockedBy`; true marks it seen) | `what` and its field, `unlocked`, `saved`; an adventure's `won` and `seen`, a hero's `seen` (protocol 5) | `unknownHero` (`hero`), `unknownAdventure` (`adventure`), `unknownAchievement` (`achievement`), `unknownWhat` (`what`) |
 | `snapshot` | `do`: `take`, `restore` (`name`; restore opens the map with a run in progress, else the atlas), `list` | `name`, `saved` (take); `name`, `hasRun` (restore); `snapshots` [{`name`, `taken`}] (list) | `badName` (`name`), `nothingSaved`, `unknownSnapshot` (`name`), `cantWrite` (`folder`, `folders`: take, restore), `busy`, `unknownDo` (`do`) |
 | `cinematic` | `do`: `skip` (gives the click the game waits for: "Waiting for a click" below), `play` (`quest`: its cinematics on the node the party is on) | `skipped` (`unlock`, `comic`, `rewards`, `dialog` with its `dialog` and `through`, or `fight`); `quest` (play) | `nothingToSkip`, `needsAnswer` (`dialog`, `answers`, `replies`), `notOnMap`, `mapBusy`, `unknownQuest` (`quest`), `unknownDo` (`do`) |
 | `screenshot` | `width`, `height` (64 to 4096; default 1600x900) | `file` (absolute path of the PNG, in `StudioScreenshots/`, the last 20 kept), `width`, `height` | `badSize` (`width`, `height`) |
+
+### Adventures, maps and atlases (`StudioLinkAdventures`, protocol 5)
+
+Each only reads: the game's own profile is fine, nothing is saved, played or started; each waits while scenes change.
+The game's own code does the work, the same code Mod Studio can call in-process (it links the game's assemblies):
+`QuestLayout.Assign` (`Model/Metagame/Map/Assigners/QuestLayout.cs`: the plain form takes an adventure's assigner
+entry, its map's node ids and the quests, needing no metagame or scene; the other reads the content the game has loaded)
+and `AdventureContentCheck` (`Model/Metagame/AdventureContentCheck*.cs`: `CheckAdventure`, `CheckAtlas`, `CheckQuest`,
+`CheckMap` on the loaded content, and `CheckAtlas` also on atlases given as data, an unsaved edit's, with no metagame;
+the editor's `ContentCheck` runs them before its headless plays, which stay the editor's).
+
+| type | fields | answer (ok) | refused |
+|---|---|---|---|
+| `map` | `points` (true: each road's path) | the run in progress's map as laid out, wherever the game is (the map scene's own map there, else the run's map built as the map scene builds it): `adventure`, `map` (its map's name), `seed`, `start`, `boss` (nodes), `party` (the node the party is on); `nodes` [{`node`, `stop` (an in-between stop on a road), `position` [x, y] (from the map's root, as map.json gives them), `quest`, `kind` (its quest's node flag), `group` (the quest group the node draws from), `why` (below; a run keeps no reasons, so read from the adventure's entry: `forced`, `group`, `extra`, `default`, `unlisted`, or `other`: a quest put there another way, a tavern's, a replaced quest, an emergent event), `visited`, `resolved`, `revealed`}] in the map's order; `roads` [{`from`, `to`, `points` [[x, y]] when asked}] (each part between two neighbours) | `noRun` (no run in progress, or its map not laid out yet: it is once the map shows), `unknownMap` (`map`) |
+| `assign` | `adventure`, `seed` (a whole number; none: a new one) | the adventure's quest layout for that seed without playing it: its entry in the root assigner and its map read now, the metagame's quests, the draw a new run's map makes (`MapQuestAssignerPerNodeList.Draw`) with randomness of its own seeded as a new run's is, so `goto adventure` with the seed lays out the same quests; the run in progress untouched. `adventure`, `seed`, `map`, `nodes` [{`node`, `quest`, `why`, `group`, `kind`, `because`, `order`}] in the map's order, `globalQuests` | `noProfile` (`place`), `badSeed` (`seed`), `unknownAdventure` (`adventure`: no quest assigner has it), `unknownMap` (`map`) |
+| `check` | `what`: `adventure`, `atlas`, `quest`, `map`, and its id under that name | the game's checks of it on the content as loaded (the mods and `apply`'s unsaved files laid over them), playing nothing: an adventure's entry (achievements, tutorial party) and quest assigner (its map, nodes not on the map, quest groups, every quest named); an atlas's file, polaroids, unlocks and loops, images, music and positions; a quest's encounters and the assigners offering it; a map's build (a mod's map.json problems as the game reported them), its graph and the adventures using it. `what` and its field, `report` {`subject`, `ok` (no errors), `errors`, `warnings`, `findings` [{`severity` (`error`, `warning`, `info`), `check`, `message`}]}; a thing that doesn't exist is the report's first error, not a refusal | `noProfile` (`place`), `unknownWhat` (`what`) |
+
+`why` (`assign`, from the draw itself, `RoadAssignerLogger.RoadQuestAssignedLog`): `forced` (the node's `forcedQuest`),
+`group` (drawn from its quest group: its own `questGroup`, else the adventure's `defaultQuestGroup`; `group` names it),
+`extra` (drawn from the node's own `quests`), `default` (none of those left: the adventure's `defaultQuest`; `because`:
+`empty` its group and quests name none, `used` each is on the map already (a quest goes on a map once; `order` is the
+draw's shuffled order, earlier nodes taking theirs first), `limit` each is over one of the adventure's `limits`, `kind`
+none is of the category the map generation gave the node), `unlisted` (a node the assigner doesn't name: the default
+quest). `kind` is the node's generated kind (`C` combat, `N` narrative, `SS` store, `ST` treasure, `SR` recruit), which
+filters its candidates by their first category tag.
+
+### Map steps (`StudioLinkMapSteps`, protocol 6)
+
+On a test profile only (`notTestProfile`), on the map (`notOnMap`) waiting for the player's next node (`mapBusy`; it
+waits for that first, at most 20 s). The step is played by the game's own parser, as Mod Studio can check it in-process
+(`JsonContext.StepProblem` and `JsonContext.PlayOnMap`, `Model/Content/Quests/JsonContext.cs`; the steps:
+`docs/modding/quest-json.md`, "Map steps").
+
+| type | fields | answer (ok) | refused |
+|---|---|---|---|
+| `mapStep` | `step`: one cinematic step's JSON, as a quest's `onReach` holds it: a map step (`camera`, `scenery`, `spawn`, `effect`, `sound`, `shake`, `wait`, `comic`), a `helper` or a `do` | `kind` (the step's), `playing` (its number this session), answered as it starts; the event `mapStepDone` (`playing`, `kind`) once it has played. What a `scenery` or `spawn` step changes is kept with the run, as the quest's own step keeps it. Noted in the run's choices (`studio mapStep <kind>`) | `notTestProfile`, `notOnMap` (`place`), `mapBusy`, `needsStep`, `badStep` (`problem`: the parser's words), `needsQuest` (`kind`: a step that plays only in its quest: a dialog, rewards, a marker's state, the fight, an instant, a hook) |
+
+### Fight steps (`StudioLinkFightSteps`, protocol 7)
+
+In a test fight only (`notTestFight`; `notInFight` elsewhere, `fightNotGoingOn` before the fight begins or once it
+is over), on the player's turn with nothing playing (`fightBusy`; it waits for that first, at most 20 s, so a fight
+the AI plays for the party refuses it). The step is checked and built by the game's own binding, as Mod Studio can
+check it in-process (`EncounterSteps.Problem`, `CinematicJson`, `Model/Content/Encounters/`; the steps:
+`docs/modding/encounter-json.md`, "Steps and values"), its text the room's encounter's, and played as the
+encounter's own event handlers play theirs (`EncounterFlow.RunQueuedCinematic`: the turn stays busy until it ends).
+
+| type | fields | answer (ok) | refused |
+|---|---|---|---|
+| `fightStep` | `step`: one encounter step's JSON, as a cinematic's or an event's `steps` hold it (`{"Scenery": ["idol", "state", "awake"]}`, `{"ShowComment": [...]}`, `{"Instant": [...]}`, a mod's step) | `kind` (the method it calls), `playing` (its number this session), answered as it starts; the event `fightStepDone` (`playing`, `kind`) once it has played. What it changes stays with the fight (a unit moved, a piece spawned), as the encounter's own step would leave it; a step ending the fight (`WinFight`) may end before `fightStepDone` | `notInFight` (`place`), `notTestFight`, `fightNotGoingOn` (`place`, `result`), `fightBusy`, `needsStep`, `badStep` (`problem`: the binding's words) |
 
 ### Extension hooks (`StudioLinkHooks`, `docs/modding/hooks.md`)
 
@@ -293,8 +410,14 @@ applies where the game is now.
 | `fightStarted` | `encounter`, `party` (defs), `testFight`, `seed` (when known) | a fight's first room starts |
 | `fightEnded` | `encounter`, `result` (`victory`, `defeat`, `leftToMap`, `stopped`), `testFight` | a fight's end is decided (its last room's fight over, before its closing cinematic: the victory or defeat sign), or its scene is left without a result |
 | `reloaded` | `place`, `fightAgain`, `mods`, `notLoaded` | any reload finished (the program's, the kit's or F5) |
-| `refreshed` | `cause` (`apply`, `reload`, `F5`, `kit`), `refreshed`, `nextTime`, `problems` | after every in-place refresh, whoever caused it |
+| `refreshed` | `cause` (`apply`, `reload`, `F5`, `kit`), `refreshed`, `atRest`, `nextTime`, `problems`; `later` (true: the atlas drawn now at rest for an earlier reload's or apply's change that waited, `refreshed.screens` only `atlas`, `cause` the earlier one's) | after every in-place refresh, whoever caused it; with `later`, once a redraw that waited for the atlas to be at rest is done |
 | `problems` | `problems` [{`mod` (null: the game's), `source`, `text`, `warning`}] | developer mode's list changed (read once a second) |
+| `runStarted` | `adventure`, `seed` (when its randomness has one), `map`, `node` (the party's: the start) | protocol 5: a new run's map was laid out (`goto adventure`, the brief's start, a chained adventure's next map; `RunEvents.Started`, raised by `AdventureStart.AssignQuestsIfNew`) |
+| `nodeReached` | `adventure`, `node`, `stop` (an in-between stop), `quest`, `plays` (whether its quest plays there) | protocol 5: the party reached a node or stop (`MapFlow`'s arrival, after an emergent event took the stop) |
+| `runEnded` | `adventure`, `result` (`won`, `lost`) | protocol 5: the victory screen finished the run (`RunEnd.Finish`); a run given up or replaced by a new one sends none |
+| `mapStepDone` | `playing` (the `mapStep` answer's number), `kind` | protocol 6: a `mapStep`'s step has played (its cinematic ended) |
+| `fightStepDone` | `playing` (the `fightStep` answer's number), `kind` | protocol 7: a `fightStep`'s step has played (its cinematic ended) |
+| `testFightEnd` | `choice` (`restart`, `exit`), `result` (the fight's: `victory`, `defeat`, `leftToMap`), `seed` (restart: the new one), `to` (exit: `atlas` or `title`) | protocol 7 (2027-01-01, the end panel): the test fight's end panel was pressed in the game; a restart's `fightStarted` (with the seed) follows, an exit's scene change |
 
 `place` is `busy` (starting up or changing scenes), `title`, `atlas`, `map`, `fight`, `afterFight` (the victory or
 defeat screen) or `other`.
@@ -313,10 +436,11 @@ Each part is left out when it doesn't apply (a part that fails to read is left o
   as `answer` takes it), `text` (its words as its button shows them, in the game's current language, without text
   styling), `available` (false when the game greys it out: a reply needing an item, loot or a check it can't pass), and for an unavailable reply `needs` when the game knows what it needs (2026-12-24, play test RC: {`kind`: `item` with `item` (its id) and `name` (in the game's language), `gold` with `amount` and `have` (the run's gold), or `hero` (no hero in the party can roll its dice)}; left out when it is greyed by its own condition)}]);
   `comic` (`name`); `cinematic` (`name`, `skippable`, `continue`:
-  its continue arrow shows); `loading` (`next`: the scene); `modsMenu`; `bugReport` (the Report a bug dialog open, or a report being made or sent, 2026-12-25); `developer` (`id`: `problems`,
+  its continue arrow shows); `loading` (`next`: the scene); `modsMenu`; `bugReport` (the Report a bug dialog open, or a report being made or sent, 2026-12-25); `testFightEnd` (2027-01-01: a test fight's end panel, class `UITestFightEnd`: `result`, `fell` [the defs of the party's units that fell], `exitTo`: `atlas` or `title`); `developer` (`id`: `problems`,
   `console`, `cheats`). A layer that waits for the player's click says `waitsForClick: true` ("Waiting for a click").
 - `top`: the map's or the fight's navigation state, lower case (left out when it doesn't follow the screens).
-- `select`, by place: title {`slot`, `modsMenu`}; atlas {`roster`, `rosterHero`, `slotFor` (`legend`, `left`,
+- `select`, by place: title {`slot`, `modsMenu`}; atlas {`page` (protocol 5: the atlas shown), `pages` (every page's
+  atlas, in the arrows' order), `roster`, `rosterHero`, `slotFor` (`legend`, `left`,
   `right`), `choosingSlot`, `party` [hero ids], `brief` {`adventure`, `difficulty`}, `arena`, `achievements`}; map
   {`node`, `waiting`, `ways` [node ids], `clicked`, `heroDetails` (hero id), `skillPicker`, `usingItem` {`item`}};
   fight {`turn` {`unit`, `def`}, `input`, `aiming` {`ability`, `unit`, `hex`, `wouldHit` [units], `chance`},
@@ -397,8 +521,9 @@ code). The values are `whyValues`' fields. Mod Studio's link has codes of its ow
 | `badParty` | a party of not 1 to 3 heroes | `count`, `most` | run, tavern |
 | `badPicks` | picks that aren't by level | `def`, `level` | playtest |
 | `badRequest` | a line that isn't a JSON object | `line` | any |
-| `badSeed` | a seed that isn't a whole number | `seed` | playtest |
+| `badSeed` | a seed that isn't a whole number | `seed` | playtest, assign |
 | `badSize` | a screenshot not 64 to 4096 pixels a side | `width`, `height` | screenshot |
+| `badStep` | the step can't be played: the game's parser can't read it (protocol 6) | `problem` (the parser's words) | mapStep, fightStep |
 | `badValue` | a value out of its range (setOption: not one for the setting's kind) | `value` (fightcontrol: `do`, `min`, `max`; setOption: `option`, `kind`) | fightcontrol, run, setOption |
 | `busy` | the game is changing scenes (or the atlas's pages, a dialog, the turn order or the game's options menu is moving): try again | | most |
 | `cantReach` | what was asked can't be reached or didn't open | `hero`; aim: `ability`, `unit` or `hex` | show, aim |
@@ -409,7 +534,8 @@ code). The values are `whyValues`' fields. Mod Studio's link has codes of its ow
 | `commandRefused` | the command didn't run: it refused, a value didn't fit its parameter, or it threw (its words are the game's) | `command`, `result` (the words) | runCommand, pressKey |
 | `defaultAttack` | a pick is the unit's default attack (key 1) | `ability`, `def` | playtest |
 | `failed` | the game threw doing it | `reason` | any |
-| `fightNotGoingOn` | the fight hasn't begun yet or is over | `result` (show, aim: `place` too) | fightcontrol, unit, spawn, level, show, aim |
+| `fightBusy` | the fight is busy (an action, a cinematic or the AI's turn): try again on the player's turn (protocol 7) | | fightStep |
+| `fightNotGoingOn` | the fight hasn't begun yet or is over | `result` (show, aim, fightStep: `place` too) | fightcontrol, unit, spawn, level, show, aim, fightStep |
 | `hasAbility` | the unit has the ability already | `unit`, `ability` | unit |
 | `hasNoStatus` | the unit hasn't the status | `unit`, `status` | unit |
 | `heroInParty` | the party asked for holds the hero to meet, so no tavern offers it | `hero` | tavern |
@@ -417,7 +543,7 @@ code). The values are `whyValues`' fields. Mod Studio's link has codes of its ow
 | `inTestFight` | leave the test fight first | | profile, goto, tavern, run, unlock, snapshot |
 | `inventoryFull` | the inventory is full | `item` | run |
 | `locked` | the adventure is locked on this profile | `adventure` | show |
-| `mapBusy` | the map is moving or playing a cinematic: try again when it waits for the player | | playtest, show, goto, run, unlock, cinematic |
+| `mapBusy` | the map is moving or playing a cinematic: try again when it waits for the player | | playtest, show, goto, run, unlock, cinematic, mapStep |
 | `needsAnswer` | the book asks to choose among several replies (skip presses only a continue or a single reply) | `dialog`, `answers`, `replies` | cinematic |
 | `needsChoice` | answer without a choice | | answer |
 | `needsCommand` | a runCommand without the command's id | | runCommand |
@@ -428,6 +554,8 @@ code). The values are `whyValues`' fields. Mod Studio's link has codes of its ow
 | `needsMod` | an apply without the mod's folder name | `mod` | apply |
 | `needsOn` | a switch without `on` | `do` | fightcontrol |
 | `needsParty` | a play test without a party | | playtest |
+| `needsQuest` | the step plays only in its quest, not on the map on its own (protocol 6) | `kind` | mapStep |
+| `needsStep` | a mapStep or fightStep without its `step` object (protocol 6) | | mapStep, fightStep |
 | `needsTarget` | an aim without a unit or a hex | | aim |
 | `needsUnit` | a unit or level request without the unit's runtime id | `do` | unit, level |
 | `needsValue` | a request without its `value` | `do` (setOption: `option` too) | fightcontrol, unit, setOption |
@@ -436,18 +564,19 @@ code). The values are `whyValues`' fields. Mod Studio's link has codes of its ow
 | `noFreeHex` | no free hex near there | | spawn |
 | `noNextRoom` | the room is the last | `room`, `rooms` | fightcontrol |
 | `noOptions` | the game shows no options window where it is (a loading screen, after a fight) | `place` | show |
-| `noRun` | the profile has no run in progress | | run |
+| `noProfile` | no profile is loaded yet (the title before a slot is played): open the atlas first | `place` | assign, check |
+| `noRun` | the profile has no run in progress (map: or its map isn't laid out yet) | | run, map |
 | `noSlotAtLevel` | a pick above the member's skill slots | `def`, `level`, `slots` | playtest |
 | `notDead` | revive of a living unit | `unit` | unit |
 | `notEnabled` | the reply can't be picked now | `choice` | answer |
 | `notHere` | the command or key applies elsewhere than where the game is | `command` or `key`, `where` (its places), `place` (the game's) | runCommand, pressKey |
-| `notInFight` | there's no fight | `place` (show, aim) | fightcontrol, unit, spawn, level, swap, restart, show, aim |
+| `notInFight` | there's no fight | `place` (show, aim, fightStep) | fightcontrol, unit, spawn, level, swap, restart, show, aim, fightStep |
 | `notInParty` | the party has no such hero or unit | `hero`; swap: `unit` or `def` | show, run, swap |
 | `notOnAtlas` | it opens on the atlas | `place` | show |
-| `notOnMap` | it works on the map | `place` (show) | show, goto, cinematic |
+| `notOnMap` | it works on the map | `place` (show, mapStep) | show, goto, cinematic, mapStep |
 | `notPlayersTurn` | aiming waits for the player's turn | `turn` | aim |
-| `notTestFight` | it works in a test fight only | | swap, leave, fightcontrol, spawn |
-| `notTestProfile` | it works on a test profile only, never the player's own saves | | goto, tavern, run, unlock, snapshot, cinematic, screenshot |
+| `notTestFight` | it works in a test fight only | | swap, leave, fightcontrol, spawn, fightStep |
+| `notTestProfile` | it works on a test profile only, never the player's own saves | | goto, tavern, run, unlock, snapshot, cinematic, screenshot, mapStep |
 | `nothingSaved` | the test profile has nothing saved to snapshot | | snapshot |
 | `nothingToSkip` | nothing waits for a click: no unlock reveal, comic, rewards panel, book or fight cinematic shows | | cinematic |
 | `onePickALevel` | more than one pick at a level | `def`, `level` | playtest |
@@ -464,19 +593,21 @@ code). The values are `whyValues`' fields. Mod Studio's link has codes of its ow
 | `unitDead` | the unit is dead | `unit` | unit, level |
 | `unknownAbility` | no such ability (aim: the unit hasn't it) | `ability` (`def`, `unit`) | playtest, unit, aim |
 | `unknownAchievement` | no such achievement | `achievement` | unlock |
-| `unknownAdventure` | no such adventure | `adventure` | show, goto, tavern, unlock |
+| `unknownAdventure` | no such adventure (assign: no quest assigner has it) | `adventure` | show, goto, tavern, unlock, assign |
+| `unknownAtlas` | the atlas has no page of that atlas (none of that id, or one with no polaroids) | `atlas`, `pages` | show |
 | `unknownAnswer` | the dialog shows no such reply | `choice`, `answers`, `continue` | answer |
 | `unknownButton` | no menu button of that id is registered | `button` | pressButton |
 | `unknownCommand` | the game has no command of that id (`commands` lists them) | `command` | runCommand |
 | `unknownControl` | who controls a unit is `player`, `ai` or `passive` | `control` | unit, spawn |
 | `unknownDifficulty` | no such difficulty | `difficulty` | goto |
-| `unknownDo` | no such `do` for that request | `do` | fightcontrol, unit, profile, run, snapshot, cinematic |
+| `unknownDo` | no such `do` for that request | `do` | fightcontrol, unit, profile, run, snapshot, cinematic, show |
 | `unknownEncounter` | no such encounter (battlefield) | `encounter` | playtest |
 | `unknownHero` | no such hero (roster, or the game's) | `hero` | show, goto, tavern, run, unlock |
 | `unknownHex` | the room's board has no such hex | `hex` | spawn, aim |
 | `unknownItem` | no such item | `item` | run |
 | `unknownKey` | the game has no key of that id (mod.key) | `key` | pressKey |
 | `unknownKind` | a test profile is `throwaway` or `saved` | `kind` | profile |
+| `unknownMap` | the adventure's map isn't there | `map` | map, assign |
 | `unknownMod` | the mods folder has no such mod folder | `mod`, `modsFolder` | apply |
 | `unknownNode` | the map has no such node | `node` | show, goto |
 | `unknownOption` | no mod setting of that id is registered | `option` | setOption |
@@ -485,34 +616,46 @@ code). The values are `whyValues`' fields. Mod Studio's link has codes of its ow
 | `unknownProfile` | no such test profile | `name` | profile |
 | `unknownQuest` | no such quest | `quest` | cinematic, tavern |
 | `unknownRequest` | the game doesn't know the request | `request` | any |
+| `unknownScenery` | the map shown has no scenery piece of that id (protocol 6) | `scenery`, `pieces` (the map's and the spawned pieces' ids) | show |
 | `unknownSide` | a side is `player`, `enemy`, `neutral` (refill, healAll: or `all`) | `side` | fightcontrol, spawn |
 | `unknownSnapshot` | the profile has no such snapshot | `name` | snapshot |
+| `unknownState` | the scenery piece has no look of that name (protocol 6) | `scenery`, `state`, `states` | show |
 | `unknownStatus` | no such status (modifier) | `status` | unit |
 | `unknownTab` | the options window's tab is `mods` (none: its main page) | `tab` | show |
 | `unknownUnit` | no such unit: in the fight (`unit`) or the game (`def`) | `unit` or `def` | unit, level, spawn, swap, playtest, show, aim |
-| `unknownWhat` | no such `what` | `what` | show, unlock |
+| `unknownWhat` | no such `what` | `what` | show, unlock, check |
 | `unknownWhere` | goto goes to `title`, `atlas`, `adventure`, `node` | `where` | goto |
 | `waitsForClick` | the game waits for a click on what it shows: close it first (`cinematic skip`, `answer`) | `layer` (`unlock`, `modal`, `dialog`, `comic`, `rewards`) | show, playtest |
 
 `nextTime` entries (in `apply`'s and `reload`'s answers and the `refreshed` event) have their own `why` codes
 (`LiveReload.Later`): `fightStarted` (read when a fight starts: encounters, battlefields, scripts), `runStarted`
-(read when a run starts: quests, maps, adventures, items), `unitGone` (a fight's unit whose definition is gone
+(read when a run starts: quests, maps, adventures, atlases, assigners, items; only during a run, above), `unitGone` (a fight's unit whose definition is gone
 keeps its own), `heroInRun` (a hero taken off the roster stays in the run until it ends), `titleAgain` (the title
 opens again with the content read anew).
 
 ## Tests and checks
 
-- EditMode: `StudioLinkCommandsTests` (protocol 4: `commands`, `runCommand` with its result, a refusal and the cheated
+- EditMode: `StudioLinkAdventuresTests` (protocol 5: `assign`'s layout is the one `goto adventure` with the seed
+  lays out, the run untouched, each node's why, the plain form with no metagame; `map`; `check`, the editor's own
+  checks; `unlock` `won` and `seen`; `runStarted`, `nodeReached`, `runEnded`, over a real connection too),
+  `StudioLinkCommandsTests` (protocol 4: `commands`, `runCommand` with its result, a refusal and the cheated
   mark, `pressKey`, `show panel`), `StudioLinkGameTests` (the connection: one program at a time, `taken`, the same program coming back without a fight, its files kept for it and dropped for another or after the wait; every request refusing the same way, every code listed here),
   `StudioLinkControlsTests` (`ALevelIsChangedInPlaceInTheRunningFight`: the level request), `StudioProfilesTests`
   (`ATavernPlaysOnTheStartNodeWithTheHeroDrawnFirst`: the tavern request), `StudioLinkShowTests`, `StudioLinkContextTests`, `StudioProfilesTests`,
-  `LiveReloadTests`, `LiveRefreshTests`, `GameHooksTests.TheLinkListsAndDrivesTheHooks` (hooks, setOption,
+  `LiveReloadTests`, `LiveRefreshTests`, `FreshContentTests` (an apply with no run going on read at once with the save
+  kept; a run keeping what it started with and the next `goto adventure` reading it), `GameHooksTests.TheLinkListsAndDrivesTheHooks` (hooks, setOption,
   pressButton with the hooks fixture), `StudioLinkEndToEndTests` (one run start, the context before the answer, the
   moved action, a decided end); PlayMode: `StudioLinkContextPlayTests`, `StudioLinkShowPlayTests`,
+  `StudioLinkAtlasPlayTests` (`show atlas` and the context's page with a mod's second atlas),
+  `StudioLinkMapStepsPlayTests` (protocol 6: `mapStep` played and `mapStepDone`, later steps waiting, a scenery step
+  kept with the run, `show scenery`, their refusals), `StudioLinkFightStepsPlayTests` (protocol 7: `fightStep`
+  played in a test fight and `fightStepDone`, a Scenery step on the battlefield's piece, a second step waiting, its
+  refusals, an older Mod Studio's requests answered as before),
   `StudioLinkClicksPlayTests` (the unlock reveal, the map's comic and book, win's victory sign and skip; a quick test
   fight, win and the AI's takeover with the game's options menu open, leave after the victory sign),
   `StudioTestProgressTests` (EditMode: no achievement moved by a test fight, only the profile's on a test profile),
-  `LiveReloadPlayTests` (`tools/run-tests.sh editmode|playmode "StudioLink|StudioProfiles|LiveRe"`).
+  `LiveReloadPlayTests`, `AtlasPlayTests.AnApplyRedrawsTheAtlasInPlace` and `AChangeWaitsForTheUnlockRevealToEnd`
+  (`tools/run-tests.sh editmode|playmode "StudioLink|StudioProfiles|LiveRe|FreshContent|AtlasPlay"`).
 - In a headless player: `tools/studio-link-check.py --game DIR` drives every request once over a real socket and
   checks every refusal's shape and the game log for exceptions; `tools/link-controls-check.py` (the fight controls
   in depth) and `tools/studio-profiles-check.py` (the player's own saves untouched) go further on their parts;

@@ -1007,7 +1007,7 @@ namespace Lokr.Studio
 			Time.timeScale = scale;
 		}
 
-		/// <summary>Tutorial 40's pictures: a quick fight from Proto Blade's workbench on its first turn (its action bar, an aim, a walk, an orc's portrait menu, the Tools card), Change the fight, and its end with the AI playing its side.</summary>
+		/// <summary>Tutorial 40's pictures: a quick fight from Proto Blade's workbench on its first turn (its action bar, an aim, a walk, an orc's portrait menu, the Tools card), Change the fight, its end with the AI playing its side, and a fight of the game on its battlefield after its opening.</summary>
 		private static IEnumerator QuickFightPictures(StudioApp app, string folder, WorkbenchSession her, Action<int> failures)
 		{
 			app.Show(new WorkbenchPage(her));
@@ -1058,6 +1058,16 @@ namespace Lokr.Studio
 			Step(page.Session.Fight != null && page.Session.Fight.Over, "the quick fight ended", failures);
 			yield return Settle(0.6f);
 			yield return Shot(folder, "t40-the-end", failures);
+			page.Session.OnEncounter = "combat_shrine";
+			page.Session.Seed = QuickFightCapture.Seed;
+			page.Session.ByHand.Clear();
+			page.AiPlays(false);
+			page.SetSpeed(1f);
+			page.Restart();
+			yield return Until(() => page.Waiting || page.Session.Fight == null || page.Session.Fight.Over, 60f);
+			Step(page.Waiting && page.Player.Place != null, "Proto Blade's first turn on the fight's battlefield, after its opening", failures);
+			yield return Settle(0.4f);
+			yield return Shot(folder, "t40-battlefield", failures);
 			page.Session.Dispose();
 		}
 

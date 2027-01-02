@@ -187,7 +187,8 @@ tools/play-linux.sh             # play it in a 1600x900 window (--log-buttons lo
   of the game's controls they would cover (the title's, atlas's and map's options gear; checked four times a second at
   any screen size, 2026-12-24, play test V3) (in a fight, whose
   turn order and options gear fill the top, along the bottom between the skill bar and the end turn button; once a
-  Mod Studio test fight is over, staying on its battlefield without the HUD, the line says so and how to leave it). Mod Studio's link
+  Mod Studio test fight is over, staying on its battlefield without the HUD, the line says so, and the game's end panel over it offers
+  Restart, the same fight with a new seed, and Exit, to the atlas of the save loaded before it or the main menu: `docs/studio-link.md`). Mod Studio's link
   reaches them with `hooks` (everything registered, every setting with its value), `setOption` (`"option"`: a
   setting's id, `"value"`) and `pressButton` (`"button"`: a menu button's id) (`StudioLinkHooks`; fields and reason
   codes in `docs/studio-link.md`).

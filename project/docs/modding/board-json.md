@@ -70,8 +70,8 @@ originals (`ModBoardsTests`).
     region (`Forest_Deco_Generic_Rock_1x1_04`, `Arena_Deco_Generic_RockPillar_01`, ...: the
     prefabs of `Game/Scenery/`, the scenario bundle), with `position`, `flipX`, `config`, and
     `parent` (left out: the variant; `./path` inside it; `/` the battlefield; a path from it).
-- **`background`**: an image of the battlefield's folder (`ground.png` is `"background": "ground"`)
-  in place of the base's background art: the base's tiles are switched off and the image covers
+- **`background`**: a picture (`ground.png` in the battlefield's folder is `"background": "ground"`;
+  Pictures, below: it may be animated) in place of the base's background art: the base's tiles are switched off and the image covers
   the area they covered, as wide as they were unless **`pixelsPerUnit`** is given, drawn where they
   were. The base's size, board and cinematic positions stay.
 - **`floor`**: tiles laid on the base's floor, which is a Unity Tilemap of small cells (0.55 by
@@ -95,8 +95,9 @@ originals (`ModBoardsTests`).
   hidden, so the floor holds images only. Cells the floor doesn't list keep the base's tiles, and
   shipped battlefields have no `floor`. The fight draws a floor with tiles laid on it as its tilemap
   (the game draws its own floors as one mesh, which can't hold tiles of other sheets).
-- **Props from images**: an `objects` entry with `"image": "stone"` (an image of the folder) in place
-  of a `prefab` is drawn from that image, layered in depth by its position as the game's props are,
+- **Props from images**: an `objects` entry with `"image": "stone"` (a picture, still or animated) in place
+  of a `prefab` is drawn from that picture, layered in depth by its position as the game's props are, fading
+  when a unit stands behind it,
   at `pixelsPerUnit` (100, the game's own sprites', unless given) on its `pivot` (`[0.5, 0]`, its
   bottom middle, unless given); `flipX`, `parent` and the other fields work as for a prefab.
 - **`boards`**: the walkable hexes, one board for every background or one per background:
@@ -122,8 +123,69 @@ originals (`ModBoardsTests`).
   - `script`: a C# class deriving `ThingScript`, with its `values`.
   - `actions`: what units can use on it.
   - `looks`: what the view draws for each state (a look with no `state` shows in every state): a
-    `prefab` of the game's scenery (or the base's) or an `image` of the folder (with
+    `prefab` of the game's scenery (or the base's) or an `image`, a picture (with
     `pixelsPerUnit` and `pivot`, as props from images), at a `position`, `flipX` if flipped.
+
+## Scenery
+
+Content API 3.32. A battlefield has scenery of its own, the same pieces a map has (`map-json.md`, Scenery):
+
+```json
+"scenery": [
+	{ "id": "lantern", "picture": "lantern", "position": [5.5, -0.9] },
+	{ "id": "mist", "picture": "mist", "layer": "front", "path": { "points": [[0, -0.6], [11, -1.2]], "speed": 0.5, "loop": "back" } },
+	{ "id": "embers", "effect": "emberSparks", "position": [1.65, -3.5], "layer": "ground" },
+	{ "id": "idol", "picture": "idol", "position": [3.3, -2.5], "states": { "awake": "idol_glow" }, "group": "odd" }
+],
+"groups": { "odd": { "chance": 0.5 } }
+```
+
+- Each piece has a map piece's settings (`picture`, `effect`, `sound`, `position`, `scale`, `flip`, `depth`,
+  `path`, `every`, `chance`, `group`, `hidden`, `states`), in the battlefield's units.
+- **`layer`**: where it is drawn:
+  - `"ground"`: on the ground, over the floor and under the units;
+  - `"units"` (the default): among the units and props, by height. It fades when a unit stands behind it;
+  - `"front"`: over everything on the battlefield.
+- `depth` moves a piece in front of (above 0) or behind (below 0) what stands at its height.
+- **No `click`**: in a fight a click picks a hex, so a piece with one is left out and named in the content report.
+- What shows (`chance`, `groups`) is decided by each piece's own random, from the battlefield, the piece's id and
+  the fight's seed. It never draws from the fight's random, so fights and replays stay the same.
+- The encounter's steps show, hide and switch pieces by their `id` (`encounter-json.md`).
+- A piece with a problem is left out and named in the content report. The rest of the battlefield still loads.
+
+## Parallax
+
+Pieces along the top and bottom edges of the view, drifting as the camera moves (the game's forest fights have
+leaves and bushes there):
+
+```json
+"parallax": {
+	"topFront": [{ "picture": "canopy" }, { "picture": "canopy", "flip": true }],
+	"bottomFront": [{ "picture": "reeds" }]
+}
+```
+
+- Four edges: `topBack`, `topFront`, `bottomBack`, `bottomFront`. The front ones drift faster and are drawn
+  nearer.
+- Each edge holds up to two pieces: the first at the battlefield's left end, the second at its right end
+  (`null` for none there). A piece stands in its corner: a top piece hangs from the top edge, a bottom piece
+  stands on the bottom edge. Its `position` moves it from there.
+- A piece on an edge has `picture`, `effect` or `sound`, `scale`, `flip`, `position`, `path`, `every` and
+  `chance`.
+- An edge the file doesn't name is empty. `"parallax": "none"` has none at all.
+- Without `parallax`, a copy of a shipped battlefield keeps its base's, and a battlefield of its own has none.
+
+## Pictures
+
+Every picture a board.json names (`background`, a prop's and a thing look's `image`, its pieces and their states)
+is found by name:
+1. in the battlefield's own folder, as `<name>.png` or a folder `<name>/` of frames;
+2. then among the mod's pictures in `art/` or `assets/images/` (`mod-assets.md`, "Animated pictures");
+3. then among the game's images.
+
+A folder of frames `0.png` to `N-1.png` (with an optional `flipbook.json`: `"fps"`, `"filter"`) plays in a loop.
+Floor images stay still: a floor cell holds one picture, so an animated patch of ground is a piece with
+`"layer": "ground"`.
 
 ## A battlefield of its own
 
@@ -141,7 +203,9 @@ With no `base`, the battlefield is made from the board.json alone, at any size:
 
 - **`boards`** (required, one board): its `width` and `height` in hexes give the battlefield's size.
   A hex is 1.1 units wide and a row 0.5 down, as on the game's battlefields, so a 10 by 8 board is
-  11 by 4 units, and the fight's camera keeps to that area.
+  11 by 4 units, and the fight's camera keeps to that area. A `background` picture that reaches past the board
+  widens it: the camera keeps to the picture, and frames the fight as on the game's battlefields. Make the picture
+  at least 11 by 6.2 units (the game's view) or the camera comes nearer to fit inside it.
 - **The floor** is a grid of the game's cells over the board (0.55 by 0.5 units, two a hex across,
   cells `[0, -1]` to `[2 × width - 1, -height]`), drawn as nothing until `floor` lays the game's
   tiles or images on it, or a `background` image covers it.
@@ -185,7 +249,9 @@ tools/check-content.sh --mods default --encounters combat_myFight --quests MyQue
 
 `--encounters` builds the battlefield and fights it headless with every side under AI.
 `--added` finds every battlefield a mod adds. `--mods` alone reports broken ones (no base and no
-board, a prop that is neither the base's nor the game's scenery, a bad board, a floor tile the game hasn't, a floor cell off the base's floor).
+board, a prop that is neither the base's nor the game's scenery, a bad board, a floor tile the game hasn't, a floor cell off the base's floor)
+and names each piece of scenery left out (an unknown setting, a `click`, a `layer` that isn't one, a picture that
+isn't there, a `group` not in `groups`, a parallax edge that isn't one).
 
 ## Limits
 

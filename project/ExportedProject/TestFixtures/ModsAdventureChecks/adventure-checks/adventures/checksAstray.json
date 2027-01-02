@@ -1,0 +1,7 @@
+{
+	"id": "checksAstray",
+	"unlockAchievement": "after_tutorial",
+	"victoryAchievements": [],
+	"startNode": "gate",
+	"bossNode": "keep"
+}

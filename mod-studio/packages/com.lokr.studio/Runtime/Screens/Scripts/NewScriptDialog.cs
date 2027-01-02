@@ -67,6 +67,10 @@ namespace Lokr.Studio
 					return StudioText.Get("csharp.new.kind.heropanel");
 				case "widget":
 					return StudioText.Get("csharp.new.kind.widget");
+				case "encounter":
+					return StudioText.Get("csharp.new.kind.encounter");
+				case "thing":
+					return StudioText.Get("csharp.new.kind.thing");
 				default:
 					return StudioText.Get("csharp.new.kind.start");
 			}
@@ -95,6 +99,10 @@ namespace Lokr.Studio
 					return StudioText.Get("csharp.new.kind.heropanel_text");
 				case "widget":
 					return StudioText.Get("csharp.new.kind.widget_text");
+				case "encounter":
+					return StudioText.Get("csharp.new.kind.encounter_text");
+				case "thing":
+					return StudioText.Get("csharp.new.kind.thing_text");
 				default:
 					return StudioText.Get("csharp.new.kind.start_text");
 			}

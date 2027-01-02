@@ -1,0 +1,9 @@
+{
+	"id": "StepsRuin",
+	"kindFlag": "Enigma",
+	"tags": ["TERRAIN_WOODS"],
+	"startRevealed": true,
+	"cinematics": {
+		"onReach": []
+	}
+}

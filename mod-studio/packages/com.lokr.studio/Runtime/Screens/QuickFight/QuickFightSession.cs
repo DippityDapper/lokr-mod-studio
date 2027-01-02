@@ -47,7 +47,7 @@ namespace Lokr.Studio
 	}
 
 	/// <summary>A quick fight kept while the program runs (so leaving it for the workbench or the ability screen and coming back finds it): the character it is for (a workbench character, else a unit, with an ability being made given to it) or the unit picked to play in its place, its level and picks, its allies and enemies (or a game encounter's first room), the seed and whether the AI plays the player's side; the content it is played in (the mods folder with every unsaved change open in the program laid over it, as saving would write them: LiveSources), read again when anything open changes and applied to the fight in place (its units keep their damage and place: QuickFight.Refresh), the fight restarted with the same seed only when it can't be; the board's places for each side; the testing tools that need the content (a level, a unit added, the turn restarted).</summary>
-	public sealed class QuickFightSession : IDisposable
+	public sealed partial class QuickFightSession : IDisposable
 	{
 		/// <summary>Where the player's side starts: the character first, then its allies, spread so no two figures overlap (a hex and a half apart across on rows next to each other).</summary>
 		public static readonly BoardHex[] SideHexes = { new BoardHex(4, 4), new BoardHex(4, 2), new BoardHex(4, 6), new BoardHex(2, 3), new BoardHex(2, 5) };
@@ -326,6 +326,10 @@ namespace Lokr.Studio
 		/// <summary>The fight's setup as the session holds it, in its content: the character (the player's) and its allies on the left, the enemies on the right, each with the skills of its level and picks (the given ability added to the character's).</summary>
 		public FightSetup Setup()
 		{
+			if (OnBattlefield)
+			{
+				return BattlefieldSetup();
+			}
 			FightSetup setup = new FightSetup { seed = Seed, aiPlaysPlayer = AiPlaysPlayer, rocks = Rocks.ToList() };
 			HashSet<BoardHex> taken = new HashSet<BoardHex>(Rocks);
 			memberPicks.Clear();
@@ -450,6 +454,12 @@ namespace Lokr.Studio
 		public BoardHex? FreeHex(bool ally)
 		{
 			QuickFight fight = Fight;
+			if (OnBattlefield)
+			{
+				FightUnitState near = fight?.Units.FirstOrDefault(u => u.ally == ally && !u.dead && !u.gone) ?? fight?.Units.FirstOrDefault(u => !u.dead && !u.gone);
+				List<BoardHex> open = fight?.FreeHexes() ?? new List<BoardHex>();
+				return open.Count == 0 ? (BoardHex?)null : near == null ? open[0] : open.OrderBy(h => BoardHex.Distance(near.hex, h)).ThenBy(h => h.row).ThenBy(h => h.column).First();
+			}
 			HashSet<BoardHex> taken = new HashSet<BoardHex>(Rocks);
 			taken.UnionWith((fight?.Setup.rocks ?? new List<BoardHex>()));
 			taken.UnionWith((fight?.Units ?? new List<FightUnitState>()).Where(u => !u.dead && !u.gone).Select(u => u.hex));
@@ -556,6 +566,13 @@ namespace Lokr.Studio
 			}
 			Fight?.Dispose();
 			Fight = QuickFight.Start(Content.Set, Setup());
+			if (OnBattlefield)
+			{
+				foreach (KeyValuePair<int, bool> played in ByHand)
+				{
+					Fight.PlayByHand(played.Key, played.Value);
+				}
+			}
 			Started = why;
 			Starts++;
 			UnityEngine.Debug.Log("STUDIO_QUICKFIGHT started (" + why + ", seed " + Seed + "): " + PlayerUnit + " and " + Allies.Count + " allies against " + string.Join(", ", Enemies.Select(e => e.Unit)) + "; " + Fight.State + (Fight.Problems.Count > 0 ? ", problems " + string.Join("; ", Fight.Problems.Select(p => p.code + " " + p.value)) : ""));
@@ -679,6 +696,10 @@ namespace Lokr.Studio
 						UnityEngine.Debug.LogWarning("STUDIO_QUICKFIGHT the unsaved files of " + source + " can't be rendered: " + exception.Message);
 					}
 				}
+			}
+			foreach (KeyValuePair<string, string> file in Unsaved)
+			{
+				files[Path.GetFullPath(file.Key)] = file.Value;
 			}
 			return files;
 		}

@@ -161,22 +161,25 @@ namespace Lokr.Studio
 			}
 		}
 
-		/// <summary>Says files of a mod were rewritten on disk outside saving.</summary>
+		/// <summary>Says files of a mod were rewritten on disk outside saving (its needs kept after: ModNeeds.AfterChange).</summary>
 		public static void Touch(string modRoot, IEnumerable<string> fullPaths)
 		{
 			List<string> paths = (fullPaths ?? Enumerable.Empty<string>()).Where(p => !string.IsNullOrEmpty(p)).ToList();
 			if (paths.Count > 0 && !string.IsNullOrEmpty(modRoot))
 			{
 				Touched?.Invoke(LiveChanges.Key(modRoot), paths);
+				ModNeeds.AfterChange(modRoot, paths);
 			}
 		}
 
-		/// <summary>Says a source was saved, writing or taking away these files.</summary>
+		/// <summary>Says a source was saved, writing or taking away these files (its needs kept after: ModNeeds.AfterChange).</summary>
 		public static void Save(ILiveSource source, IEnumerable<string> fullPaths)
 		{
 			if (source != null)
 			{
-				Saved?.Invoke(LiveChanges.Key(source.ModRoot), (fullPaths ?? Enumerable.Empty<string>()).ToList());
+				List<string> paths = (fullPaths ?? Enumerable.Empty<string>()).ToList();
+				Saved?.Invoke(LiveChanges.Key(source.ModRoot), paths);
+				ModNeeds.AfterChange(source.ModRoot, paths);
 			}
 		}
 	}
@@ -751,9 +754,18 @@ namespace Lokr.Studio
 			Raise();
 		}
 
-		/// <summary>The game refreshed in place: after a reload or its F5 (not an apply, whose answer says it) what was laid over the mods is dropped, so what is still unsaved goes again, and the screens say what was refreshed.</summary>
+		/// <summary>The game refreshed in place: after a reload or its F5 (not an apply, whose answer says it) what was laid over the mods is dropped, so what is still unsaved goes again, and the screens say what was refreshed; a later refresh (the atlas drawn at rest for a change that waited) becomes the news of the mods whose last answer said it waited, nothing sent again.</summary>
 		private void GameRefreshed(GameRefresh refresh)
 		{
+			if (refresh.Later)
+			{
+				foreach (ModLive mod in mods.Values.Where(m => m.last != null && m.last.State == LiveState.Refreshed && m.last.Refresh != null && m.last.Refresh.AtRest.Count > 0))
+				{
+					mod.last = new LiveStatus { State = LiveState.Refreshed, Refresh = refresh, AfterSave = mod.last.AfterSave };
+				}
+				Raise();
+				return;
+			}
 			if (refresh.Cause == GameRefresh.Apply)
 			{
 				return;

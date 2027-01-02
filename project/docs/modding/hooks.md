@@ -1,9 +1,10 @@
 # Extension hooks: menus, settings, HUDs, tooltips, messages, panels, commands and keys
 
 The moddable game has extension points that mods (from C# or from a simple data file), the game's own
-features and Mod Studio all use the same way. Everything they add is built by code in the game's own look
-(copies of the game's buttons, list windows, sliders and fonts, made at runtime), so nothing needs a prefab
-or a scene, and it works on both scene layouts (the shipped scenes holding the fight's and the map's screens,
+features and Mod Studio all use the same way. Everything they add is built by code, so nothing needs a prefab
+or a scene: buttons on the game's own screens copy the game's buttons; windows, the MOD SETTINGS tab, panels and the
+developer menu are in the game's own mod menus' look (Kenney's UI recoloured to the game's browns and golds, in
+Noto Sans), and it works on both scene layouts (the shipped scenes holding the fight's and the map's screens,
 and the split `krlegendsfightscreens` / `krlegendsmapscreens`).
 
 | Hook | Where it shows | C# | Data file (`ui/*.json`) |
@@ -185,8 +186,9 @@ window.Show();
 - A **toast** is a short note at the top of the screen for a few seconds (in the achievement notice's look
   where the scene has it), stacked when there are several.
 - A **popup** is the game's own modal dialog with buttons; `chosen` gets the button's index (-1 when cancelled).
-- A **window** is a copy of the options window's language list over the dimmed screen, its title on a copy of the
-  game's title ribbon, five rows a page with MORE for the next, the X and Escape closing it (`Closed` tells you).
+- A **window** is a wood window of the mod menus' look over the dimmed screen, its title on a red ribbon, five rows a
+  page with MORE for the next (buttons, toggles with a check box, sliders, choices and keys), the X and Escape closing
+  it (`Closed` tells you).
   `Clear` and add again to redraw it; `Discard` destroys it.
 
 ## Panels, commands and keys (`Panels`, `DevCommands`, `HookKeys`; content API 3.18)
@@ -237,13 +239,14 @@ CommandResult result = DevCommands.Run("my-mod.armour", new Dictionary<string, o
   name the parameters its controls set; `Min`, `Max`, `Step`, `Choices` and `Source` override its parameter's,
   `SecondChoices` and `SecondSource` the second picker's.
 - **Pickers** take their choices from the parameter's (or row's) words or a **source**, read when the picker opens:
-  `party` (the run's heroes, in a fight your side), `fightUnits`, `heroes` (the roster), `abilities`, `modifiers`
-  (the fight's), `mapModifiers`, `units`, `recruits` (legends and minions at their first level), `nodes` (the map's),
-  `quests`, `regions`, `mapRegions` (the regions this run's map can move to), `items`, `languages`, and since 3.19
-  `shops` (the buff shops), `achievements`, `cinematics` (the fight's encounter's), `animations` (the developer menu's
-  unit acted on's), `arenaFights`, `arenaTwists`, since 3.20 `unitAbilities` (the unit acted on's skill bar: its default
-  attack and abilities), or a mod's own (`PickerSources.Add`). `PickerSources.FightUnit(code)` and `RunHero(id)` find what a picker of fight units or
-  the party chose.
+  `party` (the run's heroes, in a fight your side), `fightUnits`, `heroes` (the roster), `abilities`, `modifiers` (the
+  fight's), `mapModifiers`, `units`, `recruits` (legends and minions at their first level), `nodes` (the map's),
+  `quests`, `regions` (the adventures, since 3.29 said locked or won), `mapRegions` (the regions this run's map can move
+  to), `items`, `languages`, and since 3.19 `shops` (the buff shops), `achievements`, `cinematics` (the fight's
+  encounter's), `animations` (the developer menu's unit acted on's), `arenaFights`, `arenaTwists`, since 3.20
+  `unitAbilities` (the unit acted on's skill bar: its default attack and abilities), or a mod's own
+  (`PickerSources.Add`). `PickerSources.FightUnit(code)` and `RunHero(id)` find what a picker of fight units or the
+  party chose.
 - **Mod Studio** reads and drives them over its link (`docs/studio-link.md`, protocol 4, content API 3.20): `commands`
   lists every panel, command and key with the pickers' choices for the screen now, `runCommand` runs a command (a
   cheat marks the session cheated as the menu does), `pressKey` does what a key does and `show panel` drops a panel
@@ -262,8 +265,9 @@ CommandResult result = DevCommands.Run("my-mod.armour", new Dictionary<string, o
 
 ### The panel
 
-All panels are drawn alike, dropped down from the top over the game (80% of the screen's height), in Mod Studio's
-look: dark greys, a blue line along its bottom edge, light text in Noto Sans (from the game's own bundle, under the
+All panels are drawn alike, dropped down from the top over the game (80% of the screen's height), in the game's own
+mod menus' look: a wood window with metal corners, warm browns and gold, Kenney's buttons and boxes recoloured
+(`tools/make-menu-look.py`, our own bundle), parchment-coloured text in Noto Sans (from the game's own bundle, under the
 SIL Open Font License; the game's plain text font where it can't be made). Along the top: its title, a **context
 line** ("Fight: Cave Wolves, round 2, your turn (Gerald)"; "Map: Forest, 120 gold, 3 heroes"), a **search** box and
 a close button; under them the player's **favourites** (the rows they starred, greyed where they don't apply) and
@@ -321,6 +325,13 @@ the fight's unit picked with **Act on a unit** (else whose turn it is); those ab
 modifier, a stat, a level) on the party's hero picked with **Act on a hero** (else the first). Kill a unit and set a
 unit's health pick their unit themselves.
 
+**Trying an adventure** (3.29). On the atlas: **Unlock an adventure** or **Win an adventure** (the atlas opens again
+and plays what that unlocked, as after a real win), **Lock an adventure**, **Replay the unlocks**. On its map: **Show
+node ids** (each node's and stop's id, its quest and where the quest came from), **Go to a node**, **Fight the boss**
+(the adventure's `bossNode`), **Reward tier** (simple or complex rewards from every quest) and **New map** (the same
+adventure on a new seed). Mod Studio's link does the same jump and unlock (`goto node`, `unlock adventure`) with the
+same code (`GameEdits`).
+
 ### Built-in commands
 
 The game's own, for any panel, key or command (`BuiltInCommands`, ids `game.*`), every one in the developer menu.
@@ -349,7 +360,8 @@ Cheat: counts as a cheat. The commands' parameters are their pickers and number 
 | `game.playAnimation` | one of the unit acted on's animations (`animation`) | F | no | no |
 | `game.startQuest` | any quest, on the node you're on (`quest`) | M | yes | yes |
 | `game.putQuest` | any quest in place of a node's own, played when the party gets there (`node`, `quest`; two pickers; 3.20) | M | yes | yes |
-| `game.fightBoss` | the region's boss quest, here (refused on a map without one) | M | yes | yes |
+| `game.goToNode` | the party put on a node of the map, its quest played from its arrival (`node`) (3.29) | M | now | yes |
+| `game.fightBoss` | the adventure's boss quest (its boss node's, `bossNode` in its adventure file, else `boss`), here (refused on a map without that node) | M | yes | yes |
 | `game.replayNode` | the node you're on plays again | M | yes | yes |
 | `game.revealMap` | every node shown, with its quest | M | yes | yes |
 | `game.openShop` | one of the buff shops, here (`shop`) | M | yes | yes |
@@ -378,13 +390,18 @@ Cheat: counts as a cheat. The commands' parameters are their pickers and number 
 | `game.skipFights` | a fight node asks whether to fight, and the result if not, this session (`on`) | M | no | yes |
 | `game.autoWinFights` | every fight node won at once, this session (`on`) | M | no | yes |
 | `game.pickChallenges` | dice rerolled and challenge results picked, this session (`on`) | M | no | yes |
+| `game.rewardTier` | the rewards quests give, this session (`tier`: `played`, by the party's stars as the game does; `simple` or `complex`, every quest's) (3.29) | M | no | yes |
 | `game.winRun`, `game.loseRun` | the run ends won or lost | M | yes | yes |
 | `game.switchRegion` | the run goes on in another region's map (`region`) | M | now | yes |
 | `game.restartRun` | the run from its beginning | M | now | yes |
+| `game.newMap` | the run's adventure from its start on a new seed (said in the toast): its map's quests drawn anew, the party it set out with, the run's difficulty (3.29) | M | now | yes |
 | `game.endRun` | the run in progress ends without rewards | A | now | yes |
 | **The profile** | | | | |
 | `game.unlockAllHeroes`, `game.unlockHero`, `game.lockHero` | heroes of the roster (`hero`) | A, M, T | yes | yes |
 | `game.unlockAllAdventures` | every adventure (its unlock achievement and the adventures gating it won) | A, M, T | yes | yes |
+| `game.unlockAdventure`, `game.lockAdventure` | one adventure (`adventure`, the picker saying which are locked or won): its unlock achievement and the adventures gating it (a polaroid's `unlockedBy`) won, or both undone; locking keeps the tutorial done, so one only the tutorial opens, or that nothing locks, is refused; on the atlas it opens again to show it (3.29) | A, M, T | yes | yes |
+| `game.winAdventure` | one adventure noted won as a run's victory records it (its victory achievements, the win kept in the save), so what it unlocks opens; on the atlas it opens again and the unlocks play (`adventure`) (3.29) | A, M, T | yes | yes |
+| `game.replayUnlocks` | the atlas's unlock reveal of every adventure unlocked plays again (on the atlas at once, else the next time it opens) (3.29) | A, M, T | yes | yes |
 | `game.rosterXp` | a hero's roster XP (`hero`, `xp`, below 0 takes it away) | A, M, T | yes | yes |
 | `game.maxRanks` | every unlocked hero at its highest rank | A, M, T | yes | yes |
 | `game.difficulty` | the difficulty new adventures start at (`difficulty`) | A | yes | no |
@@ -401,17 +418,21 @@ Cheat: counts as a cheat. The commands' parameters are their pickers and number 
 | `game.showTextKeys`, `game.showMissingText`, `game.showAbilityParts` | text debugging: keys first, untranslated in cyan, ability text parts (`on`) | any | no | no |
 | `game.logAbilitySteps` | each ability step written to the log (`on`) | any | no | no |
 | `game.showHexes` | the fight's hexes drawn, coloured by where units walk (green), an obstacle (yellow) or blocked (red), this session (`on`; `walkable` false: the grid only) (3.20) | F | no | no |
+| `game.showNodes` | over the map, each node's and stop's id, its quest and where the quest came from in the adventure's quest assigner (`forced`, `group` and its name, `its own` list, `default`, or `put there` by a quest or a cheat; a stop with the default quest shows its id only), while the map waits for your next node, this session (`on`) (3.29) | M | no | no |
 | `game.showFps` | the frames a second on the overlay's line: the top right of every screen, the bottom right in a fight (`on`) (3.20) | any | no | no |
 | `game.combatLog` | the fight's combat log, line by line, newest at the bottom, in a window (the base game's, drawn in this menu's look; also written to the game's log) (3.20) | F | no | no |
 | `game.outlineTextBoxes` | every text box's edges drawn (red: its margins), new ones too, until switched off (`on`) (3.20) | any | no | no |
 
 Where a command can't run it refuses with words (the toast, red): "There's no fight going on", "There's no run in
 progress", "The map is busy: try again when it waits for your next node", "Open the arena first", "This map has no boss
-node", and so on. Left out of the menu on purpose (`dev-menu-inventory.md`, "What E3 built"): save wipes and slot tests,
+node \"boss\"", "Forest opens once the tutorial is done: locking it would send the profile back to the tutorial",
+and so on. Left out of the menu on purpose (`dev-menu-inventory.md`, "What E3 built"): save wipes and slot tests,
 the cloud's achievement reset, fake leaderboard scores, loaders of scenes the game lacks and the scene-reloading language
 change. The two that needed two pickers at once came in 3.20 with the two-picker row: put a quest on a node, make a unit
 use an ability on a target. The four E4 moved here
-from the base game's debug tools (show hexes, show FPS, combat log, outline text boxes) came in 3.20 too.
+from the base game's debug tools (show hexes, show FPS, combat log, outline text boxes) came in 3.20 too. The adventure
+commands (go to a node, show node ids, the reward tier, unlock, lock and win one adventure, replay the unlocks, a new
+map) came in 3.29, for trying an adventure quickly; `game.fightBoss` follows the adventure's `bossNode` since then.
 
 ## The UI kit (`ModUIKit`)
 

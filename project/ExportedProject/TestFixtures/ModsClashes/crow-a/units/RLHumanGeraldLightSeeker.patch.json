@@ -1,0 +1,13 @@
+{
+  "characters": {
+    "RLHumanGeraldLightSeeker": {
+      "levels": {
+        "RLHumanGeraldLightSeekerLvl1": {
+          "stats": {
+            "baseDamage": 5
+          }
+        }
+      }
+    }
+  }
+}

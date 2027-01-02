@@ -368,14 +368,22 @@ namespace Lokr.Studio
 			link.ActionHappened -= Happened;
 			link.FightEnded -= FightOver;
 			link.FightStarted -= FightBegun;
+			link.TestFightChosen -= Chosen;
+			link.RunStarted -= RunHappened;
+			link.NodeReached -= RunHappened;
+			link.RunEnded -= RunHappened;
 			if (on)
 			{
+				link.RunStarted += RunHappened;
+				link.NodeReached += RunHappened;
+				link.RunEnded += RunHappened;
 				link.FightStarted += FightBegun;
 				link.ConnectionChanged += Changed;
 				link.StateChanged += Changed;
 				link.ContextChanged += Changed;
 				link.ActionHappened += Happened;
 				link.FightEnded += FightOver;
+				link.TestFightChosen += Chosen;
 			}
 		}
 
@@ -400,6 +408,38 @@ namespace Lokr.Studio
 			endedResult = GameState.Text(message["result"]);
 			SayEnd();
 			Refresh();
+		}
+
+		/// <summary>The game's end panel over the test fight was pressed (Restart, Exit): said on the strip, and in the panel under where the game is (GameChoice).</summary>
+		private void Chosen(TestFightChoice choice)
+		{
+			if (this == null)
+			{
+				return;
+			}
+			app?.LinkBar?.Say(choice.Words(), false);
+			Refresh();
+		}
+
+		/// <summary>What the player last pressed on the game's end panel, while it is news: a Restart until the fight after the one started again begins, an Exit while the game goes to or stays where it went (the atlas or the title; until the next fight); else null.</summary>
+		public TestFightChoice GameChoice
+		{
+			get
+			{
+				TestFightChoice choice = link?.LastTestFightChoice;
+				if (choice == null || link == null || !link.Connected)
+				{
+					return null;
+				}
+				int since = link.FightNumber - choice.Fight;
+				if (choice.Choice == TestFightChoice.Restart)
+				{
+					return since <= 1 ? choice : null;
+				}
+				string place = link.Context.Place;
+				bool there = place == (choice.To == TestFightChoice.ToAtlas ? GameState.Atlas : GameState.Title) || place == GameState.Busy || place == GameState.Fight;
+				return since == 0 && there ? choice : null;
+			}
 		}
 
 		/// <summary>A fight started: the last fight's answer (a control done or refused) let go, so it isn't read as this one's.</summary>
@@ -447,8 +487,11 @@ namespace Lokr.Studio
 				}
 			}
 			parts.Add(ShowsFeed(frame) ? "feed:" + (frame.Actions.Count > 0) : "");
+			parts.Add("run:" + RunShape(frame));
 			parts.Add(moreOpen ? "more" : "less");
 			parts.Add(frame.InTestFight ? "test" : "");
+			TestFightChoice chose = GameChoice;
+			parts.Add(chose != null ? "chose:" + chose.Choice : "");
 			parts.Add("pick:" + (picking ?? ""));
 			return string.Join("|", parts);
 		}
@@ -489,6 +532,8 @@ namespace Lokr.Studio
 			feedScroll = null;
 			pickerOpener.Clear();
 			BuildWhere(frame);
+			BuildGameChoice();
+			BuildRun(frame);
 			if (frame.InTestFight)
 			{
 				BuildLeave(frame);
@@ -750,6 +795,18 @@ namespace Lokr.Studio
 			}
 		}
 
+		/// <summary>What the player pressed on the game's end panel (GameChoice), in words under where the game is: the test fight restarted in the game with its seed, or left for its atlas or title screen.</summary>
+		private void BuildGameChoice()
+		{
+			TestFightChoice choice = GameChoice;
+			if (choice == null)
+			{
+				return;
+			}
+			TextMeshProUGUI said = Ui.Text(content, choice.Words(), NoteSize, false, "muted", TextAlignmentOptions.Left);
+			said.name = "Game's choice";
+		}
+
 		/// <summary>Where leave's answer shows: under Leave the test fight.</summary>
 		private const string Leaving = "leave";
 
@@ -763,7 +820,7 @@ namespace Lokr.Studio
 			TextMeshProUGUI note = Ui.Text(row.transform, "", NoteSize, false, "muted", TextAlignmentOptions.MidlineLeft);
 			Ui.Size(note, flexibleWidth: 1f);
 			TallestText tallest = note.gameObject.AddComponent<TallestText>();
-			tallest.Texts = new[] { StudioText.Get("game.leave.note"), StudioText.Get("game.leave.note_over") };
+			tallest.Texts = new[] { StudioText.Get("game.leave.note"), StudioText.Get("game.leave.note_over"), StudioText.Get("game.leave.note_panel") };
 			tallest.Lines = LeaveNoteLines;
 			note.overflowMode = TextOverflowModes.Ellipsis;
 			string label = StudioText.Get("game.leave.button");
@@ -772,7 +829,7 @@ namespace Lokr.Studio
 			UiAnchors.Register("game.leave", leave);
 			binders.Add(f =>
 			{
-				note.text = f.TestFightOver ? StudioText.Get("game.leave.note_over") : StudioText.Get("game.leave.note");
+				note.text = !f.TestFightOver ? StudioText.Get("game.leave.note") : f.TestFightEndShows ? StudioText.Get("game.leave.note_panel") : StudioText.Get("game.leave.note_over");
 				WorkbenchPage.Face(leave, f.TestFightOver && f.Context.Waiting == null ? ButtonKind.Go : ButtonKind.Primary);
 			});
 			binders[binders.Count - 1](frame);
@@ -1147,8 +1204,14 @@ namespace Lokr.Studio
 			/// <summary>The fight's actions so far.</summary>
 			public IReadOnlyList<GameAction> Actions = new GameAction[0];
 
+			/// <summary>The run's events the game told (protocol 5), the oldest first.</summary>
+			public IReadOnlyList<RunEvent> RunEvents = new RunEvent[0];
+
 			/// <summary>Whether the game is in a test fight (going on, or over and still shown), which Leave the test fight ends.</summary>
 			public bool InTestFight;
+
+			/// <summary>Whether the game shows its own end panel over the test fight (Restart, Exit).</summary>
+			public bool TestFightEndShows;
 
 			/// <summary>The fight's units by name as the context last showed each, kept for those gone from it (GameLink.UnitNames).</summary>
 			public IReadOnlyDictionary<string, string> Names = new Dictionary<string, string>();
@@ -1167,7 +1230,7 @@ namespace Lokr.Studio
 					return new Frame();
 				}
 				GameContext context = link.Context;
-				return new Frame { Connected = true, SendsContext = link.SendsContext, Context = context, Lines = GameWords.Lines(context), Actions = link.Actions, Names = link.UnitNames, InTestFight = link.InTestFight, TestFightOver = link.TestFightOver, SwapEndedTurnOf = link.SwapEndedTurnOf };
+				return new Frame { Connected = true, SendsContext = link.SendsContext, Context = context, Lines = GameWords.Lines(context), Actions = link.Actions, RunEvents = link.RunEvents, Names = link.UnitNames, InTestFight = link.InTestFight, TestFightOver = link.TestFightOver, TestFightEndShows = link.TestFightEndShows, SwapEndedTurnOf = link.SwapEndedTurnOf };
 			}
 		}
 	}

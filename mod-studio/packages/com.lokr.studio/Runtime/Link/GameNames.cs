@@ -127,6 +127,18 @@ namespace Lokr.Studio
 			return Given(adventure.Name) ?? Safe(() => Source?.Adventure(adventure.Id)) ?? adventure.Id;
 		}
 
+		/// <summary>An adventure by id: its name, else its id.</summary>
+		public static string AdventureById(string adventure)
+		{
+			return string.IsNullOrEmpty(adventure) ? "" : Safe(() => Source?.Adventure(adventure)) ?? adventure;
+		}
+
+		/// <summary>An atlas by id: its name as the content has it (ATLAS_NAME_id), else its id.</summary>
+		public static string Atlas(string atlas)
+		{
+			return string.IsNullOrEmpty(atlas) ? "" : Safe(() => Source?.Text(Ironhide.Legends.Model.Metagame.Adventures.AtlasConfig.NameKeyOf(atlas))) ?? atlas;
+		}
+
 		/// <summary>A status by id: its name (the game's, or its mod's), else its id made readable ("modifier_dodge_trait" is "dodge trait").</summary>
 		public static string Status(string status)
 		{

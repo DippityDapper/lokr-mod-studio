@@ -1,0 +1,71 @@
+{
+	"base": "MapContentZogMapWIP",
+	"nodes": [
+		{
+			"id": "start",
+			"position": [
+				-16,
+				0
+			]
+		},
+		{
+			"id": "camp",
+			"position": [
+				-13,
+				0.5
+			]
+		},
+		{
+			"id": "market",
+			"position": [
+				-10,
+				0
+			]
+		},
+		{
+			"id": "boss",
+			"position": [
+				-7,
+				0.5
+			]
+		}
+	],
+	"connections": [
+		{
+			"from": "start",
+			"to": "camp"
+		},
+		{
+			"from": "camp",
+			"to": "market"
+		},
+		{
+			"from": "market",
+			"to": "boss"
+		}
+	],
+	"zoom": [
+		5,
+		9
+	],
+	"scenery": [
+		{
+			"id": "bell",
+			"picture": "bell",
+			"position": [
+				-14.5,
+				1.4
+			],
+			"scale": 1.2,
+			"click": {
+				"punch": true,
+				"counter": "fixtureBell",
+				"times": 3,
+				"achievement": "fixtureRinger",
+				"then": {
+					"achievement": "fixtureBellDone"
+				}
+			}
+		}
+	]
+}

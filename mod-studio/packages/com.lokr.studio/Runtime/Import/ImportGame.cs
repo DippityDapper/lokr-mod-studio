@@ -25,7 +25,7 @@ namespace Lokr.Studio.Import
 		public JSONNode Own;
 	}
 
-	/// <summary>What the importer asks of the game's content (the base game's alone, StudioContent.Game, read once a session; tests may give their own): its units and unit files, abilities and ability files, heroes' unique ids and roster entries, so a piece naming one of the game's ids replaces it (a patch) or is renamed, and a mod's own file is never named like one of the game's (which would replace the game's whole file).</summary>
+	/// <summary>What the importer asks of the game's content (the base game's alone, StudioContent.Game, read once a session; tests may give their own): its units and unit files, abilities and ability files, heroes' unique ids and roster entries, so a piece naming one of the game's ids replaces it (a patch) or is renamed, and a mod's own file is never named like one of the game's (which would replace the game's whole file); and its quests' ids (read when first asked for), so a Lab quest of a game quest's id is left to the game's.</summary>
 	public sealed class ImportGame
 	{
 		private static ImportGame game;
@@ -42,20 +42,40 @@ namespace Lokr.Studio.Import
 
 		private readonly Dictionary<string, JSONNode> rosters = new Dictionary<string, JSONNode>(StringComparer.Ordinal);
 
+		private readonly Dictionary<string, string> nextLevels = new Dictionary<string, string>(StringComparer.Ordinal);
+
+		private ContentSet readFrom;
+
+		private HashSet<string> quests;
+
 		/// <summary>The base game's content, read once a session.</summary>
 		public static ImportGame Game => game ?? (game = Read(StudioContent.Game));
 
 		/// <summary>The game's view read from a content set (the base game's, or a test's).</summary>
 		public static ImportGame Read(ContentSet set)
 		{
-			ImportGame read = new ImportGame();
+			ImportGame read = new ImportGame { readFrom = set };
 			using (ContentSet.Use(set))
 			{
 				foreach (TextAsset asset in ContentFileSystem.LoadFolder(CharacterUnits.SystemFolder).Where(a => a != null))
 				{
 					read.unitFiles.Add(asset.name);
-					foreach (CharacterUnit unit in CharacterUnits.Read(asset.name, asset.text).Units)
+					List<CharacterUnit> inFile = CharacterUnits.Read(asset.name, asset.text).Units.ToList();
+					for (int at = 0; at < inFile.Count; at++)
 					{
+						CharacterUnit unit = inFile[at];
+						CharacterUnit after = at + 1 < inFile.Count ? inFile[at + 1] : null;
+						if (!read.nextLevels.ContainsKey(unit.Id))
+						{
+							if (unit.Own.HasKey("nextLevelArchetype") && !string.IsNullOrEmpty(unit.Own["nextLevelArchetype"].Value))
+							{
+								read.nextLevels[unit.Id] = unit.Own["nextLevelArchetype"].Value;
+							}
+							else if (unit.Character != null && after != null && after.Character == unit.Character)
+							{
+								read.nextLevels[unit.Id] = after.Id;
+							}
+						}
 						if (!read.units.ContainsKey(unit.Id))
 						{
 							read.units[unit.Id] = new ImportGameUnit { Id = unit.Id, File = asset.name, Character = unit.Character, Own = unit.Own };
@@ -121,6 +141,9 @@ namespace Lokr.Studio.Import
 			return read;
 		}
 
+		/// <summary>Each game unit's next level by id: its nextLevelArchetype, else for a character's level the one after it in its file.</summary>
+		public IReadOnlyDictionary<string, string> NextLevels => nextLevels;
+
 		/// <summary>The game's unit of this id, or null.</summary>
 		public ImportGameUnit Unit(string id)
 		{
@@ -155,6 +178,27 @@ namespace Lokr.Studio.Import
 		public bool HasUniqueId(string id)
 		{
 			return id != null && uniqueIds.Contains(id);
+		}
+
+		/// <summary>Whether the game has a map quest of this id (its JSON quests as the game loads them, read when first asked for).</summary>
+		public bool HasQuest(string id)
+		{
+			if (quests == null)
+			{
+				quests = new HashSet<string>(StringComparer.Ordinal);
+				using (ContentSet.Use(readFrom))
+				{
+					try
+					{
+						quests.UnionWith(Ironhide.Legends.Model.Content.Quests.QuestJsonLoader.IdsAndTags().Select(q => q.id).Where(q => !string.IsNullOrEmpty(q)));
+					}
+					catch (Exception exception) when (!(exception is OutOfMemoryException))
+					{
+						Debug.LogWarning("STUDIO_IMPORT the game's quests couldn't be read: " + exception.Message);
+					}
+				}
+			}
+			return id != null && quests.Contains(id);
 		}
 
 		/// <summary>A game hero's roster entry by its unique id ("legend", "locked", "unlockAchievement"), or null.</summary>

@@ -1,0 +1,9 @@
+{
+  "id": "scan-dependent",
+  "name": "scan-dependent",
+  "version": "1.0.0",
+  "gameApi": "3.31",
+  "dependencies": [
+    "scan-base"
+  ]
+}

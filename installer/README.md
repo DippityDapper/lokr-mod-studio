@@ -31,6 +31,13 @@ Players' steps: `docs/release/players.md`; modders': `docs/release/install.md`.
 - **Shortcuts:** the builder's launch step makes them, recorded for uninstalling: **LoKR Mod Studio** (its own icon,
   `tools/unityless/studio/lokr-mod-studio.ico`, written over its program's) and **LoKR Moddable** (the game), on the
   desktop and in the Start menu on Windows, in the applications menu on Linux.
+- **Copies the Steam saves once** (unless `--no-steam-progress`, the window's box unticked or the terminal's question
+  answered `n`): on a first install, while the copy's save folder (`LocalLow/IronhideGameStudio/Legends
+  Moddable`, under the user's profile on Windows, in the game's Proton prefix on Linux) has no slots, it copies the
+  newest of each slot from the Steam game's save folder beside it and Steam Cloud's copy (`<Steam>/userdata/*/1904860/
+  remote`), by the save's own timestamp (`src/SteamSaves.cs`); the Steam side is only read, and a copy with saves is
+  never written. The game's SYNC STEAM SAVES (its slots screen) does the same later, wiping the copy's slots after a
+  dated backup.
 - **Records** what it did in `<workspace>/lokr-install.txt` (the game, Steam's folder, Play, what it fetched), notes the
   workspace (`%LOCALAPPDATA%\LokrModding\installer\workspace.txt`, `$XDG_DATA_HOME/lokr-modding/installer/workspace.txt`),
   copies itself into `<workspace>/installer/`, and on Windows adds **LoKR Moddable** to Apps and features (uninstalling
@@ -47,7 +54,7 @@ Players' steps: `docs/release/players.md`; modders': `docs/release/install.md`.
 
 ```
 lokr-moddable-installer [install|uninstall|status] [--out FOLDER] [--game FOLDER] [--steam FOLDER] [--no-play]
-                        [--no-dev] [--no-shortcuts] [--delete-mods] [--yes] [--console] [--steam-wait SECONDS]
+                        [--no-dev] [--no-shortcuts] [--no-steam-progress] [--delete-mods] [--yes] [--console] [--steam-wait SECONDS]
                         [--python PATH] [--fetches FILE]
 ```
 

@@ -1,0 +1,11 @@
+{
+	"id": "world",
+	"replaces": "main",
+	"background": "my_world",
+	"polaroids": [
+		{ "id": "tutorial", "position": [-3.9, 0.9], "look": "tutorial" },
+		{ "id": "forest", "position": [-1.5, -0.7], "look": "forest" },
+		{ "id": "mountain", "position": [1, 1], "look": "mountain" },
+		{ "id": "wasteland", "position": [3.6, -0.8], "look": "wasteland" }
+	]
+}

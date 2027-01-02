@@ -124,6 +124,9 @@ namespace Lokr.Studio
 				case "snapshot":
 				case "cinematic":
 				case "screenshot":
+				case GameLink.MapRequest:
+				case GameLink.AssignRequest:
+				case GameLink.CheckRequest:
 					worded = RunSetupUi.Known(this, null, null);
 					break;
 				case "show":

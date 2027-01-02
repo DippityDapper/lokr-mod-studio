@@ -12,13 +12,25 @@ using Lokr.Studio.Sounds;
 
 namespace Lokr.Studio.Examples
 {
-	/// <summary>What an Example makes: a character (with its abilities), an ability, a look (an effect or a projectile) or a sound.</summary>
+	/// <summary>What an Example makes: a character (with its abilities), an ability, a look (an effect or a projectile), a sound, (ExampleAdventures) a map, an adventure or an atlas, (ExampleThings) a marker, a comic, an item, a loot table, an achievement or a spawnable piece, (ExampleQuests) a quest, or (ExampleFights) a place to fight or a fight.</summary>
 	public enum ExampleKind
 	{
 		Character,
 		Ability,
 		Look,
-		Sound
+		Sound,
+		Map,
+		Adventure,
+		Atlas,
+		Marker,
+		Comic,
+		Item,
+		Loot,
+		Achievement,
+		Piece,
+		Quest,
+		Battlefield,
+		Fight
 	}
 
 	/// <summary>One of the Examples: its key (its words are examples.&lt;key&gt;.*: title, what it is, what it makes, its usual name), what it makes and the art its card shows.</summary>
@@ -66,6 +78,18 @@ namespace Lokr.Studio.Examples
 
 		/// <summary>The sound made, or null.</summary>
 		public string Sound;
+
+		/// <summary>The map made (ExampleAdventures), or null.</summary>
+		public string Map;
+
+		/// <summary>The adventure made or used (ExampleAdventures), or null.</summary>
+		public string Adventure;
+
+		/// <summary>The atlas made (ExampleAdventures), or null.</summary>
+		public string Atlas;
+
+		/// <summary>The id or name of what a newer Example made (ExampleThings, ExampleQuests, ExampleFights: a marker, a comic, an item, a loot table, an achievement, a quest, a place to fight or a fight), or null.</summary>
+		public string Made;
 
 		/// <summary>Why it couldn't be made (a sentence), or null.</summary>
 		public string Problem;
@@ -225,8 +249,8 @@ namespace Lokr.Studio.Examples
 			return making;
 		}
 
-		/// <summary>Runs steps, a file problem on the way (or the art missing) becoming the making's Problem; Done at the end either way.</summary>
-		private static IEnumerator Guarded(ExampleMaking making, IEnumerator steps)
+		/// <summary>Runs steps, a file problem on the way (or the art missing, or a file the game can't read) becoming the making's Problem; Done at the end either way.</summary>
+		internal static IEnumerator Guarded(ExampleMaking making, IEnumerator steps)
 		{
 			while (true)
 			{
@@ -235,9 +259,9 @@ namespace Lokr.Studio.Examples
 				{
 					more = steps.MoveNext();
 				}
-				catch (Exception exception) when (exception is ArgumentException || ModChange.IsFileProblem(exception) || exception is ModChangeBlocked || exception is ModChangeFailed)
+				catch (Exception exception) when (exception is ArgumentException || exception is FormatException || ModChange.IsFileProblem(exception) || exception is ModChangeBlocked || exception is ModChangeFailed)
 				{
-					making.Problem = StudioText.Get("examples.problem.not_made", ("name", making.Example.Title), ("why", exception is ArgumentException ? exception.Message : ModChange.Said(exception, making.ModRoot)));
+					making.Problem = StudioText.Get("examples.problem.not_made", ("name", making.Example.Title), ("why", exception is ArgumentException || exception is FormatException ? exception.Message : ModChange.Said(exception, making.ModRoot)));
 					UnityEngine.Debug.LogWarning("STUDIO_EXAMPLES " + making.Example.Key + " wasn't made: " + exception);
 					break;
 				}
@@ -691,6 +715,20 @@ namespace Lokr.Studio.Examples
 				case StudioExamples.Area: return StudioText.Get("examples.area.title");
 				case StudioExamples.Shot: return StudioText.Get("examples.shot.title");
 				case StudioExamples.Effect: return StudioText.Get("examples.effect.title");
+				case ExampleAdventures.MapKey: return StudioText.Get("examples.map.title");
+				case ExampleAdventures.AdventureKey: return StudioText.Get("examples.adventure.title");
+				case ExampleAdventures.AtlasKey: return StudioText.Get("examples.atlas.title");
+				case ExampleThings.MarkerKey: return StudioText.Get("examples.marker.title");
+				case ExampleThings.ComicKey: return StudioText.Get("examples.comic.title");
+				case ExampleThings.ItemKey: return StudioText.Get("examples.item.title");
+				case ExampleThings.LootKey: return StudioText.Get("examples.loot.title");
+				case ExampleThings.AchievementKey: return StudioText.Get("examples.achievement.title");
+				case ExampleQuests.QuestKey: return StudioText.Get("examples.quest.title");
+				case ExampleFights.PlaceKey: return StudioText.Get("examples.place.title");
+				case ExampleFights.WavesKey: return StudioText.Get("examples.fight_waves.title");
+				case ExampleFights.CampKey: return StudioText.Get("examples.fight_camp.title");
+				case ExampleFights.ParleyKey: return StudioText.Get("examples.fight_parley.title");
+				case ExampleFights.RoomsKey: return StudioText.Get("examples.fight_rooms.title");
 				default: return StudioText.Get("examples.sound.title");
 			}
 		}

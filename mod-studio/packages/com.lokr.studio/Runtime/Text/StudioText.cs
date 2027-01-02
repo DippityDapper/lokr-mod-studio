@@ -114,6 +114,16 @@ namespace Lokr.Studio
 			return ".!?。！？…".IndexOf(started[started.Length - 1]) >= 0 ? started : started + StudioText.Get("common.full_stop");
 		}
 
+		/// <summary>A text ended as a sentence (the language's full stop after it unless it already ends one), its first letter kept as it is, for a text that starts with a name as typed (a fight's role).</summary>
+		public static string Ended(string text)
+		{
+			if (string.IsNullOrEmpty(text))
+			{
+				return "";
+			}
+			return ".!?。！？…".IndexOf(text[text.Length - 1]) >= 0 ? text : text + StudioText.Get("common.full_stop");
+		}
+
 		/// <summary>Items as one text, separated as the language separates a list (common.list_separator).</summary>
 		public static string List(IEnumerable<string> items)
 		{

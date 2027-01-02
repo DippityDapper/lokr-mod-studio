@@ -97,7 +97,7 @@ namespace Lokr.Studio
 			BuildWindow();
 		}
 
-		/// <summary>Builds the window once (Awake does, tests call it outside Play mode): a camera clearing to the theme's background, an event system (made unless one is there; its input StudioInput, through which FocusClick gives back the click that brings the window forward), the language's fonts given to the theme (StudioFonts), TMP's "…" closed up after a space (TidyEllipsis), the canvas (BuildCanvas) and the tooltip's (StudioTooltip), all under the program's object; from then on a change of language lays it out again.</summary>
+		/// <summary>Builds the window once (Awake does, tests call it outside Play mode): a camera clearing to the theme's background, an event system (made unless one is there; its input StudioInput, through which FocusClick gives back the click that brings the window forward), the language's fonts given to the theme (StudioFonts), TMP's "…" closed up after a space (TidyEllipsis), the canvas (BuildCanvas) and the tooltip's (StudioTooltip), all under the program's object; from then on a change of language lays it out again, and a change to a mod's needs is said in the bar (ModNeeds.Said).</summary>
 		public void BuildWindow()
 		{
 			if (pageArea != null)
@@ -135,6 +135,18 @@ namespace Lokr.Studio
 			TutorialOverlay.Attach(this);
 			StudioTooltip.Attach(transform);
 			StudioText.Changed += Relanguage;
+			ModNeeds.Said += SayNeeds;
+		}
+
+		/// <summary>Says a change to a mod's needs (ModNeeds) in the bar.</summary>
+		private void SayNeeds(string modRoot, string line)
+		{
+			if (this == null)
+			{
+				ModNeeds.Said -= SayNeeds;
+				return;
+			}
+			LinkBar?.Say(line, false);
 		}
 
 		/// <summary>Builds the canvas in the language in use: the bar (the program's name, which is never translated, the page's title shortened with "…" when the bar is short of room, the game link's buttons, the Settings button), the game link's strip under it (the Game button), the page's area, the Game panel's layer and the dialogs' layer.</summary>
@@ -224,6 +236,7 @@ namespace Lokr.Studio
 		private void OnDestroy()
 		{
 			StudioText.Changed -= Relanguage;
+			ModNeeds.Said -= SayNeeds;
 			Live?.Dispose();
 			Link?.Stop();
 		}

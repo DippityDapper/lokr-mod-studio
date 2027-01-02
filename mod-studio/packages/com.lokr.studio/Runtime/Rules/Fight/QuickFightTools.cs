@@ -256,13 +256,17 @@ namespace Lokr.Studio
 					{
 						refused = FightToolRefusals.UnknownUnit;
 					}
-					else if (!RulesBoard.Contains(hex) || Setup.rocks != null && Setup.rocks.Contains(hex))
+					else if (!OnBoard(hex) || Setup.rocks != null && Setup.rocks.Contains(hex))
 					{
 						refused = FightToolRefusals.OffBoard;
 					}
 					else if (stage.units.Any(u => !u.states.IsOn("DEAD") && u.HexGridItem != null && Hex(u.HexGridItem) == hex))
 					{
 						refused = FightToolRefusals.Taken;
+					}
+					else if (Setup.OnBattlefield && !FreeHexes().Contains(hex))
+					{
+						refused = FightToolRefusals.OffBoard;
 					}
 				}
 				if (refused != null)
@@ -387,6 +391,10 @@ namespace Lokr.Studio
 		/// <summary>Why a fight set up as given can't be the fight in place (FightRefreshes.Board: other rocks or other starting hexes; Party: other units or sides), or null.</summary>
 		private string SameShape(FightSetup setup)
 		{
+			if (setup.OnBattlefield || Setup.OnBattlefield)
+			{
+				return SameBattlefield(setup);
+			}
 			HashSet<BoardHex> rocks = new HashSet<BoardHex>(Setup.rocks ?? new List<BoardHex>());
 			if (!rocks.SetEquals(setup.rocks ?? new List<BoardHex>()))
 			{
@@ -408,6 +416,29 @@ namespace Lokr.Studio
 				if (setup.members[i].hex != Setup.members[i].hex)
 				{
 					return FightRefreshes.Board;
+				}
+			}
+			return null;
+		}
+
+		/// <summary>Why a fight on its battlefield set up as given can't be the fight in place (FightRefreshes.Board: another encounter or other rooms; Party: other members, levels, picks or given abilities, or who plays them), or null.</summary>
+		private string SameBattlefield(FightSetup setup)
+		{
+			if (setup.encounter != Setup.encounter || setup.walkAround != Setup.walkAround || !(setup.rooms ?? new List<string>()).SequenceEqual(Setup.rooms ?? new List<string>()))
+			{
+				return FightRefreshes.Board;
+			}
+			if (setup.party.Count != Setup.party.Count)
+			{
+				return FightRefreshes.Party;
+			}
+			for (int i = 0; i < setup.party.Count; i++)
+			{
+				FightPartyMember now = setup.party[i];
+				FightPartyMember was = Setup.party[i];
+				if (now.unit != was.unit || now.level != was.level || now.given != was.given || !(now.picks ?? new Dictionary<int, string>()).OrderBy(p => p.Key).SequenceEqual((was.picks ?? new Dictionary<int, string>()).OrderBy(p => p.Key)))
+				{
+					return FightRefreshes.Party;
 				}
 			}
 			return null;

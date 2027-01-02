@@ -1,0 +1,56 @@
+{
+	"id": "combat_stepsMarsh",
+	"battlefield": "combat_swampInvaders",
+	"music": "none",
+	"camera": {
+		"zooms": [
+			2.4,
+			3.0
+		]
+	},
+	"events": [
+		{
+			"on": "roundStart",
+			"round": 1,
+			"once": true,
+			"steps": [
+				{
+					"SpawnPiece": [
+						"StepsLantern",
+						"cameraPos01",
+						"lantern"
+					]
+				},
+				{
+					"Scenery": [
+						"lantern",
+						"state",
+						"lit"
+					]
+				},
+				{
+					"SpawnPiece": [
+						"steps_crack",
+						"party.legend"
+					]
+				},
+				{
+					"SpawnPiece": [
+						"steps_crack",
+						[
+							2.2,
+							-1.1
+						],
+						"crack2"
+					]
+				},
+				{
+					"Scenery": [
+						"crack2",
+						"hide"
+					]
+				}
+			]
+		}
+	]
+}

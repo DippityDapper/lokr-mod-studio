@@ -1,0 +1,15 @@
+{
+	"pages": [
+		{
+			"picture": "page1"
+		},
+		{
+			"picture": "page2",
+			"panels": [
+				"page2a",
+				"page2b"
+			]
+		}
+	],
+	"music": false
+}

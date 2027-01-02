@@ -1,0 +1,14 @@
+{
+	"music": true,
+	"pages": [
+		{
+			"picture": "steps_page1"
+		},
+		{
+			"picture": "steps_page2",
+			"panels": [
+				"steps_panel"
+			]
+		}
+	]
+}

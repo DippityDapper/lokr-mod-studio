@@ -6,6 +6,6 @@
 	"music": "krl_music_map_forest",
 	"polaroids": [
 		{ "id": "isle", "position": [-2.46, 0], "look": "tutorial" },
-		{ "id": "isle2", "position": [2.62, -0.86], "art": "atlas_isles_polaroid", "unlockedBy": "isle" }
+		{ "id": "isle2", "position": [2.62, -0.86], "look": "forest", "art": "atlas_isles_polaroid", "unlockedBy": "isle" }
 	]
 }

@@ -1263,6 +1263,15 @@ namespace Lokr.Studio
 
 		private string problem;
 
+		private bool replaces;
+
+		/// <summary>Whether the variant takes its game base's place (named as it, so the game plays it everywhere).</summary>
+		public bool Replaces
+		{
+			get => replaces;
+			set => replaces = value;
+		}
+
 		/// <summary>The dialog for a new variant of an effect or a projectile in a mod, of a base picked already when given (its name then suggested from the base's).</summary>
 		public NewVariantDialog(string modRoot, LookKind kind, StudioContent content, Action<EffectsSession> made, string baseName = null)
 		{
@@ -1304,7 +1313,16 @@ namespace Lokr.Studio
 			Ui.Size(left, LeftWidth, flexibleWidth: 0f).minWidth = LeftWidth;
 			Ui.Text(left.transform, StudioText.Get("effects.variant.new_text"), WorkbenchUi.NoteSize, false, "muted");
 			Ui.Text(left.transform, StudioText.Get("effects.new.name"), 20f, true, "text");
-			Ui.TextField(left.transform, StudioText.Get("effects.new.name_hint"), words, text => words = text);
+			TMP_InputField nameField = Ui.TextField(left.transform, StudioText.Get("effects.new.name_hint"), words, text => words = text);
+			nameField.interactable = !replaces;
+			FlowLayout replacing = WordsUi.Chips(left.transform, "Replacing");
+			WordsUi.Choice(replacing.transform, StudioText.Get("effects.variant.replaces"), replaces, () =>
+			{
+				replaces = !replaces;
+				problem = null;
+				app.ShowDialog(this);
+			}).name = "Replaces the game's look";
+			Ui.Text(left.transform, replaces ? StudioText.Get("effects.variant.replaces_on") : StudioText.Get("effects.variant.replaces_off"), WorkbenchUi.NoteSize, false, "muted");
 			if (!GameLooks.GameReadsVariants)
 			{
 				Ui.Text(left.transform, StudioText.Get("effects.stage.no_variants"), WorkbenchUi.NoteSize, false, "muted");
@@ -1343,10 +1361,19 @@ namespace Lokr.Studio
 			{
 				return null;
 			}
+			if (replaces)
+			{
+				problem = !LookPicker.Items(content, kind, true).Any(i => i.Id == baseName) ? StudioText.Get("effects.variant.replaces_game_only") : ParticleFiles.List(modRoot, ParticleFiles.VariantsFolder).Any(f => string.Equals(f.name, baseName, StringComparison.OrdinalIgnoreCase)) || LookFiles.Has(modRoot, baseName) ? StudioText.Get("effects.variant.replaces_taken") : null;
+				if (problem != null)
+				{
+					app?.ShowDialog(this);
+					return null;
+				}
+			}
 			EffectsSession session;
 			try
 			{
-				session = EffectsSession.MakeVariant(modRoot, words, baseName, kind, content);
+				session = EffectsSession.MakeVariant(modRoot, words, baseName, kind, content, replaces);
 			}
 			catch (Exception failed) when (ModChange.IsFileProblem(failed))
 			{

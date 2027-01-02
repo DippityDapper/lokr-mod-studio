@@ -4,11 +4,12 @@ using System.IO;
 using System.Linq;
 using Ironhide.IronJSON;
 using Lokr.Studio.Effects;
+using Lokr.Studio.Maps;
 using Lokr.Studio.Sounds;
 
 namespace Lokr.Studio.Examples
 {
-	/// <summary>One thing an Example made in a mod: the Example's key (or, for a look of a hero's own, look. and its art's folder), what it is (a character, an ability, a look or a sound) and its id or name.</summary>
+	/// <summary>One thing an Example made in a mod: the Example's key (or, for a look of a hero's own, look. and its art's folder), what it is (a character, an ability, a look, a sound, a map, an adventure or an atlas) and its id or name.</summary>
 	public sealed class ExampleRecord
 	{
 		/// <summary>The Example's key (StudioExample.Key), or look.&lt;folder&gt; for a look of a hero's own.</summary>
@@ -100,6 +101,30 @@ namespace Lokr.Studio.Examples
 					return LookFiles.Has(modRoot, record.Id);
 				case ExampleKind.Sound:
 					return ModSoundGroups.Find(modRoot, record.Id) != null;
+				case ExampleKind.Map:
+					return Adventures.AtlasFiles.Maps(modRoot).Any(m => m.Id == record.Id);
+				case ExampleKind.Adventure:
+					return Adventures.AdventureFiles.Of(modRoot).Any(a => a.Id == record.Id && !a.ChangesGame);
+				case ExampleKind.Atlas:
+					return Adventures.AtlasFiles.Of(modRoot).Any(a => a.Id == record.Id && !a.ChangesGame);
+				case ExampleKind.Marker:
+					return ContentPickers.OwnMarkers(modRoot).Contains(record.Id);
+				case ExampleKind.Comic:
+					return Drafts.ScenarioFiles.Of(modRoot, Ironhide.Legends.View.Map.ModComics.File).Any(f => f.Id == record.Id);
+				case ExampleKind.Piece:
+					return PieceFiles.Of(modRoot).Any(p => p.Id == record.Id);
+				case ExampleKind.Item:
+					return File.Exists(Items.ItemFiles.ItemPath(modRoot, record.Id));
+				case ExampleKind.Loot:
+					return File.Exists(Items.ItemFiles.TablePath(modRoot, record.Id));
+				case ExampleKind.Achievement:
+					return File.Exists(Achievements.AchievementFiles.PathOf(modRoot, record.Id));
+				case ExampleKind.Quest:
+					return File.Exists(Quests.QuestFiles.PathOf(modRoot, record.Id));
+				case ExampleKind.Battlefield:
+					return File.Exists(Encounters.EncounterFiles.BoardPath(modRoot, record.Id));
+				case ExampleKind.Fight:
+					return File.Exists(Encounters.EncounterFiles.PathOf(modRoot, record.Id));
 				default:
 					return false;
 			}

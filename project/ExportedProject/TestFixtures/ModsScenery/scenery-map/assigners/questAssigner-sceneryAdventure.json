@@ -1,0 +1,28 @@
+{
+	"adventures": [
+		{
+			"id": "sceneryAdventure",
+			"level": 1,
+			"mapPrefab": "SceneryMap",
+			"mapOrientation": "Horizontal",
+			"defaultQuest": "rlDefault",
+			"defaultQuestGroup": "empty",
+			"globalQuests": [],
+			"emergentInterruptChance": 0,
+			"guild": { "food": 9, "loot": 0 },
+			"inventory": [],
+			"newMapGenerationConfig": { "enabled": false, "roads": [], "rules": [] },
+			"limits": [],
+			"nodes": [
+				{ "name": "start", "questGroup": "empty", "quests": [] },
+				{ "name": "woods1", "questGroup": "woods", "quests": [] },
+				{ "name": "plains1", "questGroup": "woods", "quests": [] },
+				{ "name": "boss", "questGroup": "empty", "quests": [], "forcedQuest": "KrumThrone" }
+			],
+			"questGroups": [
+				{ "name": "empty", "quests": [] },
+				{ "name": "woods", "quests": ["WildBerries", "DeerHerd"] }
+			]
+		}
+	]
+}

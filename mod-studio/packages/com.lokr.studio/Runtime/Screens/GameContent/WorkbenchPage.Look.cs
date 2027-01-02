@@ -27,8 +27,8 @@ namespace Lokr.Studio
 		/// <summary>Whether the recolour controls are open in the body panel.</summary>
 		public bool LookOpen => lookOpen;
 
-		/// <summary>Whether the recolour controls are shown open now: open, for a game body, the body panel not folded (the column is then RecolourWidth wide and the controls come first in it).</summary>
-		public bool LookShown => lookOpen && session.CanRecolour && !BodyShownFolded;
+		/// <summary>Whether the recolour controls are shown open now: open, for a game body or own art whose colours are listed (ArtLook), the body panel not folded (the column is then RecolourWidth wide and the controls come first in it).</summary>
+		public bool LookShown => lookOpen && (session.CanRecolour || session.CanRecolourArt) && !BodyShownFolded;
 
 		/// <summary>Opens or closes the recolour controls; opened, the body column shows them from its top.</summary>
 		public void ToggleLook()
@@ -46,11 +46,12 @@ namespace Lokr.Studio
 			}
 		}
 
-		/// <summary>The body panel's recolour part, for a game body only: how it is drawn now and Recolour (or Done), then, open, its colours and shader preset.</summary>
+		/// <summary>The body panel's recolour part, for a game body: how it is drawn now and Recolour (or Done), then, open, its colours and shader preset; for own art, its colours swapped in its frames (ArtLook).</summary>
 		private void BodyLook(RectTransform content)
 		{
 			if (!session.CanRecolour)
 			{
+				ArtLook(content);
 				return;
 			}
 			VariantDraft look = session.Look;

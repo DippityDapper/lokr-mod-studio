@@ -1,0 +1,42 @@
+{
+	"base": "",
+	"background": "bog",
+	"positions": { "startCameraPos": [5.5, -1.83013], "dock": [2.2, -1.83013] },
+	"boards": [
+		{ "width": 10, "height": 8, "walkable": [[1, 1], [0, 2], [0, 3], [-1, 4], [-1, 5], [-2, 6], [2, 1], [1, 2], [1, 3], [0, 4], [0, 5], [-1, 6], [3, 1], [2, 2], [2, 3], [1, 4], [1, 5], [0, 6], [4, 1], [3, 2], [3, 3], [2, 4], [2, 5], [1, 6], [5, 1], [4, 2], [4, 3], [3, 4], [3, 5], [2, 6], [6, 1], [5, 2], [5, 3], [4, 4], [4, 5], [3, 6], [7, 1], [6, 2], [6, 3], [5, 4], [5, 5], [4, 6], [8, 1], [7, 2], [7, 3], [6, 4], [6, 5], [5, 6]], "blocked": [[0, 0], [0, 1], [-1, 2], [-1, 3], [-2, 4], [-2, 5], [-3, 6], [-3, 7], [1, 0], [-2, 7], [2, 0], [-1, 7], [3, 0], [0, 7], [4, 0], [1, 7], [5, 0], [2, 7], [6, 0], [3, 7], [7, 0], [4, 7], [8, 0], [5, 7], [9, 0], [9, 1], [8, 2], [8, 3], [7, 4], [7, 5], [6, 6], [6, 7]] }
+	],
+	"variants": [
+		{
+			"name": "bog",
+			"heroes": [
+				{ "position": [3.3, -1.83013], "legend": true },
+				{ "position": [2.75, -2.32925] },
+				{ "position": [2.75, -1.33099] },
+				{ "position": [2.2, -1.83013] }
+			],
+			"enemies": [
+				{ "unit": "OrcWarrior", "position": [8.8, -1.83013], "flipped": true }
+			],
+			"cinematicUnits": [],
+			"objects": [
+				{ "image": "stone", "position": [8.8, -2.5] },
+				{ "image": "lantern", "position": [1.1, -0.9] }
+			]
+		}
+	],
+	"scenery": [
+		{ "id": "lantern", "picture": "lantern", "position": [5.5, -0.9] },
+		{ "id": "idol", "picture": "idol", "position": [3.3, -2.5], "states": { "awake": "idol_glow" } },
+		{ "id": "moss", "picture": "moss", "position": [6.6, -3.5], "layer": "ground" },
+		{ "id": "embers", "effect": "FixtureEmbers", "position": [1.65, -3.5], "layer": "ground", "every": [1, 2] },
+		{ "id": "mist", "picture": "mist", "layer": "front", "path": { "points": [[0, -0.6], [11, -1.2]], "speed": 0.5, "loop": "back" } },
+		{ "id": "firefly", "picture": "firefly", "path": { "points": [[4.4, -2.9], [6.05, -2.4], [7.7, -3.0]], "speed": 0.8, "loop": "back", "face": true } },
+		{ "id": "crate", "picture": "crate", "position": [9.9, -3.3], "group": "odd" },
+		{ "id": "barrel", "picture": "barrel", "position": [9.9, -3.3], "group": "odd" }
+	],
+	"groups": { "odd": { "chance": 0.6 } },
+	"parallax": {
+		"topFront": [{ "picture": "canopy" }, { "picture": "canopy", "flip": true }],
+		"bottomFront": [{ "picture": "reeds" }]
+	}
+}

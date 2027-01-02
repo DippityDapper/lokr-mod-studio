@@ -28,7 +28,7 @@ namespace Lokr.Installer
 		bool WaitForCopyClosed(Func<bool> stillOpen);
 	}
 
-	/// <summary>What to install: the game, the workspace, Steam's Play (and developer mode), shortcuts, and for tests a Python and a list of downloads given.</summary>
+	/// <summary>What to install: the game, the workspace, Steam's Play (and developer mode), shortcuts, bringing the Steam game's progress on a first install, and for tests a Python and a list of downloads given.</summary>
 	internal sealed class Plan
 	{
 		internal SteamGame Game;
@@ -40,6 +40,8 @@ namespace Lokr.Installer
 		internal bool Dev = true;
 
 		internal bool Shortcuts = true;
+
+		internal bool SteamProgress = true;
 
 		internal string Python;
 
@@ -215,6 +217,10 @@ namespace Lokr.Installer
 					throw new SetupException("The build stopped" + (failedStep != null ? " at \"" + failedStep + "\"" : "") + WhyStopped() + "(its log: " + Path.Combine(Own, "install.log") + "). Run the installer again to go on from there.");
 				}
 				phase++;
+				if (plan.SteamProgress)
+				{
+					BringSteamProgress();
+				}
 				ui.Progress("Steam's Play button", phase * 4, phases * 4);
 				Record record = Record.Read(workspace) ?? new Record();
 				string steam = plan.Game.Steam;
@@ -244,7 +250,7 @@ namespace Lokr.Installer
 				outcome.Message = outcome.PlaySet
 					? "Done. Press Play in Steam: it starts the modded game" + (plan.Dev ? " (in developer mode, so LoKR Mod Studio connects to it)" : "") + "."
 					: plan.Play
-						? "Done, but Steam's Play button isn't set (Steam stayed open): run the installer again with Steam closed, or start the game with the LoKR Moddable shortcut."
+						? "Done, but Steam's Play button isn't set (" + (playNotSet ?? "Steam stayed open") + "): " + (playNotSet == null || playNotSet == "Steam stayed open" ? "run the installer again with Steam closed, or start" : "start") + " the game with the LoKR Moddable shortcut."
 						: "Done. Start the modded game with the LoKR Moddable shortcut (Steam's Play starts your Steam game as before).";
 				Say(outcome.Message);
 				Say("LoKR Mod Studio: " + (Platform.IsWindows ? "its shortcut on your desktop and in the Start menu" : "LoKR Mod Studio in your applications menu") + " (or " + outcome.Studio + ").");
@@ -274,12 +280,16 @@ namespace Lokr.Installer
 			return Platform.RunsFrom(Path.Combine(workspace, "game"), "legends.exe", "lokr-mod-studio.exe");
 		}
 
+		/// <summary>Why Steam's Play button wasn't set, in words for the last message (null when it was, or wasn't asked for).</summary>
+		private string playNotSet;
+
 		/// <summary>Sets Steam's Play to the copy (play) or puts it back (not play: only the copy's own option is removed), Steam closed first; whether it is as asked.</summary>
 		private bool SetPlay(Builder builder, string steam, bool play, bool dev)
 		{
 			if (steam == null)
 			{
 				Say("Steam's folder wasn't found: Steam's Play button can't be set (start the game with the LoKR Moddable shortcut).");
+				playNotSet = "Steam's folder wasn't found";
 				return false;
 			}
 			bool replace = false;
@@ -295,6 +305,7 @@ namespace Lokr.Installer
 					if (!ui.Confirm("Steam's Play button already has a launch option for the game: " + (other ?? "(not this installer's)").Trim() + "\nReplace it, so Play starts the modded game? Uninstalling puts it back.", true))
 					{
 						Say("Steam's Play button wasn't changed: the game keeps its own launch option.");
+						playNotSet = "the game keeps its own launch option";
 						return false;
 					}
 					replace = true;
@@ -303,11 +314,13 @@ namespace Lokr.Installer
 				if (code != Builder.SteamRunning)
 				{
 					Say("Steam's Play button couldn't be set (the builder's exit " + code + ").");
+					playNotSet = "the installer couldn't change Steam's settings; its log: " + Path.Combine(Own, "install.log");
 					return false;
 				}
 				if (!ui.WaitForSteam(play ? "so its Play button can start the modded game" : "so its Play button can start your Steam game again"))
 				{
 					Say("Steam stayed open: its Play button wasn't changed.");
+					playNotSet = "Steam stayed open";
 					return false;
 				}
 			}
@@ -385,6 +398,41 @@ namespace Lokr.Installer
 		}
 
 		/// <summary>Uninstalls: Steam's Play put back and the copy, its shortcuts and the installer's tools removed by the builder's uninstall (Steam closed first), the mods kept unless asked; then the installer's own folder, record, note and Apps and features entry.</summary>
+		/// <summary>Whether the modded copy has no saves yet (so a first install offers to bring the Steam game's progress).</summary>
+		internal static bool CopyHasNoSaves(SteamGame game)
+		{
+			string company = SteamSaves.Company(game);
+			return company == null || !SteamSaves.HasSaves(Path.Combine(company, SteamSaves.CopyProduct));
+		}
+
+		/// <summary>Copies the Steam game's newest saves into the modded copy once, when it has none yet (SteamSaves); the Steam side only read, the copy's own saves never overwritten; a problem only said, the install goes on.</summary>
+		private void BringSteamProgress()
+		{
+			try
+			{
+				string company = SteamSaves.Company(plan.Game);
+				if (company == null)
+				{
+					return;
+				}
+				string copy = Path.Combine(company, SteamSaves.CopyProduct);
+				if (SteamSaves.HasSaves(copy))
+				{
+					Say("The modded game has saves of its own already: they're kept (SYNC STEAM SAVES on its slots screen replaces them with your Steam saves, keeping a backup).");
+					return;
+				}
+				string steamFolder = Path.Combine(company, SteamSaves.SteamProduct);
+				List<int> slots = SteamSaves.BringOnce(steamFolder, SteamSaves.CloudFolders(plan.Game.Steam), copy);
+				Say(slots.Count > 0
+					? "Copied your Steam saves into the modded game (slot " + string.Join(", ", slots) + "); your Steam game's saves aren't changed, and what you play in the modded game stays there."
+					: "No saves of the Steam game were found (in " + steamFolder + " and Steam Cloud's copy), so the modded game starts fresh.");
+			}
+			catch (Exception error)
+			{
+				Say("Your Steam saves couldn't be copied (" + error.Message + "): SYNC STEAM SAVES on the modded game's slots screen can do it later.");
+			}
+		}
+
 		internal void Uninstall()
 		{
 			string workspace = Path.GetFullPath(plan.Workspace);

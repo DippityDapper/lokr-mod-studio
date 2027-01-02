@@ -1,0 +1,201 @@
+{
+  "group": "adventures",
+  "order": 10,
+  "title": "tutorial.battlefields.title",
+  "summary": "tutorial.battlefields.summary",
+  "written": "docs/tutorials/69-a-place-to-fight.md",
+  "next": "fights",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.battlefields.intro.title",
+      "text": "tutorial.battlefields.intro.text"
+    },
+    {
+      "id": "new_place",
+      "title": "tutorial.battlefields.new_place.title",
+      "text": "tutorial.battlefields.new_place.text",
+      "words": {
+        "new_place": "adventures.new_place",
+        "empty": "battlefield.new.empty",
+        "make": "battlefield.new.make"
+      },
+      "anchor": "adventures.new_place",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "BattlefieldScreen"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.battlefields.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "paint",
+      "title": "tutorial.battlefields.paint.title",
+      "text": "tutorial.battlefields.paint.text",
+      "words": {
+        "blocked": "battlefield.tool.blocked",
+        "walk": "battlefield.tool.walkable"
+      },
+      "anchor": "battlefield.tool.blocked",
+      "done": {
+        "event": "battlefield.painted"
+      },
+      "show_me": true,
+      "where": "tutorial.battlefields.where_screen",
+      "where_anchors": [
+        "adventures.open_place",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "enemy",
+      "title": "tutorial.battlefields.enemy.title",
+      "text": "tutorial.battlefields.enemy.text",
+      "words": {
+        "enemy": "battlefield.add_enemy"
+      },
+      "anchor": "battlefield.add_enemy",
+      "done": {
+        "event": "battlefield.enemy_added"
+      },
+      "show_me": true,
+      "where": "tutorial.battlefields.where_screen",
+      "where_anchors": [
+        "adventures.open_place",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "move",
+      "title": "tutorial.battlefields.move.title",
+      "text": "tutorial.battlefields.move.text",
+      "anchor": "battlefield.board",
+      "done": {
+        "event": "battlefield.moved"
+      },
+      "where": "tutorial.battlefields.where_screen",
+      "where_anchors": [
+        "adventures.open_place",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "ground",
+      "title": "tutorial.battlefields.ground.title",
+      "text": "tutorial.battlefields.ground.text",
+      "words": {
+        "picture": "battlefield.ground.pick_picture",
+        "game": "battlefield.ground.pick_game"
+      },
+      "anchor": "battlefield.ground.picture",
+      "done": {
+        "event": "battlefield.ground_changed"
+      },
+      "show_me": true,
+      "where": "tutorial.battlefields.where_screen",
+      "where_anchors": [
+        "adventures.open_place",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "prop",
+      "title": "tutorial.battlefields.prop.title",
+      "text": "tutorial.battlefields.prop.text",
+      "words": {
+        "prop": "battlefield.add_image_prop",
+        "game": "battlefield.add_prop"
+      },
+      "anchor": "battlefield.add_image_prop",
+      "done": {
+        "event": "battlefield.prop_added"
+      },
+      "show_me": true,
+      "where": "tutorial.battlefields.where_screen",
+      "where_anchors": [
+        "adventures.open_place",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "scenery",
+      "title": "tutorial.battlefields.scenery.title",
+      "text": "tutorial.battlefields.scenery.text",
+      "words": {
+        "add": "battlefield.add_picture"
+      },
+      "anchor": "battlefield.add_picture",
+      "done": {
+        "event": "battlefield.piece_added"
+      },
+      "show_me": true,
+      "where": "tutorial.battlefields.where_screen",
+      "where_anchors": [
+        "adventures.open_place",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "checks",
+      "title": "tutorial.battlefields.checks.title",
+      "text": "tutorial.battlefields.checks.text",
+      "anchor": "battlefield.checks",
+      "where": "tutorial.battlefields.where_screen",
+      "where_anchors": [
+        "adventures.open_place",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.battlefields.save.title",
+      "text": "tutorial.battlefields.save.text",
+      "words": {
+        "save": "battlefield.save"
+      },
+      "anchor": "battlefield.save",
+      "done": {
+        "event": "battlefield.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.battlefields.where_screen",
+      "where_anchors": [
+        "adventures.open_place",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "walk",
+      "title": "tutorial.battlefields.walk.title",
+      "text": "tutorial.battlefields.walk.text",
+      "words": {
+        "walk": "battlefield.walk.button"
+      },
+      "anchor": "battlefield.walk_card",
+      "where": "tutorial.battlefields.where_screen",
+      "where_anchors": [
+        "adventures.open_place",
+        "mod.adventures",
+        "page.back"
+      ]
+    }
+  ]
+}

@@ -253,3 +253,9 @@ some take the first, some the last, `AbilitySpecial` takes them all).
 KeyValues patches (`name.patch.txt`) are not converted: write them as JSON patches
 (`content-checks.md`, "Patches"). In a JSON patch an action list is an array, so it is replaced
 whole.
+
+## Effect names
+
+`CastFXId` and `EffectName` name an effect of the game's or a mod's. Leave the line out for none. A name nothing has
+is left out in the fight and reported once; `check-content --abilities` warns of it and of an empty one. An action
+that fails for another reason is ended and logged, and the fight goes on.

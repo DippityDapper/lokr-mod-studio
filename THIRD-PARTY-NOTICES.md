@@ -16,8 +16,9 @@ The builder fetches or uses these on your machine:
 
 Some of the moddable game's own bundle's art (`project/ExportedProject/Assets/OwnBundle/`: interface pieces and
 particle textures) is by **Kenney** (www.kenney.nl), released under Creative Commons Zero (CC0 1.0): free to use,
-change and share, no credit required; we credit Kenney anyway, with thanks. Some are resized or renamed from the
-originals; `OwnBundle/CREDITS.md` lists which pack each comes from. Its fonts (`OwnBundle/Fonts/`, the panels' font)
+change and share, no credit required; we credit Kenney anyway, with thanks. Some are resized, renamed or recoloured
+from the originals (the mod menus' pieces by `tools/make-menu-look.py`); `OwnBundle/CREDITS.md` lists which pack each
+comes from. Its fonts (`OwnBundle/Fonts/`, the panels' font)
 are **Noto Sans** Regular and Bold by the Noto Project Authors, under the SIL Open Font License 1.1, unchanged; the
 licence's text is beside them (`OwnBundle/Fonts/NotoSans-OFL.txt`).
 
@@ -25,8 +26,10 @@ Mod Studio (`mod-studio/`) ships others' work in its default theme, its Examples
 - **Kenney**'s UI Pack 2.0 (www.kenney.nl, CC0 1.0): the theme's pictures (most darkened by our theme tool) and click
   sounds (`mod-studio/packages/com.lokr.studio/Runtime/Resources/StudioTheme/`), credited in its `CREDITS.md`;
   Kenney's Toon Characters 1.0 (CC0 1.0) in the tutorials' example art (Grub the Zombie and the pictures' stand-ins,
-  `mod-studio/docs/tutorials/art/`, its `README.md` and the Toon Characters licence beside it); and Kenney's
-  Interface Sounds and Game Icons (CC0 1.0) for the Examples' chime and speaker.
+  `mod-studio/docs/tutorials/art/`, its `README.md` and the Toon Characters licence beside it); Kenney's
+  Interface Sounds and Game Icons (CC0 1.0) for the Examples' chime and speaker; and Kenney's Cartography Pack, Pirate
+  Pack and Background Elements Redux (CC0 1.0) for the map and atlas Examples' parchment, ink drawings, sea, sand,
+  palms and hills (`Examples~/map/`, `Examples~/atlas/`).
 - **The Pixel Prototype Player** pack: the Examples' heroes (Proto Blade, Proto Marksman and Proto Arcanist,
   `mod-studio/packages/com.lokr.studio/Examples~/`) and the tutorials' heroes made from them. Its licence lets it be
   modified, or used personally and commercially, with no credit required; we credit it anyway, with thanks.

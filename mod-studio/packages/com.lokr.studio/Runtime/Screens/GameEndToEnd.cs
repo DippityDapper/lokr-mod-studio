@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Lokr.Studio
 {
-	/// <summary>The whole program against the real game, end to end (-capture DIR -capture-game-e2e, the game started with -dev, -mods the folder -capture-mods names and -studio-port the program's): the Game button at the title, the atlas and a fight; a hero made on the workbench and sent live; the throwaway test profile (on its atlas the unlock reveal waiting for a click, Show in game's Close it and show); Go to an adventure (what waits for a click given with the Game button's Click through) and the run's gold set; a saved Play test setup played (a level and a pick); the fight's controls (pause, step, a unit's health, the AI playing the player's side with its moves worded in the feed, heal, win: the result said from fightEnded, the victory sign clicked through) and its actions; a stat changed live reaching the hero in the fight; Try in game (a quick test fight with a new ability, then aimed and cast on the player's turn; the won fight's answer gone in it); Go to the atlas and Show in game opening the roster on the hero; each a picture (the game's own beside some, through screenshot) and a STUDIO_E2E line, a step not done in time a STUDIO_E2E_FAILED.</summary>
+	/// <summary>The whole program against the real game, end to end (-capture DIR -capture-game-e2e, the game started with -dev, -mods the folder -capture-mods names and -studio-port the program's): the Game button at the title, the atlas and a fight; a hero made on the workbench and sent live; the throwaway test profile (on its atlas the unlock reveal waiting for a click, Show in game's Close it and show); Try in game for an atlas of the mod's own (sent live unsaved, its page shown, a polaroid moved live, its first adventure won and the next polaroid's unlock seen in the reveal, the game's check); Go to an adventure (what waits for a click given with the Game button's Click through), the run followed (runStarted, nodeReached, its map for the map screen) and the run's gold set; a saved Play test setup played (a level and a pick); the fight's controls (pause, step, a unit's health, the AI playing the player's side with its moves worded in the feed, heal, win: the result said from fightEnded, the victory sign clicked through) and its actions; a stat changed live reaching the hero in the fight; Try in game (a quick test fight with a new ability, then aimed and cast on the player's turn; the won fight's answer gone in it); Go to the atlas and Show in game opening the roster on the hero; each a picture (the game's own beside some, through screenshot) and a STUDIO_E2E line, a step not done in time a STUDIO_E2E_FAILED.</summary>
 	public static class GameEndToEnd
 	{
 		/// <summary>The command-line option that runs these steps (and only these).</summary>
@@ -73,6 +73,9 @@ namespace Lokr.Studio
 
 			ShowInGameButton show = app.GetComponentsInChildren<ShowInGameButton>().FirstOrDefault(b => b.Note == null);
 			yield return ShowInTheRoster(app, link, show, heroId, folder, "e05", failures);
+			yield return TheAtlas(app, link, live, mod, folder, failures);
+			app.Show(page);
+			yield return Frames(3);
 
 			GoToDialog.Open(app);
 			yield return Frames(3);
@@ -87,6 +90,19 @@ namespace Lokr.Studio
 			yield return Settle(1f);
 			yield return Shot(folder, "e07-map", failures);
 			yield return GameShot(link, folder, "e07-game-map", failures);
+			RunEvent started = link.RunEvents.LastOrDefault(e => e.Kind == RunEventKinds.Started);
+			RunEvent reached = link.RunEvents.LastOrDefault(e => e.Kind == RunEventKinds.Reached);
+			Step(started != null && started.Adventure == adventure && started.Seed == Seed.ToString(System.Globalization.CultureInfo.InvariantCulture), "the run followed: runStarted " + (started == null ? "none" : started.Adventure + " seed " + started.Seed + " at " + started.Node) + ", nodeReached " + (reached == null ? "none" : reached.Node + " (" + reached.Quest + (reached.Plays ? ", plays" : "") + ")") + "; the Game panel says \"" + GameWords.RunEvent(started) + "\"", failures);
+			RunFollow follow = RunFollow.Of(link);
+			System.Action drawn = () => { };
+			follow.Changed += drawn;
+			yield return Until(() => follow.Map != null, r => ok = r);
+			Step(ok && follow.Map.Adventure == adventure && follow.Map.Nodes.Count > 0 && follow.Map.Party != null, "the run's map for the map screen (RunFollow, map): " + (follow.Map == null ? "none" + Why(follow.Refused) : follow.Map.Nodes.Count + " nodes, " + follow.Map.Roads.Count + " roads, the party on " + follow.Map.Party + ", start " + follow.Map.Start + ", boss " + follow.Map.Boss), failures);
+			follow.Changed -= drawn;
+			panel.Open();
+			yield return Frames(3);
+			yield return Shot(folder, "e07-panel-run", failures);
+			panel.Close();
 
 			GameReply gold = null;
 			link.SetRunAmount("setGold", 999, r => gold = r);
@@ -277,6 +293,103 @@ namespace Lokr.Studio
 			Step(ok && own.Ok, "back on the game's own profile" + Why(own), failures);
 			link.Stop();
 		}
+
+		/// <summary>Try in game for an atlas of the mod's own (two of the game's adventures, the second unlocked by winning the first): made on the atlas screen and sent live unsaved, Show it in the game (its page shown), a polaroid moved live (dropped, the game's atlas drawn again), saved, its first adventure won in the game (the atlas opened again, the reveal showing the second unlocking, clicked through, the page shown again), the game's check of it; pictures of the program and the game's own.</summary>
+		private static IEnumerator TheAtlas(StudioApp app, GameLink link, LiveChanges live, StudioMod mod, string folder, Action<int> failures)
+		{
+			bool ok = false;
+			Lokr.Studio.Adventures.AtlasDraft draft = Lokr.Studio.Adventures.AtlasDraft.New(mod.Root, AtlasId, false, "E2E Isles");
+			draft.Add(FirstAdventure, new Vector2(-2f, 0f), FirstAdventure);
+			draft.Add(NextAdventure, new Vector2(2f, 0.5f), NextAdventure);
+			draft.SetUnlockedBy(NextAdventure, FirstAdventure);
+			draft.FitBounds();
+			AtlasScreen screen = new AtlasScreen(draft);
+			int answers = live.Answers;
+			app.Show(screen);
+			yield return Until(() => live.Answers > answers && live.StatusOf(mod.Root).State != LiveState.Sending, r => ok = r);
+			Step(ok, "a new atlas of the mod's own on the atlas screen, sent live unsaved: " + Live(live, mod.Root), failures);
+			yield return Frames(3);
+			yield return Shot(folder, "e23-atlas-screen", failures);
+			AtlasTryDialog dialog = screen.TryInGame();
+			yield return Frames(3);
+			yield return Shot(folder, "e24-atlas-try", failures);
+			Lokr.Studio.Adventures.AtlasTry tryer = dialog.Try;
+			tryer.Show();
+			yield return Until(() => !tryer.Busy, r => ok = r);
+			yield return Until(() => link.Context.Atlas?.Page == AtlasId, r => ok = r && !tryer.LastProblem);
+			Step(ok, "Show it in the game: \"" + tryer.Last + "\"; the game's atlas shows " + link.Context.Atlas?.Page + " of " + string.Join(", ", link.Context.Atlas?.Pages ?? new string[0]), failures);
+			yield return Settle(2f);
+			yield return Shot(folder, "e24-atlas-shown", failures);
+			yield return GameShot(link, folder, "e24-game-atlas-page", failures);
+			app.CloseDialog();
+			yield return Frames(2);
+			answers = live.Answers;
+			GameRefresh drawn = null;
+			Action<GameRefresh> heard = refresh =>
+			{
+				if (refresh.Screens.Contains("atlas"))
+				{
+					drawn = refresh;
+				}
+			};
+			link.Refreshed += heard;
+			draft.Move(NextAdventure, new Vector2(1f, -1f));
+			yield return Until(() => live.Answers > answers && live.StatusOf(mod.Root).State != LiveState.Sending, r => ok = r);
+			LiveStatus moved = live.StatusOf(mod.Root);
+			bool now = moved.Refresh != null && moved.Refresh.Screens.Contains("atlas");
+			if (!now)
+			{
+				yield return Until(() => drawn != null, r => ok = r);
+			}
+			link.Refreshed -= heard;
+			Step(ok && (now || drawn != null), "a polaroid moved on the board went live once, at its drop: " + Live(live, mod.Root) + (now ? " (drawn at once)" : drawn != null ? " (drawn later at rest: refreshed later)" : " (not drawn)"), failures);
+			yield return Settle(2f);
+			yield return Shot(folder, "e25-moved", failures);
+			yield return GameShot(link, folder, "e25-game-moved", failures);
+			Step(screen.Save() == null, "the atlas saved into the mod: " + Live(live, mod.Root), failures);
+			yield return Until(() => live.StatusOf(mod.Root).State != LiveState.Sending, r => ok = r);
+			dialog = screen.TryInGame();
+			dialog.ShowSection(AtlasTryDialog.WinsSection);
+			yield return Frames(3);
+			yield return Shot(folder, "e26-atlas-wins", failures);
+			tryer.Win(FirstAdventure, true);
+			yield return Until(() => link.Context.Waiting != null && link.Context.Waiting.Unlocks && link.Context.Waiting.Adventures.Count > 0 || !tryer.Busy && tryer.LastProblem, r => ok = r);
+			GameLayer reveal = link.Context.Waiting;
+			Step(ok && reveal != null && reveal.Adventures.Contains(NextAdventure), "won " + FirstAdventure + " in the game: the atlas opened again, its reveal shows " + (reveal == null ? "nothing" : string.Join(", ", reveal.Adventures)) + " (\"" + tryer.Last + "\")", failures);
+			yield return Settle(2f);
+			yield return Shot(folder, "e27-atlas-reveal", failures);
+			yield return GameShot(link, folder, "e27-game-reveal", failures);
+			ThemedButton through = ClickThroughButton(app);
+			if (through != null)
+			{
+				through.onClick.Invoke();
+			}
+			else
+			{
+				link.ClickThrough(null);
+			}
+			yield return Until(() => !tryer.Busy, r => ok = r);
+			Step(ok && !tryer.LastProblem && link.Context.Atlas?.Page == AtlasId, "clicked through; then the atlas's page shown again with " + NextAdventure + " unlocked: \"" + tryer.Last + "\" (the page " + link.Context.Atlas?.Page + ")", failures);
+			yield return Settle(3f);
+			yield return Shot(folder, "e28-atlas-unlocked", failures);
+			yield return GameShot(link, folder, "e28-game-unlocked", failures);
+			dialog.ShowSection(AtlasTryDialog.CheckSection);
+			tryer.Check();
+			yield return Until(() => !tryer.Busy, r => ok = r);
+			Step(ok && tryer.Checked != null, "the game's check of the atlas: \"" + tryer.Last + "\"" + (tryer.Checked == null ? "" : " (" + string.Join(" | ", tryer.Checked.Findings.Select(f => f.Severity + ": " + f.Message)) + ")"), failures);
+			yield return Frames(3);
+			yield return Shot(folder, "e29-atlas-check", failures);
+			app.CloseDialog();
+		}
+
+		/// <summary>The id of the atlas the steps make.</summary>
+		public const string AtlasId = "e2eIsles";
+
+		/// <summary>The first polaroid's adventure (the game's, open on a fresh test profile).</summary>
+		public const string FirstAdventure = "forest";
+
+		/// <summary>The second polaroid's adventure, unlocked by winning the first.</summary>
+		public const string NextAdventure = "mountain";
 
 		/// <summary>Show in game on the workbench at the atlas: offered the roster, clicked, the game's answer and the roster's hero in its context; a picture of the program and the game's own (named by the step's prefix).</summary>
 		private static IEnumerator ShowInTheRoster(StudioApp app, GameLink link, ShowInGameButton show, string heroId, string folder, string prefix, Action<int> failures)

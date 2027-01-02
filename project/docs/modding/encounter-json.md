@@ -36,7 +36,7 @@ defined this way: 259 files, converted from the Lua by `tools/archive/luaconv/co
 }
 ```
 
-Every field is optional. `scripts` is described under C# scripts below. `battlefield`, `variant` and `spawns` are described under Battlefield
+Every field is optional. `music` (content API 3.32) is described under Camera and music. `scripts` is described under C# scripts below. `battlefield`, `variant` and `spawns` are described under Battlefield
 below, `enemyGroups` and `wakeRange` under Exploration, `camera` and the fight's music under Camera
 and music, `dialogs` under Dialogs in the fight. `init` is one call or an array of calls, run when
 the encounter starts, before its fight starts its music; a call there that is a step played on its
@@ -46,6 +46,11 @@ Rules below) says what ends the fight, and `events` (optional, see Events below)
 things that happen in it. `cinematics` maps each
 name to its steps; the game plays `OnStart`, `OnEnd`, `OnLose`, `OnEndTurn<n>` and any names that
 abilities or other cinematics trigger.
+
+Without `OnStart` or `OnEnd` the default script's play. A room before the last is then left with the arrow
+(`ShowMoveForwardButton`); the last room, without an `OnEnd` of its own, ends as the game's fights do, with
+the victory banner and its arrow (`ShowFightResume`). An `OnEnd` of your own plays as written: end a fight's
+last room with `ShowFightResume` (or `GoToVictoryScreen` for an adventure's boss).
 
 ## Battlefield
 
@@ -202,13 +207,21 @@ zooming by itself: wider in cinematics, nearer on an action. `camera` gives an e
   game sizes its own zooms, and the zoom is never wider than fits the box. Steps setting a zoom
   (`OverrideCinematicOrthoSize`, `OverrideIngameOrthoSize`) leave a locked zoom as it is. Without a
   zoom, the camera zooms as the game's does, inside the box.
+- `zooms` (optional, content API 3.32): `[nearest, widest]`, in the same units as `zoom`. The game's
+  own zooms (nearing on an action, widening for cinematics, the steps setting a zoom) stay between
+  them; the widest is never wider than fits the box. A locked `zoom` still wins. `zooms` may stand
+  alone, without `bounds`: then the camera keeps to the battlefield's art, only its zooms kept
+  between the two (`"camera": {"zooms": [2.4, 3.0]}`).
 
 A fight over several rooms takes each room's own encounter's camera (a room without one keeps its
 battlefield's and the game's zooms). The camera is only shown: a fight plays the same with it, and
 headless runs don't have one. `check-content` says what it does and names walkable hexes of the
 board outside the box (the player can't see a unit standing there) and a zoom wider than it.
 
-**Music.** A fight plays the playlist of the music prefab its init loads
+**Music.** `"music"` (content API 3.32) is the track the fight starts with, by name as `PlayMusic`
+names one, or `"none"`: the fight starts in silence, until a `PlayMusic` step starts the music.
+A later room whose own file has `music` plays it as that room begins (`"none"` fades it out).
+Without `music`, a fight plays the playlist of the music prefab its init loads
 (`{"InstantiateDynamicSoundGroup": "DynamicSoundGroupHUDMusicForestFightInside"}`, as most shipped
 encounters' inits do), else the forest's outside song. `{"PlayMusic": name}` plays a track by name,
 looping, from then on: one of the game's songs (`krl_music_combat_mountain_bossfight`: any of them,
@@ -219,7 +232,7 @@ whatever prefab the fight loaded, `mod-assets.md`, Music) or a mod's own track
 the playlists are as they were before it, so the map plays its own again.
 
 ```json
-"init": [{"PlayMusic": "my_battle"}],
+"music": "my_battle",
 "events": [{"on": "roundStart", "round": 3, "once": true, "steps": [{"PlayMusic": "krl_music_combat_forest_bossfight"}]}]
 ```
 
@@ -268,6 +281,35 @@ A short example, a speech beat from `combat_swampInvaders`:
 	{"Sleep": 1.8}
 ]}
 ```
+
+### Scenery steps
+
+Content API 3.32. Two steps act on the battlefield's scenery (its `board.json` `"scenery"`, `board-json.md`)
+in the fight's view only. Headless (check-content, Mod Studio's headless fights, replays) they do nothing and take
+no frames, so a fight plays the same with them.
+
+- `{"Scenery": [id, action]}` or `{"Scenery": [id, "state", look]}`: every piece of that id is shown (`show`),
+  hidden (`hide`), played again from the start of its look (`play`) or switched to one of its looks (`state`, a
+  name of its `"states"`, or `default` for its own picture). The id is a piece of the battlefield's scenery, or one
+  a `SpawnPiece` step gave.
+- `{"SpawnPiece": [name, where]}` or `{"SpawnPiece": [name, where, id]}`: spawns a piece among the units. `name` is
+  a piece (the mod's `assets/scenario/<name>/piece.json`, or a game scenario prefab) or a picture (a mod's, still
+  or animated, or the game's). It is shown at once, even if its template is hidden. `where` is read as the step
+  plays. It is a named position of the room (its `CinematicData`), a unit's role, `[x, y]` a point of the room (as
+  spawns give one), or a position call (`{"RoomPosition": [x, y]}`). `id` (the name when left out) is what
+  `Scenery` steps call it. A `where` that names nothing fails the step, headless too.
+
+```json
+{"on": "healthBelow", "role": "boss", "fraction": 0.5, "once": true, "steps": [
+	{"Scenery": ["idol", "state", "awake"]},
+	{"SpawnPiece": ["Crack", "boss"]},
+	{"PlayMusic": "my_phase2"}]}
+```
+
+A piece a step names that the fight hasn't, or a look it hasn't, is a warning in the content report. Fight
+scenery takes no clicks: a fight's clicks pick hexes. To change the scenery as the fight begins, put the steps in a
+`roundStart` handler for round 1: a `fightStart` handler is the encounter's opening cinematic, so it replaces the
+default one, which raises the curtain (`SetCurtain`) and starts the fight.
 
 ## Roles
 
@@ -584,6 +626,25 @@ In the kit, an encounter's dialogs are its children (a dialog holding its lines,
 replies its children), added on the encounter's inspector by name. Assets > Create > LoKR >
 Encounter > Example fight in waves is a sample of what this file can do: a boss, a wave in round
 2, a goblin held until a reply calls it, a decorative ranger, and a parley when the fight starts.
+
+## Checks
+
+Content API 3.32. One set of rules checks an encounter's file, at `check-content`, in Mod Studio and in the fight
+content check, without a fight:
+
+- `EncounterJsonLoader.Check(file)`: what the loader would refuse (a field it doesn't know; spawns, enemy groups,
+  wake range, camera, music, rules, events, scripts, stages or dialogs not of their shape) and every step of its
+  init, cinematics, events and woke steps. Each problem says where it is (`cinematics OnStart, step 3: ...`). It
+  is empty when the file loads.
+- `EncounterSteps.Problem(step)`: one step's JSON, by `CinematicJson`'s own binding. It checks the method is
+  there and its arguments are as many as it takes, each of its kind. The calls in them must give what they stand
+  for, and `Scenery` and `SpawnPiece` keep their own rules (a `SpawnPiece`'s name must be something to spawn).
+  `EncounterSteps.All()` lists every step with its parameters' kinds (`role`, `position`, `number`, `text`,
+  `flag`, `choice`, `steps`, `value`); `Calls()` adds the calls giving values (`RoomPosition`,
+  `FindCinematicUnit`, ...).
+- `FightContentCheck.CheckEncounter` adds the battlefield: a `Scenery` id that neither its scenery nor a
+  `SpawnPiece` step gives is a warning. `FightContentCheck.CheckDraft` checks an unsaved encounter and its unsaved
+  `board.json` together, as if saved; an unsaved `<id>.patch.json` is checked as the game's encounter it patches.
 
 ## Testing
 

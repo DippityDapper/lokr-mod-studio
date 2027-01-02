@@ -1,0 +1,249 @@
+{
+  "group": "adventures",
+  "order": 1,
+  "title": "tutorial.atlas.title",
+  "summary": "tutorial.atlas.summary",
+  "written": "docs/tutorials/59-an-atlas-of-your-own.md",
+  "next": "adventure",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.atlas.intro.title",
+      "text": "tutorial.atlas.intro.text",
+      "copy": "docs/tutorials/art/proto-blade.aseprite"
+    },
+    {
+      "id": "new_atlas",
+      "title": "tutorial.atlas.new_atlas.title",
+      "text": "tutorial.atlas.new_atlas.text",
+      "words": {
+        "adventures": "mod.adventures",
+        "new_atlas": "adventures.new_atlas"
+      },
+      "anchor": "adventures.new_atlas",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "NewAtlasDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.atlas.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "make",
+      "title": "tutorial.atlas.make.title",
+      "text": "tutorial.atlas.make.text",
+      "words": {
+        "from_game": "atlas.new.from_game",
+        "replaces": "atlas.replaces",
+        "make": "atlas.new.make",
+        "new_atlas": "adventures.new_atlas"
+      },
+      "anchor": "atlas.new.make",
+      "done": {
+        "event": "atlas.made"
+      },
+      "where": "tutorial.atlas.where_new",
+      "where_anchors": [
+        "adventures.new_atlas",
+        "mod.adventures",
+        "page.back"
+      ],
+      "clear": [
+        "atlas.new.name",
+        "atlas.new.empty"
+      ]
+    },
+    {
+      "id": "add",
+      "title": "tutorial.atlas.add.title",
+      "text": "tutorial.atlas.add.text",
+      "words": {
+        "add": "atlas.add_polaroid",
+        "use": "common.use",
+        "open": "common.open"
+      },
+      "anchor": "atlas.add_polaroid",
+      "done": {
+        "event": "atlas.polaroid_moved"
+      },
+      "show_me": true,
+      "where": "tutorial.atlas.where_atlas",
+      "where_anchors": [
+        "adventures.open_atlas",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "look",
+      "title": "tutorial.atlas.look.title",
+      "text": "tutorial.atlas.look.text",
+      "words": {
+        "forest": "atlas.look.forest",
+        "none": "atlas.look.none"
+      },
+      "anchor": "atlas.look",
+      "done": {
+        "event": "atlas.look_changed"
+      },
+      "where": "tutorial.atlas.where_polaroid",
+      "where_anchors": [
+        "atlas.board",
+        "adventures.open_atlas",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "picture",
+      "title": "tutorial.atlas.picture.title",
+      "text": "tutorial.atlas.picture.text",
+      "words": {
+        "picture": "atlas.picture.pick"
+      },
+      "anchor": "atlas.picture",
+      "done": {
+        "event": "atlas.picture_given"
+      },
+      "where": "tutorial.atlas.where_polaroid",
+      "where_anchors": [
+        "atlas.board",
+        "adventures.open_atlas",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "size",
+      "title": "tutorial.atlas.size.title",
+      "text": "tutorial.atlas.size.text",
+      "words": {
+        "game": "atlas.size.game"
+      },
+      "anchor": "atlas.size",
+      "done": {
+        "event": "atlas.polaroid_sized"
+      },
+      "where": "tutorial.atlas.where_polaroid",
+      "where_anchors": [
+        "atlas.board",
+        "adventures.open_atlas",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "unlock",
+      "title": "tutorial.atlas.unlock.title",
+      "text": "tutorial.atlas.unlock.text",
+      "words": {
+        "pick": "atlas.unlocked_by.pick",
+        "use": "common.use"
+      },
+      "anchor": "atlas.unlocked_by",
+      "done": {
+        "event": "atlas.unlocked_by"
+      },
+      "show_me": true,
+      "where": "tutorial.atlas.where_polaroid",
+      "where_anchors": [
+        "atlas.board",
+        "adventures.open_atlas",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "music",
+      "title": "tutorial.atlas.music.title",
+      "text": "tutorial.atlas.music.text",
+      "words": {
+        "pick": "atlas.music.pick",
+        "file": "atlas.music.file",
+        "open": "common.open"
+      },
+      "anchor": "atlas.music",
+      "done": {
+        "event": "atlas.music_set"
+      },
+      "show_me": true,
+      "where": "tutorial.atlas.where_atlas",
+      "where_anchors": [
+        "adventures.open_atlas",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "zoom",
+      "title": "tutorial.atlas.zoom.title",
+      "text": "tutorial.atlas.zoom.text",
+      "words": {
+        "open": "common.open"
+      },
+      "anchor": "atlas.board",
+      "done": {
+        "event": "atlas.zoom_changed"
+      },
+      "where": "tutorial.atlas.where_atlas",
+      "where_anchors": [
+        "adventures.open_atlas",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "show_as",
+      "title": "tutorial.atlas.show_as.title",
+      "text": "tutorial.atlas.show_as.text",
+      "copy": "docs/tutorials/art/atlas-parts",
+      "words": {
+        "parts": "atlas.parts",
+        "picture": "atlas.picture.pick",
+        "locked": "atlas.shown.locked",
+        "won": "atlas.shown.won",
+        "open": "common.open"
+      },
+      "anchor": "atlas.show_as",
+      "done": {
+        "event": "atlas.shown_as"
+      },
+      "show_me": true,
+      "where": "tutorial.atlas.where_atlas",
+      "where_anchors": [
+        "adventures.open_atlas",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.atlas.save.title",
+      "text": "tutorial.atlas.save.text",
+      "words": {
+        "save": "atlas.save",
+        "open": "common.open"
+      },
+      "anchor": "atlas.save",
+      "done": {
+        "event": "atlas.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.atlas.where_atlas",
+      "where_anchors": [
+        "adventures.open_atlas",
+        "mod.adventures",
+        "page.back"
+      ],
+      "clear": [
+        "atlas.checks"
+      ]
+    }
+  ]
+}

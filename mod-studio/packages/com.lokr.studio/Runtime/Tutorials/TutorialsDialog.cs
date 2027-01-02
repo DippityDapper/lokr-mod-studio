@@ -149,6 +149,8 @@ namespace Lokr.Studio
 					return StudioText.Get("tutorials.group.abilities");
 				case "effects":
 					return StudioText.Get("tutorials.group.effects");
+				case "adventures":
+					return StudioText.Get("tutorials.group.adventures");
 				case "testing":
 					return StudioText.Get("tutorials.group.testing");
 				default:

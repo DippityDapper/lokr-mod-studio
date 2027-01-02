@@ -495,6 +495,10 @@ namespace Lokr.Studio
 			{
 				said.Add(StudioText.Plural("live.refreshed.screens", refresh.Screens.Count));
 			}
+			if (refresh.AtRest.Count > 0)
+			{
+				said.Add(StudioText.Get("live.refreshed.at_rest"));
+			}
 			foreach (GameNextTime later in refresh.NextTime)
 			{
 				string why = Why(later);

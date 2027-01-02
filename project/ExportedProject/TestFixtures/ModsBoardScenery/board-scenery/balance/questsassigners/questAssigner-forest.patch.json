@@ -1,0 +1,5 @@
+{
+	"adventures": [
+		{ "id": "forest", "questGroups": [ { "name": "subNodes", "$append": { "quests": ["FixtureSceneryQuest"] } } ] }
+	]
+}

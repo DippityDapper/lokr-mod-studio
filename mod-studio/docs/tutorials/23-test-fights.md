@@ -36,6 +36,11 @@ fight, above **Fight controls**: the game goes back to its title screen and read
 the game. **Don't use the game's own pause menu to get out of it**: its Forfeit gives up the run saved on your profile.
 During a test fight the game saves nothing, so your save is as it was before.
 
+**Once the fight is won or lost**, the game shows its own panel over the battlefield: **Victory** or **Defeat** (with
+who fell), **Restart** (the same fight again, same party, levels and skills, with a new seed) and **Exit** (back to the
+atlas of the save that was loaded, or to the main menu when none was). Enter restarts, Esc exits. Mod Studio's Game
+panel says which one was pressed; its own **Leave the test fight** and **Restart the fight** still work too.
+
 ## A play test
 
 A play test is a test fight with more choices, which you can save and play again. **Fight with it** opens it with the

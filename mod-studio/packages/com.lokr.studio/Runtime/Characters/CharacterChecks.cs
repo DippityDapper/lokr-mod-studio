@@ -92,6 +92,8 @@ namespace Lokr.Studio.Characters
 		public const string UntargetableForGood = "untargetable_for_good";
 		public const string SkillsPastKeys = "skills_past_keys";
 		public const string FeetOff = "feet_off";
+		public const string AbilityModMissing = "ability_mod_missing";
+		public const string NeedUpdated = "need_updated";
 
 		public const string FixName = "type_name";
 		public const string FixBody = "pick_body";
@@ -116,9 +118,10 @@ namespace Lokr.Studio.Characters
 		public const string FixFeet = "line_up_feet";
 		public const string FixTiming = "open_timing";
 		public const string FixDrawPoses = "draw_poses";
+		public const string FixMarkChecked = "mark_checked";
 	}
 
-	/// <summary>What the checks need besides the draft: the game (its units, unique ids, abilities, heroes' and enemies' stats, its bodies' animations), the mod's abilities and its other units, and the animations the character's body has when known otherwise (the Art module's output for Krita and Aseprite files).</summary>
+	/// <summary>What the checks need besides the draft: the game (its units, unique ids, abilities, heroes' and enemies' stats, its bodies' animations), the mod's abilities and its other units, the other mods' abilities with whether each loads and the updates of the mods it needs (ModNeeds), and the animations the character's body has when known otherwise (the Art module's output for Krita and Aseprite files).</summary>
 	public sealed class CharacterCheckContext
 	{
 		/// <summary>The game's content, or null when not known (its checks are then left out).</summary>
@@ -126,6 +129,15 @@ namespace Lokr.Studio.Characters
 
 		/// <summary>The mod's abilities by id (their behaviour flags).</summary>
 		public IReadOnlyDictionary<string, string> ModAbilities = new Dictionary<string, string>();
+
+		/// <summary>The abilities of the other mods of the mod's folder (and those its needs remember from a mod no longer there), by id, each with the mod it comes from and whether that loads (ModNeeds.OtherAbilities).</summary>
+		public IReadOnlyDictionary<string, ThingSource> OtherAbilities = new Dictionary<string, ThingSource>();
+
+		/// <summary>The other mods' abilities' behaviour flags, by id.</summary>
+		public IReadOnlyDictionary<string, string> OtherBehaviors = new Dictionary<string, string>();
+
+		/// <summary>The mods the mod needs that are newer in the folder than the version each was last checked with (ModNeeds.Updates).</summary>
+		public IReadOnlyList<NeedUpdate> NeedUpdates = new List<NeedUpdate>();
 
 		/// <summary>The mod's other units (not the character's own levels), by id, with the file each is in (relative to the mod).</summary>
 		public IReadOnlyDictionary<string, string> ModUnits = new Dictionary<string, string>();
@@ -180,18 +192,23 @@ namespace Lokr.Studio.Characters
 			}
 			Dictionary<string, Ironhide.IronJSON.JSONNode> modJson = CharacterFiles.ModAbilityFiles(draft.ModRoot);
 			Dictionary<string, Ironhide.IronJSON.JSONNode> modModifiers = CharacterAnimations.Modifiers(modJson.Values);
+			Dictionary<string, ThingSource> others = ModNeeds.OtherAbilities(draft.ModRoot, out Dictionary<string, Ironhide.IronJSON.JSONNode> otherJson);
+			Dictionary<string, Ironhide.IronJSON.JSONNode> otherModifiers = CharacterAnimations.Modifiers(otherJson.Values);
 			return new CharacterCheckContext
 			{
 				Game = game,
 				ModAbilities = CharacterFiles.Behaviors(modJson),
 				ModUnits = units,
-				AbilityJson = id => id != null && modJson.TryGetValue(id, out Ironhide.IronJSON.JSONNode own) ? own : game?.AbilityJson(id),
-				ModifierJson = name => name != null && modModifiers.TryGetValue(name, out Ironhide.IronJSON.JSONNode own) ? own : game?.ModifierJson(name)
+				OtherAbilities = others,
+				OtherBehaviors = CharacterFiles.Behaviors(otherJson),
+				NeedUpdates = ModNeeds.Updates(draft.ModRoot),
+				AbilityJson = id => id != null && modJson.TryGetValue(id, out Ironhide.IronJSON.JSONNode own) ? own : id != null && otherJson.TryGetValue(id, out Ironhide.IronJSON.JSONNode other) ? other : game?.AbilityJson(id),
+				ModifierJson = name => name != null && modModifiers.TryGetValue(name, out Ironhide.IronJSON.JSONNode own) ? own : name != null && otherModifiers.TryGetValue(name, out Ironhide.IronJSON.JSONNode other) ? other : game?.ModifierJson(name)
 			};
 		}
 	}
 
-	/// <summary>A character's problems, as codes with values (CharacterProblem), each with the fix it suggests: no name, no body or one without Stand, art files (Krita, Aseprite) not made into frames yet, no health, a hero without three levels, no or unknown abilities, an enemy's abilities its AI would never use, empty level picks, stats outside the game's usual range, its id or unique id taken by the game or another unit of the mod, a hero without portraits, locked for good, without lore or off the roster, a hero with more skills to use at once than the skill bar's five keys reach, a fight portrait pose showing no head (CharacterPortraitChecks), its sounds' and words' problems (CharacterPanelChecks: a moment with no sound where the game's units of its kind have one among them) and its unit fields' problems as the game's parser reads them (CharacterFieldChecks). The checks that take longer (the game's own, the feet of its frames) run in the background on the workbench (WorkbenchSession.Checks).</summary>
+	/// <summary>A character's problems, as codes with values (CharacterProblem), each with the fix it suggests: no name, no body or one without Stand, art files (Krita, Aseprite) not made into frames yet, no health, a hero without three levels, no or unknown abilities (another mod's counted while that mod loads, else which mod is off or missing said), an ability of a needed mod that is newer than it was last checked with, an enemy's abilities its AI would never use, empty level picks, stats outside the game's usual range, its id or unique id taken by the game or another unit of the mod, a hero without portraits, locked for good, without lore or off the roster, a hero with more skills to use at once than the skill bar's five keys reach, a fight portrait pose showing no head (CharacterPortraitChecks), its sounds' and words' problems (CharacterPanelChecks: a moment with no sound where the game's units of its kind have one among them) and its unit fields' problems as the game's parser reads them (CharacterFieldChecks). The checks that take longer (the game's own, the feet of its frames) run in the background on the workbench (WorkbenchSession.Checks).</summary>
 	public static class CharacterChecks
 	{
 		/// <summary>The draft's problems, errors first.</summary>
@@ -273,10 +290,14 @@ namespace Lokr.Studio.Characters
 
 		private static void Abilities(CharacterDraft draft, CharacterCheckContext context, List<CharacterProblem> problems, bool hero)
 		{
-			Func<string, bool> known = id => context.ModAbilities.ContainsKey(id) || context.Game == null || context.Game.AbilityBehavior(id) != null;
+			Func<string, bool> known = id => Known(context, id);
 			if (string.IsNullOrEmpty(draft.BasicAttack))
 			{
 				problems.Add(Problem(CharacterProblems.NoBasicAttack, ProblemSeverity.Error, ProblemPlace.Abilities, CharacterProblems.FixBasicAttack));
+			}
+			else if (FromModNotLoading(context, draft.BasicAttack) is ThingSource basicFrom)
+			{
+				problems.Add(ModMissing(draft.BasicAttack, basicFrom, "basic", null, CharacterProblems.FixBasicAttack));
 			}
 			else if (!known(draft.BasicAttack))
 			{
@@ -288,8 +309,9 @@ namespace Lokr.Studio.Characters
 			}
 			foreach (string trait in draft.Traits.Where(t => !string.IsNullOrEmpty(t) && !known(t)))
 			{
-				problems.Add(Problem(CharacterProblems.UnknownTrait, ProblemSeverity.Error, ProblemPlace.Abilities, CharacterProblems.FixAbility, new[] { ("ability", trait) }, new[] { ("ability", trait) }));
+				problems.Add(FromModNotLoading(context, trait) is ThingSource traitFrom ? ModMissing(trait, traitFrom, "trait", null, CharacterProblems.FixAbility) : Problem(CharacterProblems.UnknownTrait, ProblemSeverity.Error, ProblemPlace.Abilities, CharacterProblems.FixAbility, new[] { ("ability", trait) }, new[] { ("ability", trait) }));
 			}
+			NeedUpdates(draft, context, problems);
 			if (!hero)
 			{
 				foreach (string never in context.NeverUsedByEnemies ?? new string[0])
@@ -304,7 +326,7 @@ namespace Lokr.Studio.Characters
 				List<string> picks = draft.Picks[i].Where(p => !string.IsNullOrEmpty(p)).ToList();
 				foreach (string pick in picks.Where(p => !known(p)))
 				{
-					problems.Add(Problem(CharacterProblems.UnknownPick, ProblemSeverity.Error, ProblemPlace.Abilities, CharacterProblems.FixAbility, new[] { ("ability", pick), ("level", place) }, new[] { ("ability", pick) }));
+					problems.Add(FromModNotLoading(context, pick) is ThingSource pickFrom ? ModMissing(pick, pickFrom, "pick", place, CharacterProblems.FixAbility) : Problem(CharacterProblems.UnknownPick, ProblemSeverity.Error, ProblemPlace.Abilities, CharacterProblems.FixAbility, new[] { ("ability", pick), ("level", place) }, new[] { ("ability", pick) }));
 				}
 				foreach (string pick in picks.Where(p => known(p) && AlwaysOn(context, p)))
 				{
@@ -329,6 +351,45 @@ namespace Lokr.Studio.Characters
 			if (count > SkillKeys)
 			{
 				problems.Add(Problem(CharacterProblems.SkillsPastKeys, ProblemSeverity.Note, ProblemPlace.Abilities, null, new[] { ("count", Text(count)), ("keys", Text(SkillKeys)) }));
+			}
+		}
+
+		/// <summary>Whether an ability is one the character can use: the mod's, the game's, or another mod's of its folder that loads (all, when the game isn't known).</summary>
+		public static bool Known(CharacterCheckContext context, string id)
+		{
+			return context.ModAbilities.ContainsKey(id) || context.Game == null || context.Game.AbilityBehavior(id) != null || (context.OtherAbilities.TryGetValue(id, out ThingSource from) && from.State == NeedState.On);
+		}
+
+		/// <summary>The other mod an ability neither the mod nor the game has comes from, when that mod doesn't load (switched off, skipped by the game, or no longer in the folder), else null.</summary>
+		private static ThingSource FromModNotLoading(CharacterCheckContext context, string id)
+		{
+			if (string.IsNullOrEmpty(id) || context.ModAbilities.ContainsKey(id) || context.Game?.AbilityBehavior(id) != null)
+			{
+				return null;
+			}
+			return context.OtherAbilities.TryGetValue(id, out ThingSource from) && from.State != NeedState.On ? from : null;
+		}
+
+		/// <summary>An ability from another mod that doesn't load, as a problem: the ability (and its name in that mod's text, when the mod is there), the mod, why it doesn't load (off, won't load with the game's reason, missing) and where the character has it (its basic attack, always has, a level's pick).</summary>
+		private static CharacterProblem ModMissing(string ability, ThingSource from, string slot, string level, string fix)
+		{
+			string state = from.State == NeedState.Off ? "off" : from.State == NeedState.WontLoad ? "wont_load" : "missing";
+			string name = from.ModRoot != null ? AbilityFiles.NameOf(from.ModRoot, ability, CharacterText.English) : ability;
+			List<(string, string)> values = new List<(string, string)> { ("ability", ability), ("name", name), ("mod", from.ModName ?? from.ModId), ("state", state), ("why", from.Problem ?? ""), ("slot", slot) };
+			if (level != null)
+			{
+				values.Add(("level", level));
+			}
+			return Problem(CharacterProblems.AbilityModMissing, ProblemSeverity.Error, ProblemPlace.Abilities, fix, values.ToArray(), new[] { ("ability", ability) });
+		}
+
+		/// <summary>For each mod the mod needs that is newer than the version it was last checked with and whose abilities the character has, a note to try it and mark it checked (ModNeeds.Checked), said plainly when the new version is outside the versions the mod says work (the game then skips the mod).</summary>
+		private static void NeedUpdates(CharacterDraft draft, CharacterCheckContext context, List<CharacterProblem> problems)
+		{
+			HashSet<string> has = new HashSet<string>(new[] { draft.BasicAttack }.Concat(draft.Traits).Concat(draft.Picks.SelectMany(p => p)).Where(id => !string.IsNullOrEmpty(id)).Select(id => ModUseKinds.Ability + ":" + id), StringComparer.Ordinal);
+			foreach (NeedUpdate update in context.NeedUpdates.Where(u => u.Uses.Any(has.Contains)))
+			{
+				problems.Add(Problem(CharacterProblems.NeedUpdated, update.Outside ? ProblemSeverity.Error : ProblemSeverity.Note, ProblemPlace.Abilities, CharacterProblems.FixMarkChecked, new[] { ("mod", update.Name), ("checked", update.Checked), ("now", update.Now), ("range", update.Range ?? ""), ("outside", update.Outside ? "1" : "0") }, new[] { ("need", update.Id), ("mod", update.Name), ("now", update.Now) }));
 			}
 		}
 
@@ -389,21 +450,26 @@ namespace Lokr.Studio.Characters
 			}
 		}
 
-		/// <summary>Whether an ability is always on (a trait, PASSIVE: never cast, so the game can't offer it as a basic attack or a level's choice), by the mod's flags, else the game's.</summary>
+		/// <summary>Whether an ability is always on (a trait, PASSIVE: never cast, so the game can't offer it as a basic attack or a level's choice), by the mod's flags, else another mod's, else the game's.</summary>
 		public static bool AlwaysOn(CharacterCheckContext context, string abilityId)
 		{
 			if (string.IsNullOrEmpty(abilityId))
 			{
 				return false;
 			}
-			string behavior = context.ModAbilities.TryGetValue(abilityId, out string own) ? own : context.Game?.AbilityBehavior(abilityId);
+			string behavior = context.ModAbilities.TryGetValue(abilityId, out string own) ? own : context.OtherBehaviors.TryGetValue(abilityId, out string other) ? other : context.Game?.AbilityBehavior(abilityId);
 			return CharacterMoves.Passive(behavior);
 		}
 
-		/// <summary>An ability's name in English as the game words it, else its id.</summary>
+		/// <summary>An ability's name in English as the game words it, else as the other mod it comes from words it, else its id.</summary>
 		private static string Name(CharacterCheckContext context, string abilityId)
 		{
-			return context.Game?.Text("SKILL_" + abilityId + "_NAME", CharacterText.English) ?? abilityId;
+			string game = context.Game?.Text("SKILL_" + abilityId + "_NAME", CharacterText.English);
+			if (game != null)
+			{
+				return game;
+			}
+			return context.OtherAbilities.TryGetValue(abilityId, out ThingSource from) && from.ModRoot != null && !context.ModAbilities.ContainsKey(abilityId) ? AbilityFiles.NameOf(from.ModRoot, abilityId, CharacterText.English) : abilityId;
 		}
 
 		private static void Ids(CharacterDraft draft, CharacterCheckContext context, List<CharacterProblem> problems)

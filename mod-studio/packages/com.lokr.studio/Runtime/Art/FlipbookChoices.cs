@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace Lokr.Studio.Art
 {
-	/// <summary>What the program keeps about a unit's own art that the game never reads (source/studio/art/Unit.json, beside the other art settings kept there): its ground shadow and its size, whether its standing frames' feet are lined up on the ground line, the frames a second chosen in the program for an animation (kept over the art's own when it is read again), the attach points placed in the program and where from the feet (kept over an art program's slices and through frames growing), where it last wrote the game's default points, what each animation was set to play as (roles, by the artist's name: ArtAnimationRoles) and the artist's name of each animation last written (writtenFrom). Read and written whole, keeping every other key the file holds.</summary>
+	/// <summary>What the program keeps about a unit's own art that the game never reads (source/studio/art/Unit.json, beside the other art settings kept there): its ground shadow and its size, whether its standing frames' feet are lined up on the ground line, the frames a second chosen in the program for an animation (kept over the art's own when it is read again), the attach points placed in the program and where from the feet (kept over an art program's slices and through frames growing), where it last wrote the game's default points, what each animation was set to play as (roles, by the artist's name: ArtAnimationRoles), its recolour (ArtRecolour) and the artist's name of each animation last written (writtenFrom). Read and written whole, keeping every other key the file holds.</summary>
 	public sealed class FlipbookChoices
 	{
 		/// <summary>Where in a mod the program keeps each unit's art settings, under source/, which the game never reads.</summary>
@@ -369,6 +369,20 @@ namespace Lokr.Studio.Art
 			all.Set(animation, transform.ToJson());
 		}
 
+		/// <summary>The art's recolour chosen in the program (colours swapped, the rest turned: ArtRecolour); the identity when none.</summary>
+		public ArtRecolour Recolour
+		{
+			get { return ArtRecolour.From(root.Get("recolour") as ArtJsonObject); }
+			set
+			{
+				ArtJsonObject kept = value?.Limited().ToJson();
+				if (kept == null)
+					root.Remove("recolour");
+				else
+					root.Set("recolour", kept);
+			}
+		}
+
 		/// <summary>The choices that change how the art is read: its loose PNG files as named poses and the animations typed from them, and each sheet's cut and animations typed (ArtReadChoices).</summary>
 		public ArtReadChoices Reading()
 		{
@@ -424,8 +438,8 @@ namespace Lokr.Studio.Art
 			sheets.Set(name, kept);
 		}
 
-		/// <summary>The keys of how the art is read and drawn (poses, sheets, transforms, filter, clean edges).</summary>
-		static readonly string[] ArtKeys = { "poses", "sheets", "transforms", "filter", "cleanEdges" };
+		/// <summary>The keys of how the art is read and drawn (poses, sheets, transforms, filter, clean edges, recolour).</summary>
+		static readonly string[] ArtKeys = { "poses", "sheets", "transforms", "filter", "cleanEdges", "recolour" };
 
 		/// <summary>How the art is read and drawn (ArtKeys) as one text (to remember for undo, and compare), or null when none is chosen.</summary>
 		public string ArtText

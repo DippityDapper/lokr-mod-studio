@@ -1,0 +1,17 @@
+{
+	"id": "combat_stepsMusic",
+	"battlefield": "combat_swampInvaders",
+	"music": "krl_music_combat_mountain_bossfight",
+	"camera": {
+		"bounds": [
+			4.5,
+			-8.4,
+			15.3,
+			-2.2
+		],
+		"zooms": [
+			2.0,
+			2.6
+		]
+	}
+}

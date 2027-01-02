@@ -101,6 +101,19 @@ namespace Lokr.Studio.Sounds
 			return true;
 		}
 
+		/// <summary>Plays a clip already loaded (one of the game's songs, by name what); whether there was one to play.</summary>
+		public static bool PlayClip(AudioClip clip, string what)
+		{
+			LastPlayed = what;
+			LastAloud = false;
+			if (clip == null)
+			{
+				return false;
+			}
+			Aloud(clip, 1f);
+			return true;
+		}
+
 		/// <summary>Stops what is playing.</summary>
 		public static void Stop()
 		{

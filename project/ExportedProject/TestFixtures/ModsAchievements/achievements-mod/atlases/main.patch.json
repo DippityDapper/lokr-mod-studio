@@ -1,0 +1,12 @@
+{
+	"polaroids": [
+		{
+			"id": "bellTrail",
+			"position": [
+				1.5,
+				-1.8
+			],
+			"look": "forest"
+		}
+	]
+}

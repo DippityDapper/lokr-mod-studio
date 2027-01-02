@@ -49,6 +49,8 @@ namespace Lokr.Studio.Characters
 				case CharacterProblems.UntargetableForGood: return Untargetable(problem);
 				case CharacterProblems.SkillsPastKeys: return StudioText.Get("characters.problem.skills_past_keys", ("count", problem["count"]), ("keys", problem["keys"]));
 				case CharacterProblems.FeetOff: return StudioText.Plural("characters.problem.feet_off", Count(problem["count"]), ("first", problem["first"]));
+				case CharacterProblems.AbilityModMissing: return ModMissing(problem);
+				case CharacterProblems.NeedUpdated: return problem["outside"] == "1" ? StudioText.Get("characters.problem.need_outside", ("mod", problem["mod"]), ("now", problem["now"]), ("range", problem["range"])) : StudioText.Get("characters.problem.need_updated", ("mod", problem["mod"]), ("now", problem["now"]), ("checked", problem["checked"]));
 				case CharacterPortraitChecks.NoHead: return StudioText.Get("characters.problem.portrait_no_head", ("pose", problem["pose"]), ("place", FightPortrait(problem["place"])));
 				case CharacterPortraitChecks.HeadOutside: return HeadOutside(problem);
 				case CharacterHeroChecks.RecruitNever: return StudioText.Get("characters.problem.recruit_never");
@@ -167,7 +169,20 @@ namespace Lokr.Studio.Characters
 				case CharacterProblems.FixFeet: return StudioText.Get("characters.fix.line_up_feet");
 				case CharacterProblems.FixTiming: return StudioText.Get("characters.fix.open_timing");
 				case CharacterProblems.FixDrawPoses: return StudioText.Get("characters.fix.draw_poses");
+				case CharacterProblems.FixMarkChecked: return StudioText.Get("characters.fix.mark_checked", ("mod", Value("mod")), ("now", Value("now")));
 				default: return CharacterPanelChecks.FixWords(problem) ?? CharacterFieldChecks.FixWords(problem) ?? Checks.GameCheckWords.CharacterFix(problem) ?? problem.Fix ?? "";
+			}
+		}
+
+		/// <summary>An ability from another mod that doesn't load in words: where the character has it, the ability, the mod and why it doesn't load (switched off, the game's reason it won't load it, not in the mods folder).</summary>
+		private static string ModMissing(CharacterProblem problem)
+		{
+			string where = problem["slot"] == "basic" ? StudioText.Get("characters.problem.where_basic") : problem["slot"] == "pick" ? StudioText.Get("characters.problem.where_pick", ("level", problem["level"])) : StudioText.Get("characters.problem.where_trait");
+			switch (problem["state"])
+			{
+				case "off": return StudioText.Get("characters.problem.ability_mod_off", ("where", where), ("ability", problem["name"] ?? problem["ability"]), ("mod", problem["mod"]));
+				case "wont_load": return StudioText.Get("characters.problem.ability_mod_wont_load", ("where", where), ("ability", problem["name"] ?? problem["ability"]), ("mod", problem["mod"]), ("why", problem["why"]));
+				default: return StudioText.Get("characters.problem.ability_mod_missing", ("where", where), ("ability", problem["name"] ?? problem["ability"]), ("mod", problem["mod"]));
 			}
 		}
 

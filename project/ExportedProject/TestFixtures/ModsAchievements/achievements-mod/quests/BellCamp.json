@@ -1,0 +1,19 @@
+{
+	"id": "BellCamp",
+	"kindFlag": "Enigma",
+	"tags": [
+		"TERRAIN_WOODS"
+	],
+	"startRevealed": true,
+	"cinematics": {
+		"onReach": [
+			{
+				"helper": "AchievementIncrement",
+				"args": [
+					"fixtureExplorer",
+					1
+				]
+			}
+		]
+	}
+}

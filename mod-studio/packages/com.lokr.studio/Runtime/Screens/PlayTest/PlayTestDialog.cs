@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace Lokr.Studio
 {
 	/// <summary>Play test: a fight in the running game made the way the modder wants it (the link's playtest): an encounter chosen from a searchable list (the game's and the mods'; an id not in it can be played as typed), a party of up to the game's party size (the game's heroes and the mods' characters, each at a level with its skill picked at each level, the game's default until one is picked), a seed (blank: a new one each time; the one the game used is shown after starting and can be kept), and Play; saved setups beside it, each played again with one click, renamed or deleted. It stays open after starting (the bar says it too), and keeps what was set up when closed, so opening it again goes on from there.</summary>
-	public sealed class PlayTestDialog : StudioPage
+	public sealed partial class PlayTestDialog : StudioPage
 	{
 		/// <summary>The dialog's width while setting up, in canvas units (pickers use the app's dialog width).</summary>
 		public const float FormWidth = 1500f;
@@ -223,6 +223,9 @@ namespace Lokr.Studio
 			answer = Ui.Text(bottom.transform, "", 20f, false, "muted", TextAlignmentOptions.Left);
 			Ui.Size(answer, flexibleWidth: 1f);
 			Ui.Button(bottom.transform, StudioText.Get("common.close"), app.CloseDialog, ButtonKind.Plain, 170f);
+			here = UiAnchors.Register("playtest.in_studio", Ui.Button(bottom.transform, StudioText.Get("playtest.in_studio"), () => PlayHere(), ButtonKind.Plain, 260f));
+			here.name = "Play it in Mod Studio";
+			Ui.WhyDisabled(here, PlayWhy);
 			go = UiAnchors.Register("playtest.go", Ui.Button(bottom.transform, StudioText.Get("playtest.go"), () => Play(setup), ButtonKind.Go, 200f));
 			Ui.WhyDisabled(go, () => WhyOff() ?? PlayWhy());
 			Follow(app.Link, go);
@@ -1012,6 +1015,10 @@ namespace Lokr.Studio
 			if (go != null)
 			{
 				go.interactable = connected && !asking && CanPlay(setup);
+				if (here != null)
+				{
+					here.interactable = CanPlay(setup);
+				}
 			}
 			foreach (ThemedButton play in plays.Where(p => p != null))
 			{

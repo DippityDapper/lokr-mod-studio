@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace Lokr.Studio
 {
-	/// <summary>One mod, read again from its folder each time it is laid out (so its problems are in the language in use and its characters current): its name, id, version and folder, any problem the game would have with it, and its characters (and the way to its abilities and its effects and projectiles), each by its name, a picture of it as the stage draws it (ModCharacterPictures) and whether it is a hero or an enemy, tried in the running game (Fight with it opening Play test with it in the party, Swap in, through the app's GameLink) and opened on the workbench (Open; one with changes not saved says so) or deleted (Delete, asked first: DeleteDialogs), new ones not saved yet among them, with New character (NewCharacterDialog), Import older mods into it (ImportPage), its languages (TranslationsPage) and sounds (ModSoundsPage: the game's sounds it replaces), Share this mod (SharePage: every check, then the zip players install), Adds to the game (HooksPage: menu buttons, settings, HUD lines, tooltip lines, hero panels), Delete mod (to the computer's trash) and the way back to all mods.</summary>
+	/// <summary>One mod, read again from its folder each time it is laid out (so its problems are in the language in use and its characters current): its name, id, version and folder, any problem the game would have with it, and its characters (and the way to its abilities and its effects and projectiles), each by its name, a picture of it as the stage draws it (ModCharacterPictures) and whether it is a hero or an enemy, tried in the running game (Fight with it opening Play test with it in the party, Swap in, through the app's GameLink) and opened on the workbench (Open; one with changes not saved says so) or deleted (Delete, asked first: DeleteDialogs), new ones not saved yet among them, with New character (NewCharacterDialog), Import older mods into it (ImportPage), its languages (TranslationsPage), sounds (ModSoundsPage: the game's sounds it replaces) and adventures (AdventuresPage: its atlases, adventures and maps), Share this mod (SharePage: every check, then the zip players install), Adds to the game (HooksPage: menu buttons, settings, HUD lines, tooltip lines, hero panels), Delete mod (to the computer's trash) and the way back to all mods.</summary>
 	public sealed class ModPage : StudioPage, IModPage
 	{
 		private StudioMod mod;
@@ -39,9 +39,10 @@ namespace Lokr.Studio
 		/// <summary>The most lines the mod's name takes in the heading before it ends in "…".</summary>
 		public const int NameLines = 2;
 
-		/// <summary>Lays out, in one column scrolling as a whole, the heading (name, id and version, folder; All mods, Abilities, Effects, Languages and Sounds beside it, or under it when the name needs the width) and Delete mod, a problem card when the game wouldn't load it, then its characters as cards (or a card saying it has none) under their heading with New character, then the card of its mod.json's settings (ModSettingsCard: version, mods it needs with their version ranges, loads after, ids renamed for old saves); each card's Fight with it and Swap in work while a game is connected (Swap in saying under New character what happened, or why the game's test fight can't take it). Long names end in "…" on two lines rather than squeezing the cards.</summary>
+		/// <summary>Lays out, in one column scrolling as a whole, the heading (name, id and version, folder; All mods, Abilities, Effects, Languages and Sounds beside it, or under it when the name needs the width), then Delete mod with Adventures, Adds to the game and Share this mod in its row, a problem card when the game wouldn't load it, then its characters as cards (or a card saying it has none) under their heading with New character, then the card of its mod.json's settings (ModSettingsCard: version, mods it needs with their version ranges, kept first from what it uses: ModNeeds.Keep, loads after, ids renamed for old saves); each card's Fight with it and Swap in work while a game is connected (Swap in saying under New character what happened, or why the game's test fight can't take it). Long names end in "…" on two lines rather than squeezing the cards.</summary>
 		public override void Build(RectTransform page, StudioApp app)
 		{
+			ModNeeds.Keep(mod.Root);
 			mod = StudioMods.In(Path.GetDirectoryName(mod.Root)).FirstOrDefault(m => m.Root == mod.Root) ?? mod;
 			ScrollRect scroll = Ui.List(page, out RectTransform column, 18f);
 			scroll.name = "Mod page";
@@ -75,8 +76,16 @@ namespace Lokr.Studio
 			HorizontalLayoutGroup deleteRow = Ui.Row(column, 8f, null, "Delete mod row");
 			WorkbenchUi.Small(deleteRow.transform, StudioText.Get("mod.delete"), () => DeleteDialogs.AskMod(app, deleting), ButtonKind.Danger, 120f, 38f).name = "Delete mod";
 			Ui.Space(deleteRow.transform);
+			UiAnchors.Register("mod.adventures", WorkbenchUi.Small(deleteRow.transform, StudioText.Get("mod.adventures"), () => app.Show(new AdventuresPage(deleting)), ButtonKind.Plain, 160f, 38f)).name = "Adventures";
 			UiAnchors.Register("mod.hooks", WorkbenchUi.Small(deleteRow.transform, StudioText.Get("hooks.open"), () => app.Show(new HooksPage(deleting)), ButtonKind.Plain, 160f, 38f)).name = "Adds to the game";
 			UiAnchors.Register("mod.share", WorkbenchUi.Small(deleteRow.transform, StudioText.Get("share.button"), () => app.Show(new SharePage(deleting)), ButtonKind.Primary, 160f, 38f)).name = "Share this mod";
+			Share.PublishRecord sent = Share.PublishRecord.Read(mod.Root);
+			if (sent != null)
+			{
+				TMPro.TextMeshProUGUI state = Ui.Text(column, StudioText.Get("publish.on_mod_page", ("version", sent.Version), ("state", Share.PublishWords.State(sent.State))), Ui.BodySize - 4f, false, "muted");
+				state.richText = false;
+				state.name = "Upload on the mod page";
+			}
 			VerticalLayoutGroup problem = Ui.Card(column, null, 6f);
 			problem.name = "Mod problem";
 			Ui.Text(problem.transform, StudioText.Get("mod.wont_load"), 24f, true, "error");
@@ -172,6 +181,9 @@ namespace Lokr.Studio
 		/// <summary>Whether the page opens scrolled to its Mod settings card (the Hooks page's Edit credits).</summary>
 		public bool ShowSettings { get; set; }
 
+		/// <summary>Whether the page opens scrolled to its C# section (a map buff's events, written as C# hooks).</summary>
+		public bool ShowScripts { get; set; }
+
 		/// <summary>The card of what the game reads from its mod.json (ModSettingsCard), under the characters; a new version written shows in the heading at once; scrolled to when ShowSettings.</summary>
 		private void Settings(RectTransform column, StudioApp app, TextMeshProUGUI details)
 		{
@@ -185,11 +197,16 @@ namespace Lokr.Studio
 				}
 			});
 			card.Written = () => ProblemNow(root);
-			ModScriptsCard.Build(column, app, root, id);
+			ModScriptsCard scripts = ModScriptsCard.Build(column, app, root, id);
 			if (ShowSettings && Application.isPlaying)
 			{
 				ShowSettings = false;
 				app.StartCoroutine(ScrollTo(column, card.Holder));
+			}
+			else if (ShowScripts && Application.isPlaying)
+			{
+				ShowScripts = false;
+				app.StartCoroutine(ScrollTo(column, (RectTransform)scripts.transform));
 			}
 		}
 

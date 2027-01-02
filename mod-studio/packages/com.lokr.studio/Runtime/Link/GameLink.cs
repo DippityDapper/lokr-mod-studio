@@ -396,12 +396,24 @@ namespace Lokr.Studio
 		/// <summary>Why a request wasn't sent: the game's link protocol is older than it needs, in the language in use.</summary>
 		public static string OldGameWhy => StudioText.Get("link.why.old_game");
 
-		/// <summary>The link protocol this Mod Studio speaks (docs/link.md, Versions): 4 since commands, runCommand, pressKey and show panel (3: tavern, level, show options and the context units' levels); said in its hello.</summary>
-		public const int ProtocolVersion = 4;
+		/// <summary>The link protocol this Mod Studio speaks (docs/link.md, Versions): 7 since fightStep (6: mapStep and show scenery; 5: map, assign, check, show atlas, unlock's won and seen and the run's events; 4: commands, runCommand, pressKey and show panel; 3: tavern, level, show options and the context units' levels); said in its hello.</summary>
+		public const int ProtocolVersion = 7;
 
-		/// <summary>The protocol a request needs the game to speak: 4 for commands, runCommand, pressKey and show panel, 3 for tavern, level and show options, else 2 (every game since 2026-12-24).</summary>
+		/// <summary>The protocol a request needs the game to speak: 7 for fightStep, 6 for mapStep and show scenery, 5 for map, assign, check, show atlas and an unlock with won or seen, 4 for commands, runCommand, pressKey and show panel, 3 for tavern, level and show options, else 2 (every game since 2026-12-24).</summary>
 		public static int Needs(string type, JSONObject fields)
 		{
+			if (IsFightSteps(type))
+			{
+				return FightStepsProtocol;
+			}
+			if (IsMapSteps(type, fields))
+			{
+				return MapStepsProtocol;
+			}
+			if (IsAdventures(type, fields))
+			{
+				return AdventuresProtocol;
+			}
 			if (type == "commands" || type == "runCommand" || type == "pressKey" || (type == "show" && fields != null && fields["what"].Value == "panel"))
 			{
 				return 4;
@@ -597,6 +609,7 @@ namespace Lokr.Studio
 			State = GameState.None;
 			TakenBy = null;
 			problems = new GameProblem[0];
+			ForgetRunEvents();
 		}
 
 		/// <summary>Sends a request of a type with these fields (type and id among them are the link's) and a new id, returned; answered (if given) gets the game's answer, or the link's own when no game is connected or it goes before answering. Callable from any thread; answered is called from Pump.</summary>
@@ -783,6 +796,7 @@ namespace Lokr.Studio
 			}
 			shown = connection;
 			Log.Add("a game answered on 127.0.0.1:" + Port + ", saying hello");
+			ForgetRunEvents();
 			State = GameState.None;
 			Status = LinkStatus.Connecting;
 			Raise(ConnectionChanged);
@@ -887,6 +901,7 @@ namespace Lokr.Studio
 				Status = LinkStatus.NotRunning;
 				State = GameState.None;
 				problems = new GameProblem[0];
+				ForgetRunEvents();
 				if (wasConnected)
 				{
 					Debug.Log("Studio link: the game on 127.0.0.1:" + Port + " closed the link; trying again every " + retryMilliseconds / 1000f + " s");
@@ -992,6 +1007,20 @@ namespace Lokr.Studio
 					break;
 				case "refreshed":
 					Raise(Refreshed, GameRefresh.From(message));
+					break;
+				case RunEventKinds.Started:
+				case RunEventKinds.Reached:
+				case RunEventKinds.Ended:
+					ReadRunEvent(message);
+					break;
+				case MapStepDoneEvent:
+					ReadMapStepDone(message);
+					break;
+				case TestFightEndEvent:
+					ReadTestFightChoice(message);
+					break;
+				case FightStepDoneEvent:
+					ReadFightStepDone(message);
 					break;
 			}
 			Heard(message);

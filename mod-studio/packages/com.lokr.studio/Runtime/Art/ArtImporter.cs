@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace Lokr.Studio.Art
 {
-	/// <summary>Imports a unit's art from a source (a .kra, Aseprite or Photoshop file, a folder of them or of PNG frames) into a mod folder as the game's flipbook: reads each part of the source, keeps what it read, reads again only the parts whose files changed, sets each animation to play as what the unit's art settings chose for it by its artist's name, else as its name suggests (ArtAnimationRoles), and writes the unit (FlipbookWriter). The source is the unit's whole body: animations it no longer has are taken out of the mod. Not thread-safe: one import at a time (ArtWatcher runs them one after another).</summary>
+	/// <summary>Imports a unit's art from a source (a .kra, Aseprite or Photoshop file, a folder of them or of PNG frames) into a mod folder as the game's flipbook: reads each part of the source, keeps what it read, reads again only the parts whose files changed, sets each animation to play as what the unit's art settings chose for it by its artist's name, else as its name suggests (ArtAnimationRoles), recolours it as they say (ArtRecolours: its palette listed in the report) and writes the unit (FlipbookWriter). The source is the unit's whole body: animations it no longer has are taken out of the mod. Not thread-safe: one import at a time (ArtWatcher runs them one after another).</summary>
 	public sealed class ArtImporter : IArtImporter
 	{
 		/// <summary>What one part gave when last read.</summary>
@@ -135,6 +135,12 @@ namespace Lokr.Studio.Art
 				report.Notes.Add(ArtCode.StandMissing, "", "");
 			report.ReadMs = sw.Elapsed.TotalMilliseconds;
 			used = FlipbookKept.WithChosenFps(used, choices, UnitFolder);
+			ArtPalette palette = ArtPalette.Of(used.SelectMany(a => a.Frames));
+			report.Swatches.AddRange(palette.Swatches);
+			report.SwatchesGrouped = palette.Grouped;
+			ArtRecolour recolour = choices.Recolour;
+			report.Recoloured = !recolour.Identity;
+			used = ArtRecolours.Apply(used, recolour, palette);
 			used = ArtTransforms.Apply(used, choices, FlipbookWriter.Sharp(UnitFolder, choices, Settings));
 			writer.Write(used, Settings, report);
 			foreach (ArtAnimation a in used)

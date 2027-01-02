@@ -1,0 +1,10 @@
+{
+  "id": "crow-b",
+  "name": "Crow B",
+  "version": "1.0.0",
+  "gameApi": "3.31",
+  "description": "Gerald hits much harder and has more health.",
+  "tags": [
+    "hard"
+  ]
+}

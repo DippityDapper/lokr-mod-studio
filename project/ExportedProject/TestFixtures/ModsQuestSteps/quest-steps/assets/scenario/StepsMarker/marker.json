@@ -1,0 +1,13 @@
+{
+	"states": {
+		"default": {
+			"picture": "steps_tent"
+		},
+		"solved": {
+			"into": "steps_burning",
+			"picture": "steps_ashes"
+		}
+	},
+	"scale": 1.5,
+	"offset": [0.8, 0.1]
+}

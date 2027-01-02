@@ -1,0 +1,213 @@
+{
+  "group": "adventures",
+  "order": 9,
+  "title": "tutorial.map_steps.title",
+  "summary": "tutorial.map_steps.summary",
+  "written": "docs/tutorials/68-map-steps.md",
+  "next": "battlefields",
+  "needs": [
+    "quests"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.map_steps.intro.title",
+      "text": "tutorial.map_steps.intro.text"
+    },
+    {
+      "id": "open_quest",
+      "title": "tutorial.map_steps.open_quest.title",
+      "text": "tutorial.map_steps.open_quest.text",
+      "words": {
+        "adventures": "mod.adventures",
+        "open": "common.open"
+      },
+      "anchor": "adventures.open_quest",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "QuestScreen"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.map_steps.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "steps",
+      "title": "tutorial.map_steps.steps.title",
+      "text": "tutorial.map_steps.steps.text",
+      "words": {
+        "steps": "quest.section.steps"
+      },
+      "anchor": "quest.section.steps",
+      "done": {
+        "event": "quest.section_shown"
+      },
+      "show_me": true,
+      "where": "tutorial.map_steps.where_screen",
+      "where_anchors": [
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "camera",
+      "title": "tutorial.map_steps.camera.title",
+      "text": "tutorial.map_steps.camera.text",
+      "words": {
+        "camera": "quest.step.camera",
+        "steps": "quest.section.steps"
+      },
+      "anchor": "quest.add_camera_step",
+      "done": {
+        "event": "quest.step_added"
+      },
+      "show_me": true,
+      "where": "tutorial.map_steps.where_steps",
+      "where_anchors": [
+        "quest.section.steps",
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "node",
+      "title": "tutorial.map_steps.node.title",
+      "text": "tutorial.map_steps.node.text",
+      "words": {
+        "node": "quest.step.pick_node"
+      },
+      "anchor": "quest.step_pick_node",
+      "done": {
+        "event": "quest.step_changed"
+      },
+      "where": "tutorial.map_steps.where_camera",
+      "where_anchors": [
+        "quest.add_camera_step",
+        "quest.section.steps",
+        "adventures.open_quest",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "still",
+      "title": "tutorial.map_steps.still.title",
+      "text": "tutorial.map_steps.still.text",
+      "words": {
+        "height": "quest.step.camera.height",
+        "closer": "quest.step.camera.closer"
+      },
+      "anchor": "quest.step_preview",
+      "where": "tutorial.map_steps.where_camera",
+      "where_anchors": [
+        "quest.add_camera_step",
+        "quest.section.steps",
+        "adventures.open_quest",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "spawn",
+      "title": "tutorial.map_steps.spawn.title",
+      "text": "tutorial.map_steps.spawn.text",
+      "words": {
+        "spawn": "quest.step.spawn",
+        "pick_spawn": "quest.step.pick_spawn",
+        "steps": "quest.section.steps"
+      },
+      "anchor": "quest.add_spawn_step",
+      "done": {
+        "event": "quest.step_added"
+      },
+      "show_me": true,
+      "where": "tutorial.map_steps.where_steps",
+      "where_anchors": [
+        "quest.section.steps",
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "scenery",
+      "title": "tutorial.map_steps.scenery.title",
+      "text": "tutorial.map_steps.scenery.text",
+      "words": {
+        "scenery": "quest.step.scenery",
+        "hide": "quest.step.scenery.hide",
+        "steps": "quest.section.steps"
+      },
+      "anchor": "quest.add_scenery_step",
+      "done": {
+        "event": "quest.step_added"
+      },
+      "show_me": true,
+      "where": "tutorial.map_steps.where_steps",
+      "where_anchors": [
+        "quest.section.steps",
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "more",
+      "title": "tutorial.map_steps.more.title",
+      "text": "tutorial.map_steps.more.text",
+      "words": {
+        "steps": "quest.section.steps"
+      },
+      "anchor": "quest.steps",
+      "where": "tutorial.map_steps.where_steps",
+      "where_anchors": [
+        "quest.section.steps",
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "try",
+      "title": "tutorial.map_steps.try.title",
+      "text": "tutorial.map_steps.try.text",
+      "words": {
+        "try": "quest.try_step.button",
+        "try_game": "quest.try.button"
+      },
+      "anchor": "quest.try_step",
+      "where": "tutorial.map_steps.where_picked",
+      "where_anchors": [
+        "quest.add_camera_step",
+        "quest.section.steps",
+        "adventures.open_quest",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.map_steps.save.title",
+      "text": "tutorial.map_steps.save.text",
+      "words": {
+        "save": "quest.save"
+      },
+      "anchor": "quest.save",
+      "done": {
+        "event": "quest.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.map_steps.where_screen",
+      "where_anchors": [
+        "adventures.open_quest",
+        "mod.adventures",
+        "page.back"
+      ]
+    }
+  ]
+}

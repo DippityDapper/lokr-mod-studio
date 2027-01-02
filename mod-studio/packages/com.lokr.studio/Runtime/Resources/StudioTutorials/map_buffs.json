@@ -1,0 +1,210 @@
+{
+  "group": "adventures",
+  "order": 5,
+  "title": "tutorial.map_buffs.title",
+  "summary": "tutorial.map_buffs.summary",
+  "written": "docs/tutorials/62-map-buffs.md",
+  "next": "quests",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.map_buffs.intro.title",
+      "text": "tutorial.map_buffs.intro.text"
+    },
+    {
+      "id": "adventures",
+      "title": "tutorial.map_buffs.adventures.title",
+      "text": "tutorial.map_buffs.adventures.text",
+      "words": {
+        "adventures": "mod.adventures",
+        "new_mod": "mods.new_mod",
+        "open": "common.open"
+      },
+      "anchor": "mod.adventures",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "AdventuresPage"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.common.open_mod",
+      "where_anchors": [
+        "mods.open",
+        "mods.new_mod",
+        "page.back"
+      ]
+    },
+    {
+      "id": "new_buff",
+      "title": "tutorial.map_buffs.new_buff.title",
+      "text": "tutorial.map_buffs.new_buff.text",
+      "words": {
+        "new_buff": "adventures.new_buff",
+        "adventures": "mod.adventures"
+      },
+      "anchor": "adventures.new_buff",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "NewMapBuffDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.map_buffs.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "make",
+      "title": "tutorial.map_buffs.make.title",
+      "text": "tutorial.map_buffs.make.text",
+      "words": {
+        "empty": "mapbuff.new.empty",
+        "make": "mapbuff.new.make",
+        "new_buff": "adventures.new_buff"
+      },
+      "anchor": "mapbuff.new.make",
+      "done": {
+        "event": "mapbuff.made"
+      },
+      "where": "tutorial.map_buffs.where_new",
+      "where_anchors": [
+        "adventures.new_buff",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "category",
+      "title": "tutorial.map_buffs.category.title",
+      "text": "tutorial.map_buffs.category.text",
+      "words": {
+        "luck": "mapbuff.category.luck",
+        "open": "common.open"
+      },
+      "anchor": "mapbuff.category",
+      "done": {
+        "event": "mapbuff.changed"
+      },
+      "where": "tutorial.map_buffs.where_buff",
+      "where_anchors": [
+        "adventures.open_buff",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "level",
+      "title": "tutorial.map_buffs.level.title",
+      "text": "tutorial.map_buffs.level.text",
+      "words": {
+        "open": "common.open"
+      },
+      "anchor": "mapbuff.level",
+      "done": {
+        "event": "mapbuff.changed"
+      },
+      "where": "tutorial.map_buffs.where_buff",
+      "where_anchors": [
+        "adventures.open_buff",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "icon",
+      "title": "tutorial.map_buffs.icon.title",
+      "text": "tutorial.map_buffs.icon.text",
+      "words": {
+        "own": "mapbuff.icon.pick_own",
+        "game": "mapbuff.icon.pick_game",
+        "open": "common.open"
+      },
+      "anchor": "mapbuff.own_icon",
+      "done": {
+        "event": "mapbuff.picture_given"
+      },
+      "where": "tutorial.map_buffs.where_buff",
+      "where_anchors": [
+        "adventures.open_buff",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "uses",
+      "title": "tutorial.map_buffs.uses.title",
+      "text": "tutorial.map_buffs.uses.text",
+      "words": {
+        "uses": "mapbuff.section.uses",
+        "open": "common.open"
+      },
+      "anchor": "mapbuff.uses",
+      "where": "tutorial.map_buffs.where_buff",
+      "where_anchors": [
+        "adventures.open_buff",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.map_buffs.save.title",
+      "text": "tutorial.map_buffs.save.text",
+      "words": {
+        "save": "mapbuff.save",
+        "open": "common.open"
+      },
+      "anchor": "mapbuff.save",
+      "done": {
+        "event": "mapbuff.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.map_buffs.where_buff",
+      "where_anchors": [
+        "adventures.open_buff",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "give",
+      "title": "tutorial.map_buffs.give.title",
+      "text": "tutorial.map_buffs.give.text",
+      "words": {
+        "give": "mapbuff.try.give",
+        "open": "common.open"
+      },
+      "anchor": "mapbuff.give",
+      "where": "tutorial.map_buffs.where_buff",
+      "where_anchors": [
+        "adventures.open_buff",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "change",
+      "title": "tutorial.map_buffs.change.title",
+      "text": "tutorial.map_buffs.change.text",
+      "words": {
+        "change": "adventures.change_buff",
+        "adventures": "mod.adventures"
+      },
+      "anchor": "adventures.change_buff",
+      "where": "tutorial.map_buffs.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    }
+  ]
+}

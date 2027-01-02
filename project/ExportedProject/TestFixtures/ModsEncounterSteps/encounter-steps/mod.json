@@ -1,0 +1,6 @@
+{
+	"id": "fixture-encounter-steps",
+	"name": "Encounter steps",
+	"version": "0.1.0",
+	"gameApi": "3.32"
+}

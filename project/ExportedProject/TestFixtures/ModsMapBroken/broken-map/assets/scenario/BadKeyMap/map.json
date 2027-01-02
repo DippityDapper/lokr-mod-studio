@@ -1,4 +1,4 @@
 {
 	"nodes": [ { "id": "start", "position": [0, 0] } ],
-	"roads": []
+	"paths": []
 }

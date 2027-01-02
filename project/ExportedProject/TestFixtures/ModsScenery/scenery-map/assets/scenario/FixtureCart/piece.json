@@ -1,0 +1,1 @@
+{ "picture": "wagon", "scale": 0.8, "path": { "points": [[0, 0], [1.5, 0.2], [3, 0]], "speed": 1, "loop": "back", "face": true } }

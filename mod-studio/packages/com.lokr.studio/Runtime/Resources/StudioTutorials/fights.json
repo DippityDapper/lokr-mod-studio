@@ -1,0 +1,244 @@
+{
+  "group": "adventures",
+  "order": 11,
+  "title": "tutorial.fights.title",
+  "summary": "tutorial.fights.summary",
+  "written": "docs/tutorials/70-fights.md",
+  "next": "fights_in_quests",
+  "needs": [
+    "first_mod"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.fights.intro.title",
+      "text": "tutorial.fights.intro.text"
+    },
+    {
+      "id": "new_fight",
+      "title": "tutorial.fights.new_fight.title",
+      "text": "tutorial.fights.new_fight.text",
+      "words": {
+        "new_fight": "encounters.page.new",
+        "adventures": "mod.adventures"
+      },
+      "anchor": "adventures.new_fight",
+      "done": {
+        "event": "dialog.shown",
+        "with": {
+          "dialog": "NewEncounterDialog"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.fights.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "make",
+      "title": "tutorial.fights.make.title",
+      "text": "tutorial.fights.make.text",
+      "words": {
+        "empty": "encounters.new.empty",
+        "make": "encounters.new.make",
+        "new_fight": "encounters.page.new"
+      },
+      "anchor": "encounter.new.make",
+      "done": {
+        "event": "encounter.made"
+      },
+      "show_me": true,
+      "where": "tutorial.fights.where_dialog",
+      "where_anchors": [
+        "adventures.new_fight",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "units",
+      "title": "tutorial.fights.units.title",
+      "text": "tutorial.fights.units.text",
+      "words": {
+        "units": "encounters.section.units"
+      },
+      "anchor": "encounter.section.units",
+      "done": {
+        "event": "encounter.section_shown"
+      },
+      "show_me": true,
+      "where": "tutorial.fights.where_screen",
+      "where_anchors": [
+        "adventures.open_fight",
+        "adventures.new_fight",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "add_unit",
+      "title": "tutorial.fights.add_unit.title",
+      "text": "tutorial.fights.add_unit.text",
+      "words": {
+        "add": "encounters.units.add"
+      },
+      "anchor": "encounter.add_unit",
+      "done": {
+        "event": "encounter.unit_added"
+      },
+      "show_me": true,
+      "where": "tutorial.fights.where_units",
+      "where_anchors": [
+        "encounter.section.units",
+        "adventures.open_fight",
+        "adventures.new_fight",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "place",
+      "title": "tutorial.fights.place.title",
+      "text": "tutorial.fights.place.text",
+      "anchor": "encounter.view",
+      "done": {
+        "event": "encounter.unit_placed"
+      },
+      "where": "tutorial.fights.where_units",
+      "where_anchors": [
+        "encounter.section.units",
+        "adventures.open_fight",
+        "adventures.new_fight",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "ends",
+      "title": "tutorial.fights.ends.title",
+      "text": "tutorial.fights.ends.text",
+      "words": {
+        "ends": "encounters.section.ends",
+        "defeat": "encounters.rule.kind.defeat"
+      },
+      "anchor": "encounter.add_defeat",
+      "done": {
+        "event": "encounter.rule_added"
+      },
+      "show_me": true,
+      "where": "tutorial.fights.where_ends",
+      "where_anchors": [
+        "encounter.section.ends",
+        "adventures.open_fight",
+        "adventures.new_fight",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "event",
+      "title": "tutorial.fights.event.title",
+      "text": "tutorial.fights.event.text",
+      "words": {
+        "steps": "encounters.section.steps",
+        "round": "encounters.event.add.round_start"
+      },
+      "anchor": "encounter.add_round_start",
+      "done": {
+        "event": "encounter.event_added"
+      },
+      "show_me": true,
+      "where": "tutorial.fights.where_steps",
+      "where_anchors": [
+        "encounter.section.steps",
+        "adventures.open_fight",
+        "adventures.new_fight",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "say",
+      "title": "tutorial.fights.say.title",
+      "text": "tutorial.fights.say.text",
+      "words": {
+        "say": "encounters.step.kind.say"
+      },
+      "anchor": "encounter.add_say",
+      "done": {
+        "event": "encounter.step_added"
+      },
+      "show_me": true,
+      "where": "tutorial.fights.where_event",
+      "where_anchors": [
+        "encounter.add_round_start",
+        "encounter.section.steps",
+        "adventures.open_fight",
+        "adventures.new_fight",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "check",
+      "title": "tutorial.fights.check.title",
+      "text": "tutorial.fights.check.text",
+      "words": {
+        "check": "encounters.side.check_fully",
+        "play": "encounters.side.play_button"
+      },
+      "anchor": "encounter.check_fully",
+      "done": {
+        "event": "encounter.played"
+      },
+      "where": "tutorial.fights.where_screen",
+      "where_anchors": [
+        "adventures.open_fight",
+        "adventures.new_fight",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.fights.save.title",
+      "text": "tutorial.fights.save.text",
+      "words": {
+        "save": "quest.save"
+      },
+      "anchor": "encounter.save",
+      "done": {
+        "event": "encounter.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.fights.where_screen",
+      "where_anchors": [
+        "adventures.open_fight",
+        "adventures.new_fight",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "try",
+      "title": "tutorial.fights.try.title",
+      "text": "tutorial.fights.try.text",
+      "words": {
+        "try_here": "encounters.try_here.button",
+        "try": "encounters.try.button",
+        "try_step": "encounters.try_step.button"
+      },
+      "anchor": "encounter.try",
+      "where": "tutorial.fights.where_screen",
+      "where_anchors": [
+        "adventures.open_fight",
+        "adventures.new_fight",
+        "mod.adventures",
+        "page.back"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+	"adventures": [
+		{
+			"id": "theTrail",
+			"level": 1,
+			"mapPrefab": "TrailMap",
+			"defaultQuest": "rlDefault",
+			"defaultQuestGroup": "camp-fights",
+			"defaultEmergentQuestGroup": "emergents",
+			"globalQuests": [],
+			"emergentInterruptChance": 0,
+			"mapOrientation": "Horizontal",
+			"guild": {
+				"food": 9,
+				"loot": 0
+			},
+			"inventory": [],
+			"newMapGenerationConfig": {
+				"enabled": false,
+				"roads": [],
+				"rules": []
+			},
+			"limits": [],
+			"nodes": [
+				{
+					"name": "start",
+					"quests": [],
+					"forcedQuest": "rlDefault"
+				},
+				{
+					"name": "boss",
+					"quests": [],
+					"forcedQuest": "KrumThrone"
+				},
+				{
+					"name": "camp",
+					"questGroup": "camp-fights",
+					"quests": []
+				}
+			],
+			"questGroups": [
+				{
+					"name": "camp-fights",
+					"quests": ["WolfRoad", "GoblinPillagers", "OrcAmbush", "PondFarm"]
+				},
+				{
+					"name": "emergents",
+					"quests": []
+				}
+			]
+		}
+	]
+}

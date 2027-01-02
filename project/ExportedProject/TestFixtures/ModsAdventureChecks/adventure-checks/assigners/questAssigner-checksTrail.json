@@ -1,0 +1,33 @@
+{
+	"adventures": [
+		{
+			"id": "checksTrail",
+			"level": 1,
+			"mapPrefab": "checksTrailMap",
+			"mapOrientaton": "Horizontal",
+			"mapOrientation": "Horizontal",
+			"defaultQuest": "rlDefault",
+			"defaultQuestGroup": "empty",
+			"globalQuests": [],
+			"emergentInterruptChance": 0,
+			"guild": { "food": 9, "loot": 0, "gold": 5 },
+			"inventory": [],
+			"newMapGenerationConfig": { "enabled": false, "roads": [], "rules": [] },
+			"limits": [],
+			"nodes": [
+				{ "name": "start", "questGroup": "empty", "quests": [] },
+				{ "name": "camp", "questgroup": "woods", "quests": [] },
+				{ "name": "cliff", "questGroup": "woods", "quests": [] },
+				{ "name": "ford", "questGroup": "woods", "quests": [] },
+				{ "name": "glade", "questGroup": "woods", "quests": [] },
+				{ "name": "ghost", "questGroup": "woods", "quests": [] },
+				{ "name": "camp-ford", "questGroup": "noSuchGroup", "quests": [] },
+				{ "name": "boss", "questGroup": "empty", "quests": [], "forcedQuest": "KrumThrone" }
+			],
+			"questGroups": [
+				{ "name": "empty", "quests": [] },
+				{ "name": "woods", "quests": ["WildBerries", "NoSuchFixtureQuest"] }
+			]
+		}
+	]
+}

@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""Drives every request of the link to Mod Studio once over a real socket in a headless moddable game (protocol 4,
+"""Drives every request of the link to Mod Studio once over a real socket in a headless moddable game (protocol 7,
 docs/studio-link.md), as the program uses them, and checks the protocol's rules on every answer and event.
 
-At the title: hello (protocol 4), where, a broken line, an unknown request, the extension hooks (hooks with the
+At the title: hello (protocol 7), where, map refused (noRun), show atlas refused (notOnAtlas), mapStep refused (notTestProfile),
+fightStep refused (notInFight),
+show scenery refused (notOnMap), check, a broken line, an unknown request, the extension hooks (hooks with the
 game's own MODS button, setOption and pressButton refused for unknown ones), the panels, commands and keys (commands
 listing the developer menu, runCommand running the game's speed and refusing an unknown command and a fight's,
 pressKey and show panel refused for unknown ones), and each fight, show and test-profile
 request refused there; a play test (a level and a pick, seed 7) with the fight controls (the AI playing the party,
-speed, pause, a step, a speed out of range), spawn, unit, show unitDetails, aim, swap, restart, restartFight,
+speed, pause, a step, a speed out of range), spawn, unit, show unitDetails, aim, fightStep (a Sleep played and
+fightStepDone told; a bad one badStep, none needsStep), swap, restart, restartFight,
 beatEnemies and leave; then a throwaway test profile: apply (a new hero laid over a mod, in the roster at once), show
-rosterHero, unlock, show adventureBrief, reload (the hero gone), goto adventure, cinematic, show node and heroDetails,
-answer, run, snapshot (take, list, restore), screenshot, goto node, profile game; last the fight alias and leave.
+rosterHero, unlock, show atlas, check (the forest), assign (the forest, seed 1234), unlock won and seen, show
+adventureBrief, reload (the hero gone), goto adventure (seed 1234: runStarted and nodeReached told, map's quests the
+ones assign laid out), mapStep (a wait played and mapStepDone told; a dialog step needsQuest, a bad one badStep), show
+scenery refused (unknownScenery), cinematic, show node and heroDetails, answer, run, snapshot (take, list, restore), screenshot,
+goto node, profile game; last the fight alias and leave.
 Every answer must carry its request's own id; every refusal why (a code), whyValues (an object) and whyText (no words since protocol 3);
 hexes [q, r]; the context's fight switches follow the controls. Exits 1 at the first rule broken or step not reached,
 and unless the game's log and the player log have no exceptions.
@@ -38,7 +44,8 @@ GERALD = "RLHumanGeraldLightSeekerLvl1"
 MOD = "linkcheck"
 HERO = "LinkCheckHero"
 CODE = re.compile(r"^[a-z][A-Za-z]+$")
-REQUESTS = ["hello", "where", "broken", "reload", "apply", "playtest", "fight", "fightcontrol", "unit", "spawn", "swap", "restart", "leave", "show", "aim", "answer", "profile", "goto", "run", "unlock", "snapshot", "cinematic", "screenshot", "hooks", "setOption", "pressButton", "commands", "runCommand", "pressKey"]
+REQUESTS = ["hello", "where", "broken", "reload", "apply", "playtest", "fight", "fightcontrol", "unit", "spawn", "swap", "restart", "leave", "show", "aim", "answer", "profile", "goto", "run", "unlock", "snapshot", "cinematic", "screenshot", "hooks", "setOption", "pressButton", "commands", "runCommand", "pressKey", "map", "assign", "check"]
+RUN_EVENTS = ("runStarted", "nodeReached", "runEnded", "mapStepDone", "fightStepDone")
 
 
 def fail(why):
@@ -72,6 +79,7 @@ class Link:
         self.context = {}
         self.driven = {}
         self.refusals = 0
+        self.events = []
 
     def send_line(self, line):
         self.sock.sendall((line + "\n").encode("utf-8"))
@@ -105,6 +113,8 @@ class Link:
                 rules_context(message)
             elif kind == "action":
                 rules_action(message)
+            elif kind in RUN_EVENTS:
+                self.events.append(message)
             if kind not in ("problems", "context", "state", "action"):
                 print("<<", json.dumps(message)[:500], flush=True)
             out.append(message)
@@ -232,7 +242,10 @@ def hero_files():
 
 def at_title(link):
     hello = link.ask("hello", program="studio-link-check", version="0")
-    check(hello.get("protocol") == 4 and "context" in hello and "state" in hello, "hello: protocol 4, with the state and the context")
+    check(hello.get("protocol") == 7 and "context" in hello and "state" in hello, "hello: protocol 7, with the state and the context")
+    link.ask("mapStep", refused="notTestProfile", step={"wait": 1})
+    link.ask("fightStep", refused="notInFight", step={"Sleep": 0.1})
+    link.ask("show", refused="notOnMap", what="scenery", scenery="nothing", do="hide")
     link.ask("tavern", refused="notTestProfile", hero="x")
     link.ask("level", refused="notInFight", unit=1, level=2)
     link.wait_context("the title", lambda c: c.get("place") == "title", 180)
@@ -241,6 +254,11 @@ def at_title(link):
     broken = link.ask_line("not json at all", "badRequest")
     check(broken["whyValues"].get("line") == "not json at all", "a broken line: badRequest with the line")
     check(link.ask("dance", refused="unknownRequest")["whyValues"].get("request") == "dance", "an unknown request: unknownRequest")
+    link.ask("map", refused="noRun")
+    check(link.ask("show", refused="notOnAtlas", what="atlas", atlas="main")["whyValues"].get("place") == "title", "show atlas at the title: notOnAtlas")
+    checked = link.ask("check", either=True, what="atlas", atlas="main")
+    check(checked.get("why") == "noProfile" or checked.get("report", {}).get("ok"), "check atlas main at the title: %s" % (checked.get("why") or "clean"))
+    link.ask("check", refused="unknownWhat", what="dance")
     hooks = link.ask("hooks")["hooks"]
     check(any(b.get("button") == "game.mods" for b in hooks["buttons"]["mainMenu"]) and '"id"' not in json.dumps(hooks), "hooks: the game's own MODS button, every entry named by its kind")
     check(link.ask("setOption", refused="unknownOption", option="nobody.nothing", value=1)["whyValues"].get("option") == "nobody.nothing", "setOption of an unknown setting: unknownOption")
@@ -330,6 +348,14 @@ def test_fight(link):
     if aim.get("ok"):
         hexed = link.ask("aim", either=True, hex=[999, 999])
         check(hexed.get("why") == "unknownHex", "aim at a hex off the board: unknownHex")
+    step = link.ask("fightStep", 40, step={"Sleep": 0.2})
+    check(step["kind"] == "Sleep" and step["playing"] > 0, "fightStep Sleep: playing #%s" % step.get("playing"))
+    if not any(e.get("type") == "fightStepDone" and e.get("playing") == step["playing"] for e in link.events):
+        link.wait("fightStepDone", lambda m: m.get("type") == "fightStepDone" and m.get("playing") == step["playing"], 30)
+    check(True, "fightStepDone told once the step played")
+    bad = link.ask("fightStep", 40, refused="badStep", step={"NoSuchStep": []})
+    check("NoSuchStep" in bad["whyValues"].get("problem", ""), "a step the binding can't read: badStep with its words")
+    link.ask("fightStep", 40, refused="needsStep")
     link.ask("fightcontrol", do="aiPlaysPlayer", on=True)
     link.ask("fightcontrol", do="speed", value=4)
     gerald = [u for u in link.context.get("fight", {}).get("units", []) if u.get("def") == "RLHumanGeraldLightSeekerLvl2" and not u.get("dead")]
@@ -383,6 +409,18 @@ def test_profile(link, graphics):
     target = locked[0] if locked else roster[0]["hero"]
     unlocked = link.ask("unlock", what="hero", hero=target)
     check(unlocked["unlocked"] and unlocked["hero"] == target, "unlock a hero by its kind's field (%s)" % target)
+    page = link.ask("show", what="atlas", atlas="main")
+    check(page["page"] == "main" and page["pages"][0] == "main", "show atlas main: its page, the pages %s" % page["pages"])
+    check(link.ask("show", refused="unknownAtlas", what="atlas", atlas="nowhere")["whyValues"].get("pages") == page["pages"], "show atlas of no page: unknownAtlas with the pages")
+    report = link.ask("check", what="adventure", adventure="forest")["report"]
+    check(report["ok"] and report["subject"] == "adventure forest" and all(f["severity"] in ("error", "warning", "info") for f in report["findings"]), "check adventure forest: clean, %d finding(s)" % len(report["findings"]))
+    layout = link.ask("assign", adventure="forest", seed=1234)
+    check(layout["seed"] == 1234 and any(n["why"] == "forced" for n in layout["nodes"]) and all("order" in n for n in layout["nodes"]), "assign forest seed 1234: %d nodes, a forced one" % len(layout["nodes"]))
+    link.ask("assign", refused="unknownAdventure", adventure="nowhere")
+    won = link.ask("unlock", what="adventure", adventure="forest", won=True)
+    check(won["won"] and won["unlocked"], "unlock forest won: noted won")
+    unseen = link.ask("unlock", what="adventure", adventure="mountain", seen=False)
+    check(unseen["unlocked"] and not unseen["seen"], "unlock mountain seen false: its unlock to show again")
     brief = link.ask("show", either=True, what="adventureBrief", adventure="forest")
     check(brief.get("ok") or brief.get("why") in ("locked", "busy", "waitsForClick"), "show adventureBrief forest: %s" % (brief.get("why") or "shown"))
     reloaded = link.ask("reload", 60, mod=MOD)
@@ -397,6 +435,13 @@ def test_profile(link, graphics):
     check(True, "the map waits for the player after cinematic skip closed its comic and book")
     context = link.wait_context("the run on the map", lambda c: c.get("run", {}).get("seed") == 1234, 30)
     run = context["run"]
+    started = [e for e in link.events if e["type"] == "runStarted" and e.get("seed") == 1234]
+    check(started and started[-1]["adventure"] == "forest" and started[-1]["map"] == layout["map"], "runStarted: forest, seed 1234, its map")
+    check(any(e["type"] == "nodeReached" and e["node"] == started[-1]["node"] for e in link.events), "nodeReached: the start node %s" % started[-1]["node"])
+    laid = link.ask("map", points=True)
+    planned = {n["node"]: n["quest"] for n in layout["nodes"]}
+    same = [n for n in laid["nodes"] if not n["visited"]]
+    check(laid["seed"] == 1234 and same and all(planned.get(n["node"]) == n["quest"] for n in same) and all(len(r["points"]) >= 2 for r in laid["roads"]), "map: the quests assign laid out for seed 1234 on every node not visited yet (%d)" % len(same))
     check(run.get("inProgress") and all("def" in p and "abilities" in p for p in run["party"]) and all(isinstance(i, dict) for i in run["items"]), "the context's run: seed 1234, party with def and abilities")
     node = context.get("select", {}).get("node") or run.get("node")
     shown = link.ask("show", either=True, what="node", node=node)
@@ -407,6 +452,15 @@ def test_profile(link, graphics):
     gold = link.ask("run", do="setGold", value=999)
     check(gold["run"]["gold"] == 999 and gold["run"]["seed"] == 1234, "run setGold: the run as the context gives it")
     link.ask("run", refused="badValue", do="setGold", value=-1)
+    step = link.ask("mapStep", step={"wait": 0.2})
+    check(step["kind"] == "wait" and step["playing"] > 0, "mapStep wait: playing #%s" % step.get("playing"))
+    if not any(e.get("type") == "mapStepDone" and e.get("playing") == step["playing"] for e in link.events):
+        link.wait("mapStepDone", lambda m: m.get("type") == "mapStepDone" and m.get("playing") == step["playing"], 30)
+    check(True, "mapStepDone told once the step played")
+    link.ask("mapStep", refused="needsQuest", step={"showDialog": "intro"})
+    link.ask("mapStep", refused="badStep", step={"camera": {"zoom": -1}})
+    nope = link.ask("show", refused="unknownScenery", what="scenery", scenery="nothing", do="hide")
+    check(isinstance(nope["whyValues"].get("pieces"), list), "show scenery of no piece: unknownScenery with the map's pieces")
     link.ask("snapshot", do="take", name="s1")
     listed = link.ask("snapshot", do="list")
     check(any(s["name"] == "s1" for s in listed["snapshots"]), "snapshot take and list")

@@ -94,6 +94,9 @@ What the game reads, in your mod's folder: `particles/FireSparksFXMega.json` (wi
 it), `variants/BlueFireFXMega.json` (the effect it copies, and your changes), and `abilities/fire_slash.json`, which
 names both.
 
+To change a game effect or projectile everywhere, turn **Replaces the game's one** on in the variant's window: the
+variant takes the base's name, and the game plays yours wherever it plays that one.
+
 ## If something goes wrong
 
 - **"This version can't preview particle effects yet. It is saved, and the game plays it.":** this Mod Studio was

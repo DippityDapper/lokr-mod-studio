@@ -1,0 +1,6 @@
+{
+	"polaroids": [
+		{ "id": "checksClean", "position": [3, -2.5], "look": "forest" },
+		{ "id": "checksAstray", "position": [4.5, -2.5], "look": "mountain", "art": "checks_polaroid" }
+	]
+}

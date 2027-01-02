@@ -4,23 +4,31 @@ using Lokr.Studio.Characters;
 
 namespace Lokr.Studio.Share
 {
-	/// <summary>How much a finding of Share this mod matters: an error stops the zip being made, a warning is likely a mistake that can be shared anyway.</summary>
+	/// <summary>How much a finding of Share this mod matters: an error stops the zip being made, a warning is likely a mistake that can be shared anyway, a note is a suggestion that never stops it.</summary>
 	public enum ShareLevel
 	{
 		Error,
-		Warning
+		Warning,
+		Note
 	}
 
-	/// <summary>Where a finding is shown and fixed: the mod's settings (its mod.json), its files, a character on the workbench, an ability on its screen, an effect or projectile, a sound, or its C#.</summary>
+	/// <summary>Where a finding is shown and fixed: the mod's settings (its mod.json), its needs (the mod page's needs card), its files, a character on the workbench, an ability on its screen, an effect or projectile, a sound, its C#, an adventure, an atlas or a map on their screens, or a quest.</summary>
 	public enum ShareWhere
 	{
 		Settings,
+		Needs,
 		Files,
 		Character,
 		Ability,
 		Effect,
 		Sound,
-		Script
+		Script,
+		Adventure,
+		Atlas,
+		Map,
+		Quest,
+		Encounter,
+		Battlefield
 	}
 
 	/// <summary>One thing Share this mod's checks found: how much it matters, what it is in words (the language in use when checked), where it is (its screen, the thing's id and name, the part in words), a code for tests, and what a link to it needs (a character's problem for the workbench's fix, a file and line, a full path to show).</summary>
@@ -93,6 +101,9 @@ namespace Lokr.Studio.Share
 		/// <summary>How many warnings.</summary>
 		public int Warnings => Findings.Count(f => f.Level == ShareLevel.Warning);
 
+		/// <summary>How many notes (suggestions that never stop the zip).</summary>
+		public int Notes => Findings.Count(f => f.Level == ShareLevel.Note);
+
 		/// <summary>Adds a finding unless one of the same place and words is there already.</summary>
 		public void Add(ShareFinding finding)
 		{
@@ -103,7 +114,7 @@ namespace Lokr.Studio.Share
 			Findings.Add(finding);
 		}
 
-		/// <summary>Puts the findings in order: errors first, then by where (settings, files, characters, abilities, effects, sounds, C#), each kept in the order found.</summary>
+		/// <summary>Puts the findings in order: errors first, then warnings, then notes, each by where (settings, needs, files, characters, abilities, effects, sounds, C#, adventures, atlases, maps, quests), each kept in the order found.</summary>
 		public void Sort()
 		{
 			List<ShareFinding> sorted = Findings.Select((f, i) => (f, i)).OrderBy(p => p.f.Level).ThenBy(p => p.f.Where).ThenBy(p => p.i).Select(p => p.f).ToList();

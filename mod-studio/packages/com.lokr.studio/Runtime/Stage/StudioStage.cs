@@ -9,6 +9,7 @@ using Ironhide.Battlechest.Common.Game.Gameboard;
 using Ironhide.Battlechest.Common.Hexes;
 using Ironhide.Legends.Model.Content;
 using Ironhide.Legends.Model.Game;
+using Ironhide.Legends.Model.Game.Encounters;
 using Ironhide.Legends.Model.Game.Units;
 using Ironhide.Legends.View.Game.Order;
 using Ironhide.Legends.View.Game.Units;
@@ -160,6 +161,129 @@ namespace Lokr.Studio
 
 		private StageRing pointerRing;
 
+		private GameObject tilePrefab;
+
+		private Vector2Int battlefieldOrigin;
+
+		/// <summary>The first column of the board's hexes the stage shows: 0 on the rules' board, the battlefield's first on a battlefield's (the fight's board has room round it).</summary>
+		public int FirstColumn { get; private set; }
+
+		/// <summary>The first row of the board's hexes the stage shows.</summary>
+		public int FirstRow { get; private set; }
+
+		/// <summary>How many columns of hexes the stage shows: the rules' board's, or the battlefield's.</summary>
+		public int Columns { get; private set; } = RulesBoard.Width;
+
+		/// <summary>How many rows of hexes the stage shows.</summary>
+		public int Rows { get; private set; } = RulesBoard.Height;
+
+		/// <summary>The battlefield shown under the units in place of the plain board (ShowBattlefield), or null.</summary>
+		public StageBattlefield Battlefield { get; private set; }
+
+		/// <summary>Whether a hex is one the stage shows (on the rules' board, or on the battlefield's).</summary>
+		public bool Contains(BoardHex hex)
+		{
+			return hex.column >= FirstColumn && hex.row >= FirstRow && hex.column < FirstColumn + Columns && hex.row < FirstRow + Rows;
+		}
+
+		/// <summary>Builds a battlefield live under the units in place of the plain board, as the fight lays it out (L3; the fight box plays on it, L5): the battlefield by the game's builder in the stage's scene (StageBattlefield, drawn by the stage's camera), the board made as the fight makes one for it (EncounterSetup.NewBoard: the battlefield's hexes with room round them), the game's tiles laid on its walkable hexes, the actors taken off; the rules' board again with null. The battlefield shown, or null.</summary>
+		public StageBattlefield ShowBattlefield(Func<Transform, StageBattlefield> build)
+		{
+			Clear();
+			ClearRocks();
+			foreach (HexGridItemComponent tile in tiles.Values.Where(t => t != null))
+			{
+				Gone(tile.gameObject);
+			}
+			foreach (SpriteRenderer tile in plainTiles.Values.Where(t => t != null))
+			{
+				Gone(tile.gameObject);
+			}
+			tiles.Clear();
+			plainTiles.Clear();
+			tints.Clear();
+			baseTints.Clear();
+			marks.Clear();
+			path.Clear();
+			Battlefield?.Dispose();
+			Battlefield = null;
+			LevelEditorSave.LevelBoardSave save = null;
+			if (build != null)
+			{
+				Battlefield = build(transform);
+				EncounterBkgDefinition background = Battlefield?.Template?.encounterBkgDefinitions.FirstOrDefault(b => b != null);
+				save = Battlefield?.Layout != null ? background?.boardMetadata : null;
+			}
+			if (save == null)
+			{
+				Board = RulesBoard.Make();
+				FirstColumn = FirstRow = 0;
+				Columns = RulesBoard.Width;
+				Rows = RulesBoard.Height;
+				battlefieldOrigin = Vector2Int.zero;
+				LayTiles(Hexes());
+				return Battlefield;
+			}
+			Board = EncounterSetup.NewBoard(new[] { save }, out List<HexCoord> origins);
+			OffsetCoord first = Board.HexGrid.CubeToOffset(origins[0]);
+			FirstColumn = first.col;
+			FirstRow = first.row;
+			Columns = save.hexWidth;
+			Rows = save.hexHeight;
+			battlefieldOrigin = new Vector2Int(origins[0].q, origins[0].r);
+			LayTiles(Battlefield.Layout.hexes.Where(h => h.walkable).Select(h => HexOf(h.hex)));
+			return Battlefield;
+		}
+
+		/// <summary>The stage's hex of one of its battlefield's hexes ([q, r] from the battlefield's origin, as board.json and BoardLayout give them).</summary>
+		public BoardHex HexOf(Vector2Int hex)
+		{
+			OffsetCoord offset = Board.HexGrid.CubeToOffset(new HexCoord(battlefieldOrigin.x + hex.x, battlefieldOrigin.y + hex.y, -battlefieldOrigin.x - hex.x - battlefieldOrigin.y - hex.y));
+			return new BoardHex(offset.col, offset.row);
+		}
+
+		/// <summary>The battlefield's hex ([q, r] from its origin) of one of the stage's hexes.</summary>
+		public Vector2Int BattlefieldHexOf(BoardHex hex)
+		{
+			HexCoord cube = Board.HexGrid.OffsetToCube(new OffsetCoord(hex.column, hex.row));
+			return new Vector2Int(cube.q - battlefieldOrigin.x, cube.r - battlefieldOrigin.y);
+		}
+
+		/// <summary>Whether units can stand on a hex: on the stage, and walkable on its battlefield when it shows one.</summary>
+		public bool Walkable(BoardHex hex)
+		{
+			if (!Contains(hex))
+			{
+				return false;
+			}
+			return Battlefield?.Layout == null || Battlefield.Layout.Find(BattlefieldHexOf(hex))?.walkable != false;
+		}
+
+		private void ClearRocks()
+		{
+			foreach (StageRock rock in rocks.Values.Where(r => r != null))
+			{
+				Gone(rock.gameObject);
+			}
+			rocks.Clear();
+		}
+
+		private static void Gone(UnityEngine.Object thing)
+		{
+			if (thing == null)
+			{
+				return;
+			}
+			if (Application.isPlaying)
+			{
+				Destroy(thing);
+			}
+			else
+			{
+				DestroyImmediate(thing);
+			}
+		}
+
 		/// <summary>The content the stage's units come from.</summary>
 		public StudioContent Content { get; private set; }
 
@@ -210,7 +334,7 @@ namespace Lokr.Studio
 			stage.view.backgroundColor = Background;
 			stage.view.nearClipPlane = 0.01f;
 			stage.view.farClipPlane = 10000f;
-			stage.view.cullingMask = ~0;
+			stage.view.cullingMask = ~(1 << StageBattlefield.Layer);
 			stage.view.targetTexture = stage.Texture;
 			stage.MakeBoard();
 			stage.FrameAll();
@@ -225,59 +349,70 @@ namespace Lokr.Studio
 			{
 				throw new InvalidOperationException("the scenario bundle has no Hexagon tile");
 			}
+			tilePrefab = prefab;
 			Renderer tileLook = prefab.GetComponentInChildren<Renderer>(true);
 			tileLayer = tileLook != null ? tileLook.sortingLayerID : 0;
 			tileOrder = tileLook != null ? tileLook.sortingOrder : 0;
 			pickedRing = StageRing.Make(transform, tileLayer, tileOrder);
 			pointerRing = StageRing.Make(transform, tileLayer, tileOrder);
-			if (PlainPictures.On)
+			LayTiles(Hexes());
+		}
+
+		/// <summary>The hexes of the board the stage lays tiles on, row by row: the rules' board's, or a battlefield's (ShowBattlefield).</summary>
+		public IEnumerable<BoardHex> Hexes()
+		{
+			for (int row = FirstRow; row < FirstRow + Rows; row++)
 			{
-				MakePlainBoard(prefab.GetComponentInChildren<Renderer>(true));
-				return;
-			}
-			for (int row = 0; row < RulesBoard.Height; row++)
-			{
-				for (int column = 0; column < RulesBoard.Width; column++)
+				for (int column = FirstColumn; column < FirstColumn + Columns; column++)
 				{
-					BoardHex hex = new BoardHex(column, row);
-					GameObject made = Instantiate(prefab, transform);
-					made.name = "Hex " + hex;
-					HexGridItemComponent tile = made.GetComponent<HexGridItemComponent>();
-					tile.ForceState(Looks[StageTints.Plain]);
-					tile.SetStatus(true);
-					made.transform.position = NewLayerManager.GetLayeredPosition(Layer.LayerName.GRID, Center(hex), 0f);
-					tiles[hex] = tile;
-					tints[hex] = StageTints.Plain;
+					yield return new BoardHex(column, row);
 				}
 			}
 		}
 
+		/// <summary>Lays the game's hex tiles (or, while PlainPictures is on, plain hexes of the program's own) on these hexes, plain.</summary>
+		private void LayTiles(IEnumerable<BoardHex> hexes)
+		{
+			if (PlainPictures.On)
+			{
+				MakePlainBoard(tilePrefab.GetComponentInChildren<Renderer>(true), hexes);
+				return;
+			}
+			foreach (BoardHex hex in hexes)
+			{
+				GameObject made = Instantiate(tilePrefab, transform);
+				made.name = "Hex " + hex;
+				HexGridItemComponent tile = made.GetComponent<HexGridItemComponent>();
+				tile.ForceState(Looks[StageTints.Plain]);
+				tile.SetStatus(true);
+				made.transform.position = NewLayerManager.GetLayeredPosition(Layer.LayerName.GRID, Center(hex), 0f);
+				tiles[hex] = tile;
+				tints[hex] = StageTints.Plain;
+			}
+		}
+
 		/// <summary>The board as plain hexes of the program's own (PlainPictures), drawn where the game's tiles are, sized to the hexes' spacing on the drawing's plane, in the tiles' sorting layer and order (taken from the tile's renderer, which is never drawn).</summary>
-		private void MakePlainBoard(Renderer like)
+		private void MakePlainBoard(Renderer like, IEnumerable<BoardHex> hexes)
 		{
 			float across = Mathf.Abs(Center(new BoardHex(1, 0)).x - Center(new BoardHex(0, 0)).x);
 			float down = Mathf.Abs(Center(new BoardHex(0, 1)).y - Center(new BoardHex(0, 0)).y);
 			Vector3 scale = new Vector3(across / PlainPictures.HexSize.x, down / 0.75f / PlainPictures.HexSize.y, 1f);
-			for (int row = 0; row < RulesBoard.Height; row++)
+			foreach (BoardHex hex in hexes)
 			{
-				for (int column = 0; column < RulesBoard.Width; column++)
+				GameObject made = new GameObject("Plain hex " + hex);
+				made.transform.SetParent(transform, false);
+				SpriteRenderer tile = made.AddComponent<SpriteRenderer>();
+				tile.sprite = PlainPictures.Hex();
+				tile.color = PlainPictures.TintColor(StageTints.Plain, false);
+				if (like != null)
 				{
-					BoardHex hex = new BoardHex(column, row);
-					GameObject made = new GameObject("Plain hex " + hex);
-					made.transform.SetParent(transform, false);
-					SpriteRenderer tile = made.AddComponent<SpriteRenderer>();
-					tile.sprite = PlainPictures.Hex();
-					tile.color = PlainPictures.TintColor(StageTints.Plain, false);
-					if (like != null)
-					{
-						tile.sortingLayerID = like.sortingLayerID;
-						tile.sortingOrder = like.sortingOrder;
-					}
-					made.transform.position = NewLayerManager.GetLayeredPosition(Layer.LayerName.GRID, Center(hex), 0f);
-					made.transform.localScale = scale;
-					plainTiles[hex] = tile;
-					tints[hex] = StageTints.Plain;
+					tile.sortingLayerID = like.sortingLayerID;
+					tile.sortingOrder = like.sortingOrder;
 				}
+				made.transform.position = NewLayerManager.GetLayeredPosition(Layer.LayerName.GRID, Center(hex), 0f);
+				made.transform.localScale = scale;
+				plainTiles[hex] = tile;
+				tints[hex] = StageTints.Plain;
 			}
 		}
 
@@ -291,7 +426,7 @@ namespace Lokr.Studio
 		public bool TryAdd(string unitId, BoardHex hex, bool facingLeft, out StageActor actor, out string problem)
 		{
 			actor = null;
-			if (!RulesBoard.Contains(hex))
+			if (!Contains(hex))
 			{
 				problem = StageProblems.OffTheBoard;
 				return false;
@@ -509,7 +644,7 @@ namespace Lokr.Studio
 		/// <summary>Moves an actor to another hex, its health bar with it; false when it is off the board or taken.</summary>
 		public bool Move(StageActor actor, BoardHex hex)
 		{
-			if (!RulesBoard.Contains(hex) || (ActorAt(hex) != null && ActorAt(hex) != actor))
+			if (!Contains(hex) || (ActorAt(hex) != null && ActorAt(hex) != actor))
 			{
 				return false;
 			}
@@ -825,7 +960,7 @@ namespace Lokr.Studio
 		/// <summary>Puts rocks on these hexes and takes the others away (StageRock).</summary>
 		public void ShowRocks(IEnumerable<BoardHex> hexes)
 		{
-			HashSet<BoardHex> wanted = new HashSet<BoardHex>((hexes ?? Enumerable.Empty<BoardHex>()).Where(RulesBoard.Contains));
+			HashSet<BoardHex> wanted = new HashSet<BoardHex>((hexes ?? Enumerable.Empty<BoardHex>()).Where(Contains));
 			foreach (BoardHex gone in rocks.Keys.Where(h => !wanted.Contains(h)).ToList())
 			{
 				if (rocks[gone] != null)
@@ -1052,7 +1187,7 @@ namespace Lokr.Studio
 		/// <summary>Frames the camera on some hexes (an ability's reach, a caster and its target) and what the actors standing on them draw, with a margin, keeping the texture's shape; below is how far under a hex's centre the frame reaches (in hex heights), headroom how much of an actor's height is kept clear over its head (for the numbers floating up).</summary>
 		public void FrameHexes(IEnumerable<BoardHex> hexes, float margin = 0.06f, float below = 1.2f, float headroom = 0.45f)
 		{
-			List<BoardHex> shown = (hexes ?? Enumerable.Empty<BoardHex>()).Where(RulesBoard.Contains).Distinct().ToList();
+			List<BoardHex> shown = (hexes ?? Enumerable.Empty<BoardHex>()).Where(Contains).Distinct().ToList();
 			if (shown.Count == 0)
 			{
 				FrameActors(margin);
@@ -1079,7 +1214,7 @@ namespace Lokr.Studio
 		/// <summary>Frames the camera on a fight's ground (some hexes, a margin, room under them and over the units' heads, as FrameHexes) at the texture's shape, each unit counted by its figure (StageActor.Figure: an effect or an attack's wide frame left out); where that frame would be wider than the board (a wide panel: empty bands beside the board), it is cut to the board's width and the ground's rows give way at its top and bottom, the units always kept in sight (each unit's hex, its figure and the room over its head).</summary>
 		public void FrameGround(IEnumerable<BoardHex> ground, float margin = 0.02f, float below = 0.7f, float headroom = 0.15f)
 		{
-			List<BoardHex> shown = (ground ?? Enumerable.Empty<BoardHex>()).Where(RulesBoard.Contains).Distinct().ToList();
+			List<BoardHex> shown = (ground ?? Enumerable.Empty<BoardHex>()).Where(Contains).Distinct().ToList();
 			if (shown.Count == 0)
 			{
 				FrameActors(margin);
@@ -1185,17 +1320,17 @@ namespace Lokr.Studio
 			{
 				float left = float.MinValue;
 				float right = float.MaxValue;
-				for (int row = 0; row < RulesBoard.Height; row++)
+				for (int row = FirstRow; row < FirstRow + Rows; row++)
 				{
-					left = Mathf.Max(left, Center(new BoardHex(0, row)).x);
-					right = Mathf.Min(right, Center(new BoardHex(RulesBoard.Width - 1, row)).x);
+					left = Mathf.Max(left, Center(new BoardHex(FirstColumn, row)).x);
+					right = Mathf.Min(right, Center(new BoardHex(FirstColumn + Columns - 1, row)).x);
 				}
-				float top = Mathf.Min(Center(new BoardHex(0, 0)).y, Center(new BoardHex(0, RulesBoard.Height - 1)).y);
+				float top = Mathf.Min(Center(new BoardHex(FirstColumn, FirstRow)).y, Center(new BoardHex(FirstColumn, FirstRow + Rows - 1)).y);
 				float bottom = top;
-				for (int row = 0; row < RulesBoard.Height; row++)
+				for (int row = FirstRow; row < FirstRow + Rows; row++)
 				{
-					top = Mathf.Max(top, Center(new BoardHex(0, row)).y);
-					bottom = Mathf.Min(bottom, Center(new BoardHex(0, row)).y);
+					top = Mathf.Max(top, Center(new BoardHex(FirstColumn, row)).y);
+					bottom = Mathf.Min(bottom, Center(new BoardHex(FirstColumn, row)).y);
 				}
 				return new Rect(left, bottom, right - left, top - bottom);
 			}
@@ -1206,7 +1341,7 @@ namespace Lokr.Studio
 		{
 			Rect inner = BoardArea;
 			float aspect = (float)Texture.width / Texture.height;
-			List<BoardHex> shown = (hexes ?? Enumerable.Empty<BoardHex>()).Where(RulesBoard.Contains).Distinct().ToList();
+			List<BoardHex> shown = (hexes ?? Enumerable.Empty<BoardHex>()).Where(Contains).Distinct().ToList();
 			Vector2 centre = inner.center;
 			Bounds bounds = new Bounds(centre, Vector3.zero);
 			if (shown.Count > 0)
@@ -1258,9 +1393,9 @@ namespace Lokr.Studio
 				float right = float.MinValue;
 				float top = float.MinValue;
 				float bottom = float.MaxValue;
-				for (int row = 0; row < RulesBoard.Height; row++)
+				for (int row = FirstRow; row < FirstRow + Rows; row++)
 				{
-					foreach (int column in new[] { 0, RulesBoard.Width - 1 })
+					foreach (int column in new[] { FirstColumn, FirstColumn + Columns - 1 })
 					{
 						Vector2 centre = Center(new BoardHex(column, row));
 						left = Mathf.Min(left, centre.x - halfWidth);
@@ -1288,7 +1423,7 @@ namespace Lokr.Studio
 			float hexWidth = RulesBoard.Pitch.x;
 			float hexHeight = RulesBoard.HexHeight;
 			Rect board = BoardBounds;
-			List<BoardHex> shown = (hexes ?? Enumerable.Empty<BoardHex>()).Where(RulesBoard.Contains).Distinct().ToList();
+			List<BoardHex> shown = (hexes ?? Enumerable.Empty<BoardHex>()).Where(Contains).Distinct().ToList();
 			Rect must = new Rect(board.center, Vector2.zero);
 			bool first = true;
 			foreach (BoardHex hex in shown)
@@ -1518,6 +1653,8 @@ namespace Lokr.Studio
 
 		private void OnDestroy()
 		{
+			Battlefield?.Dispose();
+			Battlefield = null;
 			if (Texture != null)
 			{
 				Texture.Release();

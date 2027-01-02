@@ -173,13 +173,17 @@ Mods/
     each hero had its own file (2026-11-16) still changes, adds and removes heroes.
 
   - per atlas, in its own file, `atlases/<id>.json` (the game's is `main`; `atlases/main.patch.json`
-    adds polaroids to it): its polaroids, each the adventure it starts, where it stands, its look
-    or its own pictures, and `unlockedBy` (an adventure that must be won first); its art, camera
-    box, order and music (`modding/atlas-json.md`). `--mods` checks each atlas a mod adds or
-    patches (`ContentCheck.CheckAtlas`): adventures and images that don't exist, an unknown track,
-    unlocks that lead back to themselves (never unlocked), an `unlockedBy` that is no adventure;
-    warnings for an atlas without polaroids (not shown), a polaroid outside the camera's box and
-    two polaroids on each other.
+    adds polaroids to it): its polaroids, each the adventure it starts, where it stands, its size,
+    its look (none: empty) or its own pictures (still or animated), and `unlockedBy` (an adventure
+    that must be won first); its art (an image, `game:table` or a plain surface), camera box, zoom,
+    its own polaroid parts, order and music (`modding/atlas-json.md`). `--mods` checks each atlas a
+    mod adds or patches (`ContentCheck.CheckAtlas`): adventures and pictures that don't exist,
+    animated pictures whose frames don't read, a part's picture that isn't there, art of the game's
+    other than `game:table`, a zoom out of order or not above 0, a polaroid's `scale` outside 0.25 to
+    4, an unknown track, unlocks that lead back to themselves (never unlocked), an `unlockedBy` that
+    is no adventure; warnings for an atlas without polaroids (not shown), art on the game's atlas
+    (always its table), a farthest zoom more than the box shows, an empty polaroid with no picture
+    (drawn as a plain stand-in), a polaroid outside the camera's box and two polaroids on each other.
 
   Still fixed in the game: a party of three in the hero room and a team of four on the map (the
   screens have that many slots), the `LEGEND` state that marks legends, and the `metagame-` prefix
@@ -226,6 +230,11 @@ tools/check-content.sh --mods default --added
 
 - **A quest:**
   - its encounters exist;
+  - the quest rules the game also checks at load (`QuestRules`, `modding/quest-json.md`, "Checks"), the same
+    words: what stops it working (a dialog, a reward list a reply names, a node a jump names, a reward type, a
+    reply subtype, a C# hook or an encounter that isn't there, recruits that aren't `{"draw", "level"}`, a fight
+    started while the quest lists none) is an error, the rest warnings (no onReach, two nodes of one id, a
+    showRewards naming no reward list, recruits never shown, a dialog opening on a line with no picture);
   - what offers it (an adventure's quest assigner) or starts it (other content or code), or a
     warning that nothing does;
   - played headless from a fresh run's start node to the next node choice under three seeds, so
@@ -233,8 +242,10 @@ tools/check-content.sh --mods default --added
     are reported.
 - **An adventure:**
   - its config entry, achievements and tutorial party;
-  - its quest assigner: the map prefab, every quest and quest group it names;
-  - a short headless run (two fights).
+  - the rules the game also checks at load (below, "Adventures at load"), the same words: what
+    stops a run (a quest or quest group that isn't there, no assigner, no map, the start or boss
+    node off the map) is an error, the rest warnings;
+  - a short headless run (two fights), when nothing is an error.
 - **A quest's fight over several rooms, in the kit** (AB16d, its inspector's quick checks,
   `FightRooms`): a room before the last whose `OnEnd` leaves the fight (the fight's resume, the
   map, the defeat or victory screen) never lets the next be fought; rooms with no walkable hexes
@@ -257,11 +268,17 @@ tools/check-content.sh --mods default --added
 - **Before a quest or an adventure is played in the kit** (its Quest and Adventure play sandboxes,
   AB16): the same checks without the headless play (`ContentCheck.CheckQuest` and `CheckAdventure`
   with `play: false`); an error stops it starting, and the findings go to the Results window.
-- **Items and loot tables:** every item's icon; every loot table entry names an item, a unit (the
-  recruit tables) or another loot table, with a known type (`item`, `itemList`, `allOf`,
-  `oneOf`, `anyOf`, or a mod's `[LootEntryType]`; since AB20, a mod's type isn't reported).
+- **Items and loot tables** (`--items`; content API 3.31, the game's own rules, `ItemRules`, the
+  same at load and in Mod Studio: `modding/data-json.md`, "Checks"): each item's shape, settings,
+  values, icon (still or animated) and hooks, an item used when picked up with nothing to use; each
+  loot table's shape, the items, units and tables its entries name, its entry types (the game's and
+  the mods' `[LootEntryType]`), a table including itself, a `oneOf` with nothing to draw,
+  quantities, slots and chances; two items or tables of one id. What the game can't use is an
+  error, the rest warnings. At load a broken item or table is left out and reported, never the game.
+- **A mod's own achievements** (with `--mods`; `modding/data-json.md`, "Achievements"): each
+  `achievements/<id>.json`'s shape, an id of its own, its `goal`, `hidden` and icon.
 - **In the kit**, an item, loot table, map modifier, balance group, achievement or arena entry is
-  checked as its prefab is edited, in plain words (the mod kit's `docs/using.md`, "Data"). The game skips a broken loot table with an error, instead of failing to start.
+  checked as its prefab is edited, in plain words (the mod kit's `docs/using.md`, "Data").
 - **In the kit, what a run needs that a file doesn't say** (the whole workflow, 2026-11-16): an
   adventure whose boss node's quest is the mod's and neither it nor the fight it starts shows the
   victory screen or goes on to the next adventure is noted (`AdventureChecks.Ending`: a fight won
@@ -272,8 +289,37 @@ tools/check-content.sh --mods default --added
   adventure of the mod's whose brief has no English title or description is too
   (`LeftToFill.Adventure`: the text check above wants both).
 - **`--added`:** finds what the loaded mods add or replace from their files (units, abilities,
-  encounters, quests, adventures, items and loot tables) and checks each, plus `--strings` and
+  encounters, quests, adventures, atlases, items and loot tables, achievements) and checks each, plus `--strings` and
   `--names`. One command for a whole mod.
+
+### Adventures at load
+
+As the game loads, it checks every adventure a mod adds, and each of the game's adventures whose
+file or quest assigner a mod changes (then only what the change brought, not what the game's own
+files have). Each problem is a warning in the content report, `<mod>: <file>: <problem>`, counted
+by the developer overlay with the mod's other warnings; it never stops the game. The rules
+(`AdventureRules`, also behind `--adventures` and Mod Studio):
+
+- a setting the game doesn't read in `adventures/<id>.json` or the assigner (with the one meant,
+  when it is a letter or two off: `"questgroup"` for `questGroup`); the game ignores it;
+- a quest group a node or a default names that isn't in `questGroups`, a node with no group and
+  no `defaultQuestGroup`, and a quest that doesn't exist (`defaultQuest`, `globalQuests`, a group's,
+  a node's own or forced; a candidate's `|LIMIT` is left off);
+- no quest assigner, or no entry for the adventure in it, or a `mapPrefab` that is no map;
+- an assigner node that isn't on the map (its quests never appear);
+- the start or boss node (`startNode`, `bossNode`) not on the map;
+- a node the party can reach with no road forward (by `mapOrientation`: toward larger x when
+  `Horizontal`, larger y when `Vertical`, else from each road's `from` to its `to`), and a boss it
+  can't reach;
+- a quest group with fewer quests than the nodes drawing from it (stops between nodes aside, as
+  the game's own maps leave most of those empty, and a group with no quests, which is meant to be
+  empty): a quest is used once on a map, so the rest get `defaultQuest`;
+- an adventure on no atlas (players can't start it);
+- no brief or save-slot picture of its own (`Asst_MapPreview_<id>`, `Asst_SlotAdventure_<id>`), with
+  the picture shown instead, or the plain stand-in (`modding/atlas-json.md`, "Text and images").
+
+The map is checked once the game's bundles are loaded (always in the game; a tool calls
+`GameDiagnostics.BootstrapAssetBundles` first).
 
 New content can start from a working example: `tools/new-content.sh unit|ability|quest|adventure
 <Id> --mod path/to/Mods/my-mod` (`modding/README.md`).
@@ -301,7 +347,8 @@ tools/check-content.sh --mods default --strings
   game shows the raw key. The base game's own 49 gaps (props, spawn markers and the like) are
   listed in `ShippedErrors.MissingText` and only counted.
 - **Untranslated text (warning).** A mod's translation that lacks keys its English has; those
-  show in English.
+  show in English. A mod's English is all its English tables together (its own `strings/en.json` and
+  its packages'), and a language's tables are checked together the same way.
 - **Font coverage (warning).** Characters in a mod's table that the language's font lacks show as
   boxes. The fonts' characters are listed in `Resources/localization/*-CHARS.txt` (shared Latin,
   Cyrillic and Turkish, plus the Arabic, Japanese, Korean and Chinese sets), which match the
@@ -398,6 +445,13 @@ isolated, bundles loaded) and adds what only the whole game knows through a `Fig
 uses a unit, which quest lists an encounter, the ids props carry). The mod tools project runs the
 same checks from the kit's Check content sandbox (`com.lokr.kit.rules`), without those three
 findings.
+
+The adventure, atlas, quest and map checks that play nothing live in the game's main assembly
+(`AdventureContentCheck`, `Model/Metagame/AdventureContentCheck*.cs`, since 2026-12-31): `ContentCheck`
+runs them first and then its headless plays (the adventure's through `AdventureRules`, above), the link's `check` request runs them in the game
+(`docs/studio-link.md`), and Mod Studio can call them in-process. A quest's "nothing offers or
+starts it" needs the editor's reachability report; without it the in-game check says only that no
+quest assigner offers it.
 
 ## From code and tests
 

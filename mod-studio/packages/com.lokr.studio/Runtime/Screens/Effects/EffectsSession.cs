@@ -675,10 +675,10 @@ namespace Lokr.Studio
 		}
 
 		/// <summary>A new variant of one of the game's (or a mod's) effects or projectiles, named from words (not a look the mod has), written into the mod.</summary>
-		public static EffectsSession MakeVariant(string modRoot, string words, string baseName, LookKind kind, StudioContent content)
+		public static EffectsSession MakeVariant(string modRoot, string words, string baseName, LookKind kind, StudioContent content, bool replacesBase = false)
 		{
 			HashSet<string> others = OtherMods.LookNames(modRoot);
-			string name = LookFiles.NameFrom(words, kind, n => LookFiles.Has(modRoot, n) || others.Contains(n) || ParticleFiles.List(modRoot, ParticleFiles.ParticlesFolder).Any(f => string.Equals(f.name, n, StringComparison.OrdinalIgnoreCase)) || ParticleFiles.List(modRoot, ParticleFiles.VariantsFolder).Any(f => string.Equals(f.name, n, StringComparison.OrdinalIgnoreCase)));
+			string name = replacesBase ? baseName : LookFiles.NameFrom(words, kind, n => LookFiles.Has(modRoot, n) || others.Contains(n) || ParticleFiles.List(modRoot, ParticleFiles.ParticlesFolder).Any(f => string.Equals(f.name, n, StringComparison.OrdinalIgnoreCase)) || ParticleFiles.List(modRoot, ParticleFiles.VariantsFolder).Any(f => string.Equals(f.name, n, StringComparison.OrdinalIgnoreCase)));
 			VariantDraft draft = new VariantDraft { Name = name, Base = baseName, Kind = kind == LookKind.Projectile ? "projectile" : "effect", Hue = 95 };
 			string path = WriteNew(modRoot, name, ParticleFiles.PathOf(modRoot, ParticleFiles.VariantsFolder, name), () => ParticleFiles.Save(modRoot, draft).path, words);
 			EffectsSession session = new EffectsSession(modRoot, draft, content);

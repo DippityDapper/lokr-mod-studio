@@ -142,8 +142,7 @@ namespace Lokr.Studio
 		{
 			QuickFight fight = new QuickFight(setup ?? throw new ArgumentNullException(nameof(setup)));
 			fight.content = content;
-			fight.metagame = new RulesMetagame(fight.Setup.seed);
-			fight.scope = new FightScope(content ?? throw new ArgumentNullException(nameof(content)), fight.metagame, fight.Setup.seed);
+			fight.scope = fight.MakeScope(content ?? throw new ArgumentNullException(nameof(content)));
 			using (fight.scope.Enter())
 			{
 				fight.Guarded(fight.Build);
@@ -410,7 +409,8 @@ namespace Lokr.Studio
 				{
 					Debug.LogWarning("STUDIO_QUICKFIGHT putting the fight away threw: " + exception);
 				}
-				metagame.UseEncounterSession(null);
+				PutEncounterAway();
+				metagame?.UseEncounterSession(null);
 			}
 			scope.Dispose();
 		}
@@ -444,6 +444,11 @@ namespace Lokr.Studio
 
 		private void Build()
 		{
+			if (Setup.OnBattlefield)
+			{
+				BuildEncounter();
+				return;
+			}
 			IDictionary<string, UnitDefinition> definitions = UnityDefinitionsParser.instance.Definitions;
 			foreach (FightMember member in Setup.members)
 			{
@@ -881,6 +886,21 @@ namespace Lokr.Studio
 				simulation.Tick();
 				ai.LateUpdate();
 				frames++;
+				if (flow != null)
+				{
+					NoteScript();
+					if (EncounterEnded())
+					{
+						return;
+					}
+					if (frames >= MostFrames || simulation.Clock.FrameCount >= MostEncounterFrames)
+					{
+						Stall = EncounterScenario.DescribeStall(stage, simulation);
+						End(FightStates.Stuck);
+						return;
+					}
+					continue;
+				}
 				if (winner.HasValue)
 				{
 					End(winner == UnitGroup.GoodSide ? FightStates.Won : FightStates.Lost);
@@ -952,7 +972,7 @@ namespace Lokr.Studio
 					return Walkable(unit).Contains(order.hex) ? null : FightRefusals.CantWalk;
 				case FightOrder.UseAtHex:
 				{
-					HexGridItem<GameHexGridItemData> hex = RulesBoard.Contains(order.hex) ? stage.board.GetHexItem(new OffsetCoord(order.hex.column, order.hex.row)) : null;
+					HexGridItem<GameHexGridItemData> hex = OnBoard(order.hex) ? stage.board.GetHexItem(new OffsetCoord(order.hex.column, order.hex.row)) : null;
 					if (hex == null)
 					{
 						return FightRefusals.OutOfReach;
@@ -1206,7 +1226,7 @@ namespace Lokr.Studio
 				}
 				reach.walksFirst = reach.refusal == null && face.IsMelee && face.TargetsUnits && !face.IsCloseToEnemy(unit, target);
 			}
-			else if (aimHex.HasValue && RulesBoard.Contains(aimHex.Value))
+			else if (aimHex.HasValue && OnBoard(aimHex.Value))
 			{
 				aimed = stage.board.GetHexItem(new OffsetCoord(aimHex.Value.column, aimHex.Value.row));
 				reach.refusal = !usable ? FightRefusals.CannotUse : face.TargetsUnits ? FightRefusals.WrongTarget : HexRefusal(unit, face, aimed);
@@ -1303,6 +1323,9 @@ namespace Lokr.Studio
 
 		/// <summary>Two units start on the same hex (value: column,row).</summary>
 		public const string HexTaken = "hex_taken";
+
+		/// <summary>The game's play test can't set a fight on its battlefield up (value: its reason code and words, StudioLinkPlaytest.Plan; needsParty without a party).</summary>
+		public const string Encounter = "encounter";
 	}
 
 	/// <summary>The hexes an ability's area covers aimed at a hex, as the fight works them out (MoveAndSkillController.CalculateAOE): a circle round the aim (or the caster), a line toward it, or a cone.</summary>

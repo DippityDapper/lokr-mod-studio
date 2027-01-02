@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "name": "Example Mods",
+  "refuse": [
+    "Hateful content: racism and the like, slurs, or harassing real people",
+    "Anything illegal",
+    "Ironhide's art, sounds or files, or anything ripped from the game",
+    "Posing as official, or as another modder"
+  ],
+  "matureOnlyTagged": ["gore", "strong language", "nudity"],
+  "ask": [
+    "Does its description say why, if its C# reaches files outside its folder, the network or other programs?"
+  ],
+  "words": {
+    "mature": [],
+    "refuse": []
+  },
+  "limits": {
+    "zip": 67108864
+  }
+}

@@ -1,0 +1,8 @@
+{
+	"ADVENTURE_BRIEF_checksTrail_TITLE": "A trail of mistakes",
+	"ADVENTURE_BRIEF_checksTrail_DESCRIPTION": "Each thing the adventure checks get wrong, once.",
+	"ADVENTURE_BRIEF_checksAstray_TITLE": "Astray",
+	"ADVENTURE_BRIEF_checksAstray_DESCRIPTION": "Its start and boss are nodes its map doesn't have.",
+	"ADVENTURE_BRIEF_checksClean_TITLE": "A clean trail",
+	"ADVENTURE_BRIEF_checksClean_DESCRIPTION": "Nothing to say about it: a start, a camp and a boss."
+}

@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.3.0: adventures, maps, quests and battlefields of your own (2027-01-02)
+
+To update from 0.2.0, download the new installer from the Releases page (0.2.0 tells you it is out, on the title screen
+and on Mod Studio's mods page), run it and choose **Update**: it builds the copy again (about as long as the first
+install) and keeps your mods, saves and Steam's Play choice.
+
+- **Adventures, maps and atlases:** a mod makes its own world map of adventures (or takes the place of Linirea), its
+  own adventures with their quests, and its own road maps, and changes the game's. In Mod Studio's **Adventures**
+  page you place the adventure pictures, draw the map's nodes and roads, fill them with quests, check a run with the
+  game's own rules and play it headless, then **Try in game**. Map buffs too (content API 3.29 to 3.33).
+- **Living maps, quests and things to find:** moving pictures, effects, sounds and clickable scenery on maps; markers
+  with states and comics of your own; quests of your own with dialogs, rewards and steps on the map (camera, scenery,
+  effects, comics); items, loot tables, stores and achievements.
+- **Fights and battlefields of your own:** places to fight built from the game's art or your pictures, with scenery and
+  hex sets, and fights on them with waves, sleeping groups, events, dialogs and music. Mod Studio's quick fight plays a
+  fight on its own battlefield, with its cutscenes, by the game's own fight code. A quest starts your fights.
+- **Copy and replace the game's content:** copy a game map, adventure, battlefield, item, loot table, marker or comic
+  and change it; your copy can take the game one's place, and a mod's atlas can take Linirea's. Share warns when two
+  mods change the same thing. Make a copy of another mod's ability, and the mod you need is added by itself, with its
+  version.
+- **More in Mod Studio:** Examples for each new kind of thing, and an Example map, adventure and atlas; recolouring
+  your own art; the importers take the Lab's adventures, atlases and encounters; **Publish to a mod server** from
+  Share.
+- **The tutorials:** 70 written tutorials, 41 of them also guided inside Mod Studio.
+- **The Mods screen,** in the game menus' own look: tags, search, filters and sorting; mature mods hidden behind a blur
+  until you turn them on; load order, with mods that change the same thing told and easy to switch off or move.
+- **Mod servers:** the game's own server signs its list of mods, so the game can tell it wasn't changed; a version
+  found to be harmful is switched off and the last good one offered. Before you turn on a downloaded mod with C#, the
+  game says what that code can do, and a server's DLLs stay off unless you allow them. Modders with an invite key from
+  a server's owner can publish from Mod Studio, and owners get upload and review tools.
+- **Your Steam saves:** a first install copies them into the modded game (you can untick it), and **SYNC STEAM SAVES**
+  on the slots screen does it later (it wipes the modded game's slots, after a backup). One way only: your Steam saves
+  are only read.
+- **After a Mod Studio test fight,** the game offers **Restart** or **Exit**.
+- **Fixes:** a broken or missing effect or action no longer freezes a fight, and the developer menu's Win and Lose end
+  a stuck one; skill icons show in texts in developer mode; Steam's Play is set on Windows in other languages than
+  English; a fight's last room ends with the victory banner.
+- **Known limits:** as in 0.2.0 (Windows is the tested system; the installer isn't signed; a Steam update of the game
+  needs a new release). Also: a mod's unsaved text shows as its key in the game until you save; skipping the tutorial
+  from its first fight can hang on the loading screen; a quest group naming a quest that doesn't exist stops a run; a
+  mod's store opens with the gnome shop's picture and title; Mod Studio draws an atlas's own art smoothed, even pixel
+  art.
+
 ## 0.2.0: mods from servers, update notices and shaders of your own (2026-12-31)
 
 To update from 0.1.0, download the new installer from the Releases page, run it and choose **Update**: it builds the

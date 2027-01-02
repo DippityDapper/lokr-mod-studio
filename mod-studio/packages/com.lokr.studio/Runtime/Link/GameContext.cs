@@ -38,6 +38,9 @@ namespace Lokr.Studio
 
 		/// <summary>A scene loading.</summary>
 		public const string Loading = "loading";
+
+		/// <summary>The game's end panel over a test fight that is over (Restart, Exit).</summary>
+		public const string TestFightEnd = "testFightEnd";
 	}
 
 	/// <summary>The sides and controllers a fight's unit has (a context unit's side and control, a spawn's side and control).</summary>
@@ -193,6 +196,18 @@ namespace Lokr.Studio
 		/// <summary>The unlock reveal: how many adventures and heroes it shows (0 until it shows).</summary>
 		public int Revealed { get; private set; }
 
+		/// <summary>The unlock reveal: the adventures it shows (none until it shows).</summary>
+		public IReadOnlyList<string> Adventures { get; private set; } = new string[0];
+
+		/// <summary>A test fight's end panel: the fight's result (victory, defeat, leftToMap).</summary>
+		public string Result { get; private set; }
+
+		/// <summary>A test fight's end panel: where its Exit goes (atlas or title).</summary>
+		public string ExitTo { get; private set; }
+
+		/// <summary>A test fight's end panel: the party's units that fell (their defs).</summary>
+		public IReadOnlyList<string> Fell { get; private set; } = new string[0];
+
 		/// <summary>A layer as the game sent it.</summary>
 		public static GameLayer From(JSONNode layer)
 		{
@@ -212,6 +227,10 @@ namespace Lokr.Studio
 				WaitsForClick = layer["waitsForClick"].AsBool,
 				Continue = layer["continue"].AsBool,
 				Unlocks = layer["unlocks"].AsBool,
+				Adventures = GameState.Strings(layer["adventures"]),
+				Result = GameState.Text(layer["result"]),
+				ExitTo = GameState.Text(layer["exitTo"]),
+				Fell = GameState.Strings(layer["fell"]),
 				Revealed = (layer["adventures"].IsArray ? layer["adventures"].Count : 0) + (layer["heroes"].IsArray ? layer["heroes"].Count : 0)
 			};
 		}
@@ -247,12 +266,20 @@ namespace Lokr.Studio
 		/// <summary>The brief's difficulty, or null.</summary>
 		public string BriefDifficulty { get; private set; }
 
+		/// <summary>The atlas whose page is shown (protocol 5), or null.</summary>
+		public string Page { get; private set; }
+
+		/// <summary>Every page's atlas, in the arrows' order (protocol 5; none from an older game).</summary>
+		public IReadOnlyList<string> Pages { get; private set; } = new string[0];
+
 		/// <summary>The atlas's selection as a context's select tells it.</summary>
 		public static AtlasSelection From(JSONNode select)
 		{
 			JSONNode brief = select["brief"];
 			return new AtlasSelection
 			{
+				Page = GameState.Text(select["page"]),
+				Pages = GameState.Strings(select["pages"]),
 				Roster = select["roster"].AsBool || select.HasKey("rosterHero"),
 				RosterHero = GameThing.From(select["rosterHero"], "hero"),
 				SlotFor = GameState.Text(select["slotFor"]),

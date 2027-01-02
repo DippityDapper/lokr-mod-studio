@@ -629,5 +629,26 @@ class IconTests(unittest.TestCase):
             self.assertIn("Icon=applications-games\n", open(GAME.write_game_desktop_entry(out, copy)).read())
 
 
+class SteamRunningTests(unittest.TestCase):
+    def test_windows_tasklist_in_another_language_and_code_page(self):
+        with tempfile.TemporaryDirectory() as folder:
+            tool = os.path.join(folder, "tasklist")
+            out = os.path.join(folder, "out")
+            with open(tool, "w") as f:
+                f.write("#!/bin/sh\ncat \"%s\"\n" % out)
+            os.chmod(tool, 0o755)
+            path = folder + os.pathsep + os.environ.get("PATH", "")
+            with mock.patch.object(GAME, "WINDOWS", True), mock.patch.dict(os.environ, {"PATH": path, "LOKR_STEAM_PROCESS_NAMES": "steam.exe"}):
+                with open(out, "wb") as f:
+                    f.write(b"INFORMATION: Es werden keine Aufgaben mit den angegebenen Kriterien ausgef\x81hrt.\r\n")
+                self.assertFalse(GAME.steam_running())
+                with open(out, "wb") as f:
+                    f.write(b'"steam.exe","4711","Console","1","120.004 K"\r\n')
+                self.assertTrue(GAME.steam_running())
+                with open(out, "wb") as f:
+                    f.write(b'"steamwebhelper.exe","4712","Console","1","80.000 K"\r\n')
+                self.assertFalse(GAME.steam_running())
+
+
 if __name__ == "__main__":
     unittest.main()

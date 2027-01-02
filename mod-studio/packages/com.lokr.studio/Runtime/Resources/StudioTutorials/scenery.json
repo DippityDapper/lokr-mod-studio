@@ -1,0 +1,181 @@
+{
+  "group": "adventures",
+  "order": 4,
+  "title": "tutorial.scenery.title",
+  "summary": "tutorial.scenery.summary",
+  "written": "docs/tutorials/64-scenery-on-your-map.md",
+  "next": "map_buffs",
+  "needs": [
+    "map"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "title": "tutorial.scenery.intro.title",
+      "text": "tutorial.scenery.intro.text"
+    },
+    {
+      "id": "open",
+      "title": "tutorial.scenery.open.title",
+      "text": "tutorial.scenery.open.text",
+      "words": {
+        "open": "common.open",
+        "adventures": "mod.adventures"
+      },
+      "anchor": "adventures.open_map",
+      "done": {
+        "event": "page.shown",
+        "with": {
+          "page": "MapScreen"
+        }
+      },
+      "show_me": true,
+      "where": "tutorial.map.where_page",
+      "where_anchors": [
+        "mod.adventures",
+        "mods.open",
+        "page.back"
+      ]
+    },
+    {
+      "id": "picture",
+      "title": "tutorial.scenery.picture.title",
+      "text": "tutorial.scenery.picture.text",
+      "words": {
+        "add": "map.add_picture",
+        "open": "common.open"
+      },
+      "anchor": "map.add_picture",
+      "done": {
+        "event": "map.piece_added"
+      },
+      "where": "tutorial.map.where_map",
+      "where_anchors": [
+        "adventures.open_map",
+        "mod.adventures",
+        "page.back"
+      ]
+    },
+    {
+      "id": "drag",
+      "title": "tutorial.scenery.drag.title",
+      "text": "tutorial.scenery.drag.text",
+      "anchor": "map.board",
+      "done": {
+        "event": "map.piece_moved"
+      },
+      "where": "tutorial.map.where_map",
+      "where_anchors": [
+        "adventures.open_map",
+        "mod.adventures",
+        "page.back"
+      ],
+      "words": {
+        "open": "common.open"
+      }
+    },
+    {
+      "id": "path",
+      "title": "tutorial.scenery.path.title",
+      "text": "tutorial.scenery.path.text",
+      "words": {
+        "path": "piece.path.add"
+      },
+      "anchor": "map.piece_path",
+      "done": {
+        "event": "map.path_added"
+      },
+      "where": "tutorial.scenery.where_piece",
+      "where_anchors": [
+        "map.board",
+        "adventures.open_map",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "point",
+      "title": "tutorial.scenery.point.title",
+      "text": "tutorial.scenery.point.text",
+      "anchor": "map.board",
+      "done": {
+        "event": "map.path_moved"
+      },
+      "where": "tutorial.scenery.where_piece",
+      "where_anchors": [
+        "map.board",
+        "adventures.open_map",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "click",
+      "title": "tutorial.scenery.click.title",
+      "text": "tutorial.scenery.click.text",
+      "words": {
+        "punch": "piece.click.punch"
+      },
+      "anchor": "map.piece_click",
+      "done": {
+        "event": "map.piece_changed"
+      },
+      "where": "tutorial.scenery.where_piece",
+      "where_anchors": [
+        "map.board",
+        "adventures.open_map",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "try",
+      "title": "tutorial.scenery.try.title",
+      "text": "tutorial.scenery.try.text",
+      "words": {
+        "try": "piece.click.try",
+        "try_clicks": "map.try_clicks"
+      },
+      "anchor": "map.try_click",
+      "done": {
+        "event": "map.click_tried"
+      },
+      "show_me": true,
+      "where": "tutorial.scenery.where_piece",
+      "where_anchors": [
+        "map.board",
+        "adventures.open_map",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "sometimes",
+      "title": "tutorial.scenery.sometimes.title",
+      "text": "tutorial.scenery.sometimes.text",
+      "anchor": "map.piece_hidden",
+      "where": "tutorial.scenery.where_piece",
+      "where_anchors": [
+        "map.board",
+        "adventures.open_map",
+        "mod.adventures"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "tutorial.scenery.save.title",
+      "text": "tutorial.scenery.save.text",
+      "words": {
+        "save": "map.save",
+        "open": "common.open"
+      },
+      "anchor": "map.save",
+      "done": {
+        "event": "map.saved"
+      },
+      "show_me": true,
+      "where": "tutorial.map.where_map",
+      "where_anchors": [
+        "adventures.open_map",
+        "mod.adventures",
+        "page.back"
+      ]
+    }
+  ]
+}

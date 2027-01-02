@@ -1,0 +1,59 @@
+{
+	"adventures": [
+		{
+			"id": "bellTrail",
+			"level": 1,
+			"mapPrefab": "bellMap",
+			"mapOrientation": "Horizontal",
+			"defaultQuest": "rlDefault",
+			"defaultQuestGroup": "empty",
+			"globalQuests": [],
+			"emergentInterruptChance": 0,
+			"guild": {
+				"food": 9,
+				"loot": 200
+			},
+			"inventory": [
+				"fixtureCharm",
+				"fixtureCharm"
+			],
+			"newMapGenerationConfig": {
+				"enabled": false,
+				"roads": [],
+				"rules": []
+			},
+			"limits": [],
+			"nodes": [
+				{
+					"name": "start",
+					"questGroup": "empty",
+					"quests": []
+				},
+				{
+					"name": "camp",
+					"questGroup": "empty",
+					"quests": [],
+					"forcedQuest": "BellCamp"
+				},
+				{
+					"name": "market",
+					"questGroup": "empty",
+					"quests": [],
+					"forcedQuest": "BellMarket"
+				},
+				{
+					"name": "boss",
+					"questGroup": "empty",
+					"quests": [],
+					"forcedQuest": "KrumThrone"
+				}
+			],
+			"questGroups": [
+				{
+					"name": "empty",
+					"quests": []
+				}
+			]
+		}
+	]
+}

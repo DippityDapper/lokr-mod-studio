@@ -15,7 +15,7 @@ using UnityEngine;
 
 namespace Lokr.Studio.Import
 {
-	/// <summary>What one mod got from an import: its folder and name, whether it was made by it, the files written, those already so, those kept because they changed in the mod since an earlier import (or are the mod's own), and the characters and abilities it now holds from the import.</summary>
+	/// <summary>What one mod got from an import: its folder and name, whether it was made by it, the files written, those already so, those kept because they changed in the mod since an earlier import (or are the mod's own), and the characters, abilities, adventures, atlases and maps it now holds from the import.</summary>
 	public sealed class ImportModResult
 	{
 		/// <summary>The mod's folder.</summary>
@@ -47,6 +47,27 @@ namespace Lokr.Studio.Import
 
 		/// <summary>The game's units and abilities it replaces whole (patches).</summary>
 		public readonly List<string> Replaces = new List<string>();
+
+		/// <summary>The adventures it got from the import (a Lab adventure project's), by id.</summary>
+		public readonly List<string> Adventures = new List<string>();
+
+		/// <summary>The atlases it got or added polaroids to (a Lab atlas project's), by id (main for the game's).</summary>
+		public readonly List<string> Atlases = new List<string>();
+
+		/// <summary>The maps it got (drawn in the Lab), by name.</summary>
+		public readonly List<string> Maps = new List<string>();
+
+		/// <summary>The quests it got (a Lab adventure's combat quests), by id.</summary>
+		public readonly List<string> Quests = new List<string>();
+
+		/// <summary>The encounters it got (a Lab encounter project's), each with its battlefield of the same name, by id.</summary>
+		public readonly List<string> Encounters = new List<string>();
+
+		/// <summary>What the game's checks found in the adventures, atlases, maps, quests, encounters and battlefields it got (ImportChecks).</summary>
+		public readonly List<Lokr.Studio.Adventures.ModAdventureFinding> AdventureFindings = new List<Lokr.Studio.Adventures.ModAdventureFinding>();
+
+		/// <summary>Whether it got an adventure, atlas, map or encounter.</summary>
+		public bool GotAdventures => Adventures.Count + Atlases.Count + Maps.Count + Encounters.Count > 0;
 	}
 
 	/// <summary>What an import did: each mod with its files, what went wrong on the way (in words), the pieces not taken (unticked, or that can't be), and what the game said reading the mods.</summary>
@@ -68,7 +89,7 @@ namespace Lokr.Studio.Import
 		public int Imported;
 	}
 
-	/// <summary>Imports what a plan found, as decided (ImportDecide), a step at a time so the window keeps drawing (Steps, each frame's work kept short) or all at once (All): for each pack its mod (made when new: StudioMods.Create), its ticked pieces put into an output, reskins cut into repaints of the characters' bodies (the game's rig from their view, each part the reskin changed a picture), sounds and repainted bodies given to their units, then every file written through the mod's import record (a file the import wrote and nobody changed since is written again when its piece changed; one changed in the mod since, or the mod's own, is kept and said), text merged into the mod's tables the same way, what each of the pack's ids became noted (an import of it again keeps them), and the record saved.</summary>
+	/// <summary>Imports what a plan found, as decided (ImportDecide), a step at a time so the window keeps drawing (Steps, each frame's work kept short) or all at once (All): for each pack its mod (made when new: StudioMods.Create), its ticked pieces put into an output, reskins cut into repaints of the characters' bodies (the game's rig from their view, each part the reskin changed a picture), sounds and repainted bodies given to their units, then every file written through the mod's import record (a file the import wrote and nobody changed since is written again when its piece changed; one changed in the mod since, or the mod's own, is kept and said), text merged into the mod's tables the same way, what each of the pack's ids became noted (an import of it again keeps them), the mod's gameApi raised when it got adventures or atlases (AtlasDraft.NeedsApi, as their screens raise it; atlases to their format's, NeedsFormatApi) or a fight that needs it, the screens' content told of what was written (WorkbenchSession.FilesWritten), and the record saved.</summary>
 	public sealed class ImportRun
 	{
 		/// <summary>How long one step works before the window draws again, in milliseconds.</summary>
@@ -211,6 +232,30 @@ namespace Lokr.Studio.Import
 					mod.result.Abilities.AddRange(item.AbilityIds.Where(a => !pack.ReplacesAbilities.Contains(a)).Select(a => ImportDecide.Renamed(pack, a)));
 					mod.result.Replaces.AddRange(item.AbilityIds.Where(pack.ReplacesAbilities.Contains));
 				}
+				foreach (ImportItem item in pack.Items.Where(i => i.Taken && (i.Kind == ImportKind.Adventure || i.Kind == ImportKind.Atlas)))
+				{
+					mod.result.Adventures.AddRange(item.Adventures.Where(a => !mod.result.Adventures.Contains(a)));
+					mod.result.Atlases.AddRange(item.Atlases.Where(a => !mod.result.Atlases.Contains(a)));
+					mod.result.Maps.AddRange(item.Maps.Where(m => !mod.result.Maps.Contains(m)));
+					mod.result.Quests.AddRange(item.Quests.Where(q => !mod.result.Quests.Contains(q)));
+				}
+				if (pack.Items.Any(i => i.Taken && (i.Kind == ImportKind.Adventure || i.Kind == ImportKind.Atlas)))
+				{
+					Lokr.Studio.Adventures.AtlasDraft.NeedsApi(pack.Target);
+				}
+				if (pack.Items.Any(i => i.Taken && i.Kind == ImportKind.Atlas))
+				{
+					Lokr.Studio.Adventures.AtlasDraft.NeedsFormatApi(pack.Target);
+				}
+				foreach (ImportItem item in pack.Items.Where(i => i.Taken && i.Kind == ImportKind.Encounter))
+				{
+					mod.result.Encounters.AddRange(item.Encounters.Where(e => !mod.result.Encounters.Contains(e)));
+				}
+				if (output.Files.Any(f => f.Value.item.Kind == ImportKind.Encounter && f.Key.StartsWith(Lokr.Studio.Encounters.EncounterFiles.Folder + "/", StringComparison.Ordinal) && Lokr.Studio.Encounters.EncounterDraft.NeedsApi32(CharacterJson.Read(Encoding.UTF8.GetString(f.Value.bytes)))))
+				{
+					Lokr.Studio.Encounters.EncounterDraft.RaiseApi(pack.Target, Lokr.Studio.Encounters.EncounterDraft.FightMinor);
+				}
+				WorkbenchSession.FilesWritten(pack.Target, mod.result.Written.Select(f => Path.Combine(pack.Target, f.Replace('/', Path.DirectorySeparatorChar))).ToList());
 				try
 				{
 					mod.record.Save();

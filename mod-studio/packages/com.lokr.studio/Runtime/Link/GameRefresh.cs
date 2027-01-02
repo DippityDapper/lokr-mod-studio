@@ -75,6 +75,12 @@ namespace Lokr.Studio
 		/// <summary>The game's screens redrawn, by the game's names for them.</summary>
 		public IReadOnlyList<string> Screens { get; private set; } = None;
 
+		/// <summary>The game's screens it draws again only once they are at rest (atRest: the atlas, while a window or its unlock reveal is open over it), told later by a refresh with Later.</summary>
+		public IReadOnlyList<string> AtRest { get; private set; } = None;
+
+		/// <summary>Whether this is the later refresh of a screen that waited to be at rest (the refreshed event's later), not a reload's own.</summary>
+		public bool Later { get; private set; }
+
 		/// <summary>What the game took but can only show later, with why.</summary>
 		public IReadOnlyList<GameNextTime> NextTime { get; private set; } = new GameNextTime[0];
 
@@ -98,6 +104,8 @@ namespace Lokr.Studio
 				Roster = Keep(Roster, leftOut),
 				Party = Keep(Party, leftOut),
 				Screens = Screens,
+				AtRest = AtRest,
+				Later = Later,
 				NextTime = NextTime,
 				Problems = Problems
 			};
@@ -135,6 +143,8 @@ namespace Lokr.Studio
 			read.Roster = GameState.Strings(lists["roster"]);
 			read.Party = GameState.Strings(lists["party"]);
 			read.Screens = GameState.Strings(lists["screens"]);
+			read.AtRest = GameState.Strings(message["atRest"]);
+			read.Later = message["later"].AsBool;
 			read.NextTime = GameNextTime.ListFrom(message["nextTime"]);
 			read.Problems = GameProblem.ListFrom(message["problems"]);
 			read.Cause = GameState.Text(message["cause"]);

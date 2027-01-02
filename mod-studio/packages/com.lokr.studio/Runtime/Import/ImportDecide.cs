@@ -127,7 +127,7 @@ namespace Lokr.Studio.Import
 
 		private static readonly Regex NumberAfter = new Regex("_[0-9]+$");
 
-		/// <summary>The earlier import of a pack among mods (the latest): one whose import record names its folder (whatever the case of its letters on Windows); else, for an older mod's folder or a Lab project (not the shared folder or loose files), one whose record names a folder of the same name and holds a units or ability file of one of its pieces (its author's update, downloaded again elsewhere); the mod and the folder its record names, or nulls.</summary>
+		/// <summary>The earlier import of a pack among mods (the latest): one whose import record names its folder (whatever the case of its letters on Windows); else, for an older mod's folder or a Lab project (not the shared folder or loose files), one whose record names a folder of the same name and holds a units or ability file of one of its pieces, or a file one of its pieces goes in by a name of its own (a Lab adventure's entry, a Lab atlas's file: ImportItem.Owns) (its author's update, downloaded again elsewhere); the mod and the folder its record names, or nulls.</summary>
 		public static (StudioMod mod, string folder) Earlier(IEnumerable<StudioMod> mods, ImportPack pack)
 		{
 			List<(StudioMod mod, ImportRecord record)> records = mods.Select(m => (m, ImportRecord.Of(m.Root))).ToList();
@@ -141,9 +141,10 @@ namespace Lokr.Studio.Import
 				return exact;
 			}
 			HashSet<string> stems = new HashSet<string>(pack.Items.Where(i => (i.Kind == ImportKind.Units || i.Kind == ImportKind.Abilities) && i.Problem == null && !string.IsNullOrEmpty(i.Stem)).Select(i => i.Stem), StringComparer.OrdinalIgnoreCase);
+			HashSet<string> owned = new HashSet<string>(pack.Items.Where(i => i.Problem == null).SelectMany(i => i.Owns), StringComparer.Ordinal);
 			string name = Path.GetFileName((pack.Folder ?? "").TrimEnd('/', '\\'));
-			bool Holds(ImportRecord record) => record.Files.Any(f => (f.StartsWith(CharacterUnits.Folder + "/", StringComparison.Ordinal) || f.StartsWith(Lokr.Studio.AbilityFiles.Folder + "/", StringComparison.Ordinal)) && (stems.Contains(Path.GetFileNameWithoutExtension(f)) || stems.Contains(NumberAfter.Replace(Path.GetFileNameWithoutExtension(f), ""))));
-			return stems.Count == 0 ? (null, null) : Latest((record, from) => string.Equals(Path.GetFileName(from.TrimEnd('/', '\\')), name, StringComparison.OrdinalIgnoreCase) && Holds(record));
+			bool Holds(ImportRecord record) => record.Files.Any(f => owned.Contains(f) || (f.StartsWith(CharacterUnits.Folder + "/", StringComparison.Ordinal) || f.StartsWith(Lokr.Studio.AbilityFiles.Folder + "/", StringComparison.Ordinal)) && (stems.Contains(Path.GetFileNameWithoutExtension(f)) || stems.Contains(NumberAfter.Replace(Path.GetFileNameWithoutExtension(f), ""))));
+			return stems.Count == 0 && owned.Count == 0 ? (null, null) : Latest((record, from) => string.Equals(Path.GetFileName(from.TrimEnd('/', '\\')), name, StringComparison.OrdinalIgnoreCase) && Holds(record));
 		}
 
 		/// <summary>Whether two paths name the same folder (their full forms without a trailing separator; any case of letters on Windows).</summary>
@@ -328,6 +329,11 @@ namespace Lokr.Studio.Import
 					case ImportKind.Projectile:
 					case ImportKind.Rig:
 						item.Becomes = item.Target;
+						break;
+					case ImportKind.Adventure:
+					case ImportKind.Atlas:
+					case ImportKind.Encounter:
+						item.Becomes = item.Say?.Invoke(pack, notes);
 						break;
 				}
 				if (item.Becomes != null && item.Notes.Count > 0)

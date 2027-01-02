@@ -559,4 +559,81 @@ namespace Lokr.Installer.Tests
 			Assert.Equal(steps.OrderBy(s => s), Builder.StepTitles.Keys.OrderBy(s => s));
 		}
 	}
+
+	public class SteamSavesTests
+	{
+		private static string Save(long timestamp, string name)
+		{
+			return "{\n    \"heroRosterData\": {\n        \"data\": [ { \"id\": \"" + name + "\", \"timestamp\": 99999999999 } ]\n    },\n    \"saveGuid\": \"" + Guid.NewGuid() + "\",\n    \"timestamp\": " + timestamp + "\n}";
+		}
+
+		private static Dictionary<string, string> Snapshot(string folder)
+		{
+			using (SHA256 sha = SHA256.Create())
+			{
+				return Directory.GetFiles(folder, "*", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).ToDictionary(f => f, f => Convert.ToHexString(sha.ComputeHash(File.ReadAllBytes(f))) + " " + File.GetLastWriteTimeUtc(f).Ticks);
+			}
+		}
+
+		[Fact]
+		public void HeaderReadsOnlyTheTopLevelTimestamp()
+		{
+			Assert.True(SteamSaves.Header(Save(1790466645, "a"), out long timestamp, out bool deleted));
+			Assert.Equal(1790466645, timestamp);
+			Assert.False(deleted);
+			Assert.True(SteamSaves.Header("{ \"deleted\": true, \"timestamp\": 1700000000 }", out timestamp, out deleted));
+			Assert.True(deleted);
+			Assert.False(SteamSaves.Header("{ \"settings\": { \"timestamp\": 5 } }", out _, out _));
+			Assert.False(SteamSaves.Header("not json", out _, out _));
+		}
+
+		[Fact]
+		public void FirstInstallBringsTheNewestSlotsOnceAndLeavesSteamUnchanged()
+		{
+			using (Scratch scratch = new Scratch())
+			{
+				string steamFolder = scratch.At("pfx/IronhideGameStudio/Legends");
+				string copy = scratch.At("pfx/IronhideGameStudio/Legends Moddable");
+				string steam = scratch.At("Steam");
+				string older = Save(1000, "older"), newer = Save(3000, "newer"), two = Save(2000, "two"), three = Save(1500, "three");
+				scratch.Write("pfx/IronhideGameStudio/Legends/slot_1_steam.json", older);
+				scratch.Write("Steam/userdata/42/1904860/remote/slot_1", newer);
+				scratch.Write("Steam/userdata/42/1904860/remote/slot_1_etag", "3000_x");
+				scratch.Write("pfx/IronhideGameStudio/Legends/slot_2_steam.json", two);
+				scratch.Write("Steam/userdata/42/1904860/remote/slot_2", "{ \"deleted\": true, \"timestamp\": 2500 }");
+				scratch.Write("pfx/IronhideGameStudio/Legends/slot_3_cloud_steam.json", three);
+				scratch.Write("pfx/IronhideGameStudio/Legends/slot_99_steam.json", two);
+				scratch.Write("pfx/IronhideGameStudio/Legends/settings_steam.json", "{}");
+				Dictionary<string, string> before = Snapshot(scratch.Root);
+				List<string> clouds = SteamSaves.CloudFolders(steam);
+				Assert.Equal(new[] { Path.Combine(steam, "userdata", "42", "1904860", "remote") }, clouds);
+
+				Assert.Equal(new[] { 1, 3 }, SteamSaves.BringOnce(steamFolder, clouds, copy));
+				Assert.Equal(newer, File.ReadAllText(SteamSaves.SlotFile(copy, 1)));
+				Assert.False(File.Exists(SteamSaves.SlotFile(copy, 2)));
+				Assert.Equal(three, File.ReadAllText(SteamSaves.SlotFile(copy, 3)));
+				Assert.False(File.Exists(Path.Combine(copy, "slot_99_steam.json")));
+				Assert.False(File.Exists(Path.Combine(copy, "settings_steam.json")));
+				Dictionary<string, string> after = Snapshot(scratch.Root);
+				Assert.Equal(before, after.Where(f => before.ContainsKey(f.Key)).ToDictionary(f => f.Key, f => f.Value));
+				Assert.All(after.Keys.Except(before.Keys), f => Assert.StartsWith(copy, f));
+
+				File.WriteAllText(SteamSaves.SlotFile(copy, 1), "played in the modded game");
+				scratch.Write("Steam/userdata/42/1904860/remote/slot_1", Save(9000, "later"));
+				Assert.Empty(SteamSaves.BringOnce(steamFolder, clouds, copy));
+				Assert.Equal("played in the modded game", File.ReadAllText(SteamSaves.SlotFile(copy, 1)));
+			}
+		}
+
+		[Fact]
+		public void NothingFoundBringsNothing()
+		{
+			using (Scratch scratch = new Scratch())
+			{
+				string copy = scratch.At("Legends Moddable");
+				Assert.Empty(SteamSaves.BringOnce(scratch.At("Legends"), SteamSaves.CloudFolders(scratch.At("Steam")), copy));
+				Assert.False(Directory.Exists(copy));
+			}
+		}
+	}
 }

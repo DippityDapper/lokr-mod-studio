@@ -205,8 +205,13 @@ namespace {namespace}
 			new ScriptKind { Id = "handler", Suggested = "Ability handlers", Template = (space, type, mod, line) => Fill(HandlerText, space, type, mod, line) },
 			new ScriptKind { Id = "tooltip", Suggested = "Tooltip lines", Template = (space, type, mod, line) => Fill(TooltipText, space, type, mod, line) },
 			new ScriptKind { Id = "heropanel", Suggested = "Hero panel", Template = (space, type, mod, line) => Fill(HeroPanelText, space, type, mod, line) },
-			new ScriptKind { Id = "widget", Suggested = "HUD widget", Template = (space, type, mod, line) => Fill(WidgetText, space, type, mod, line) }
+			new ScriptKind { Id = "widget", Suggested = "HUD widget", Template = (space, type, mod, line) => Fill(WidgetText, space, type, mod, line) },
+			new ScriptKind { Id = "encounter", Suggested = "Fight script", Template = (space, type, mod, line) => Fill(EncounterText, space, type, mod, line) },
+			new ScriptKind { Id = "thing", Suggested = "Lever", Template = (space, type, mod, line) => Fill(ThingText, space, type, mod, line) }
 		};
+
+		/// <summary>The kinds of script a fight names in its "scripts" (an EncounterScript), or a battlefield's thing in its "script" (a ThingScript).</summary>
+		public static readonly string[] FightKinds = { "encounter", "thing" };
 
 		/// <summary>A kind by id, or null.</summary>
 		public static ScriptKind Kind(string id)
@@ -479,6 +484,61 @@ namespace {namespace}
 					call.Fight.Kill(call.Target);
 				}
 			});
+		}
+	}
+}
+";
+			private const string EncounterText = @"using Ironhide.Legends.Model.Game.Units;
+using Ironhide.Legends.Scripting;
+
+namespace {namespace}
+{
+	/// <summary>{summary}</summary>
+	public class {class} : EncounterScript
+	{
+		/// <summary>Runs as the fight starts: the units are on the board, the opening not played yet.</summary>
+		public override void OnFightStart()
+		{
+		}
+
+		/// <summary>Runs as each round starts (round 1 with the first turn).</summary>
+		public override void OnRoundStart(int round)
+		{
+			// In round 3 an orc joins the enemies where the battlefield names ""enemy01"". Draw from Fight.Random and Fight.Chance only, so replays play the same.
+			if (round == 3 && Board.HasPosition(""enemy01""))
+			{
+				Units.Spawn(""OrcWarrior"", Board.Position(""enemy01""));
+			}
+		}
+
+		/// <summary>Runs when a unit dies.</summary>
+		public override void OnUnitDied(Unit unit)
+		{
+		}
+	}
+}
+";
+
+		private const string ThingText = @"using Ironhide.Legends.Model.Game.Units;
+using Ironhide.Legends.Scripting;
+
+namespace {namespace}
+{
+	/// <summary>{summary}</summary>
+	public class {class} : ThingScript
+	{
+		/// <summary>Runs when a unit steps on one of the thing's hexes.</summary>
+		public override void OnUnitEntered(Unit unit)
+		{
+			// The thing shows its ""pressed"" look and every script hears it (OnSignal); its values come from the battlefield's board.json.
+			Thing.SetState(""pressed"");
+			Thing.Signal(""pressed"");
+		}
+
+		/// <summary>Runs when a unit uses one of the thing's actions (a lever's ""Pull the lever"").</summary>
+		public override void OnUsed(string action, Unit unit)
+		{
+			Thing.SetState(""pulled"");
 		}
 	}
 }

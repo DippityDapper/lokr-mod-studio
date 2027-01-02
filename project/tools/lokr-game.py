@@ -368,7 +368,7 @@ class SteamGame:
 def dotnet_runtime():
     """The newest installed .NET runtime's version (Microsoft.NETCore.App) as (major, minor, patch), or None."""
     try:
-        listed = subprocess.run(["dotnet", "--list-runtimes"], capture_output=True, text=True).stdout
+        listed = subprocess.run(["dotnet", "--list-runtimes"], capture_output=True, text=True, errors="replace").stdout
     except OSError:
         return None
     versions = [tuple(int(p) for p in m.groups()) for m in re.finditer(r"^Microsoft\.NETCore\.App (\d+)\.(\d+)\.(\d+)", listed, re.M)]
@@ -378,7 +378,7 @@ def dotnet_runtime():
 def dotnet_sdk():
     """The newest installed .NET SDK's version as (major, minor, patch), or None."""
     try:
-        listed = subprocess.run(["dotnet", "--list-sdks"], capture_output=True, text=True).stdout
+        listed = subprocess.run(["dotnet", "--list-sdks"], capture_output=True, text=True, errors="replace").stdout
     except OSError:
         return None
     versions = [tuple(int(p) for p in m.groups()) for m in re.finditer(r"^(\d+)\.(\d+)\.(\d+)", listed, re.M)]
@@ -427,7 +427,7 @@ class GameBuild(UNITY_BUILDER.Build):
             return sources_stamp(self.sources)
         if RELEASE:
             return UNITY_BUILDER.repository_stamp()
-        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, errors="replace").stdout.strip()
         return head or None
 
     def note(self, step):
@@ -560,7 +560,7 @@ class GameBuild(UNITY_BUILDER.Build):
 
     def step_patcher(self):
         if self.tools:
-            ran = subprocess.run(tool_command(self.patcher), capture_output=True, text=True)
+            ran = subprocess.run(tool_command(self.patcher), capture_output=True, text=True, errors="replace")
             if "commands:" not in ran.stdout:
                 print("  the prebuilt data tool doesn't run (%s): %s" % (self.patcher, (ran.stdout + ran.stderr).strip()[-300:]))
                 return False
@@ -1105,7 +1105,7 @@ def make_shortcuts(name, exe, folder, description, entry, menu_name, launcher):
                   "$link = $shell.CreateShortcut($path); $link.TargetPath = $env:LOKR_SHORTCUT_EXE; $link.WorkingDirectory = $env:LOKR_SHORTCUT_FOLDER; "
                   "$link.IconLocation = $env:LOKR_SHORTCUT_EXE + ',0'; $link.Description = $env:LOKR_SHORTCUT_ABOUT; $link.Save(); Write-Output $path }")
         try:
-            made = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script], capture_output=True, text=True,
+            made = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script], capture_output=True, text=True, errors="replace",
                                   env=dict(os.environ, LOKR_SHORTCUT_EXE=exe, LOKR_SHORTCUT_FOLDER=folder, LOKR_SHORTCUT_NAME=name, LOKR_SHORTCUT_ABOUT=description))
         except OSError as error:
             print("  the %s shortcuts weren't made (PowerShell: %s): start it with %s" % (name, error, launcher))
@@ -1152,7 +1152,7 @@ def remove_shortcuts(out, recorded):
                   "foreach ($name in $env:LOKR_SHORTCUT_NAMES.Split('|')) { $path = Join-Path $folder ($name + '.lnk'); "
                   "if ((Test-Path $path) -and $shell.CreateShortcut($path).TargetPath.StartsWith($env:LOKR_SHORTCUT_OUT, 'OrdinalIgnoreCase')) { Remove-Item $path; Write-Output $path } } }")
         try:
-            ran = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script], capture_output=True, text=True,
+            ran = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script], capture_output=True, text=True, errors="replace",
                                  env=dict(os.environ, LOKR_SHORTCUT_NAMES="%s|%s" % (STUDIO_PRODUCT, GAME_SHORTCUT), LOKR_SHORTCUT_OUT=os.path.join(out, "")))
             removed += [line.strip() for line in ran.stdout.splitlines() if line.strip().endswith(".lnk")]
         except OSError:
@@ -1190,12 +1190,13 @@ def steam_process_names():
 
 
 def steam_running():
-    """Whether the Steam client runs (it writes its config back when it quits, over an edit)."""
+    """Whether the Steam client runs (it writes its config back when it quits, over an edit); tasklist's words are in the
+    system's language and code page (German's "ausgeführt" isn't UTF-8), so its output is read as CSV with bad bytes replaced."""
     names = steam_process_names()
     if WINDOWS:
         for name in names:
-            listed = subprocess.run(["tasklist", "/FI", "IMAGENAME eq %s" % name, "/NH"], capture_output=True, text=True).stdout
-            if name.lower() in listed.lower():
+            listed = subprocess.run(["tasklist", "/FI", "IMAGENAME eq %s" % name, "/FO", "CSV", "/NH"], capture_output=True, text=True, errors="replace").stdout or ""
+            if '"%s"' % name.lower() in listed.lower():
                 return True
         return False
     for pid in os.listdir("/proc"):

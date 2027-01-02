@@ -1,0 +1,12 @@
+{
+	"units": {
+		"ExampleCleanGuard": {
+			"InheritsFrom": "OrcWarrior",
+			"UniqueId": "ExampleCleanGuard",
+			"Name": "EXAMPLE_CLEAN_GUARD",
+			"stats": {
+				"health_max": 30
+			}
+		}
+	}
+}

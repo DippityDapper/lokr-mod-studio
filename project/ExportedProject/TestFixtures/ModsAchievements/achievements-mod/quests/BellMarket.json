@@ -1,0 +1,20 @@
+{
+	"id": "BellMarket",
+	"kindFlag": "Store",
+	"tags": [
+		"STORE"
+	],
+	"startRevealed": true,
+	"cinematics": {
+		"onReach": [
+			{
+				"helper": "ShowStoreOfTable",
+				"args": [
+					"fixtureCharmStore",
+					10
+				]
+			}
+		]
+	},
+	"canReenter": true
+}

@@ -80,6 +80,9 @@ don't install Python or .NET yourself.
   set to start the modded game, only while Steam is closed. It is the only Steam setting it changes.
 - **Shortcuts:** **LoKR Mod Studio** and **LoKR Moddable** (the modded game, without Steam) on the desktop and in the
   Start menu on Windows, in the applications menu on Linux.
+- **Your Steam saves, copied over** (ticked unless you untick it; on Linux, answer `y`): on a first install, while the
+  modded game has no saves yet, the installer copies your Steam game's saves into it (the newest of each slot, from the
+  game's save folder or Steam Cloud's copy) and says so. Later installs and updates never touch the modded game's saves.
 - **A note of where you installed it** (`%LOCALAPPDATA%\LokrModding\installer` on Windows,
   `~/.local/share/lokr-modding/installer` on Linux), so running the installer again finds it; on Windows also an entry,
   **LoKR Moddable**, in Settings > Apps.
@@ -90,8 +93,15 @@ It never changes your Steam game's folder, its saves or Steam Cloud.
 
 - Press **Play** in Steam: it starts the modded game. The **LoKR Moddable** shortcut starts it without Steam (and
   without developer mode).
-- The modded game keeps its own saves, apart from your Steam game's: the first time, it starts as a new game. Your Steam
-  game's progress stays with your Steam game.
+- The modded game keeps its own saves, apart from your Steam game's: it starts from your Steam saves if the installer
+  copied them, else as a new game. Progress made in the modded game stays there: it is never written back to your Steam
+  game, so going back to the plain game finds your Steam saves as you left them.
+- **SYNC STEAM SAVES** later: on the slots screen (where you pick a slot), press **SYNC STEAM SAVES**. It warns first
+  that it **wipes every slot in the modded game** and replaces them with your Steam saves, showing each slot's Steam
+  save (its date, heroes, adventures won, achievements, a run in progress) against the modded game's. **WIPE AND SYNC**
+  does it, after keeping a backup of the modded game's slots (in `SteamProgressBackups`, beside them); **PUT BACK**
+  restores that backup; **CANCEL** changes nothing. Your Steam saves and Steam Cloud are only read. When it finds no
+  Steam saves it says where it looked.
 - While Play starts the modded game, your Steam game is still there as it was. To play it from Steam again, run the
   installer again and untick Steam's Play button (on Linux, answer `n`), or uninstall.
 

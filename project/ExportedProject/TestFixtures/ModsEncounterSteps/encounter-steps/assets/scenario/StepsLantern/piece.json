@@ -1,0 +1,6 @@
+{
+	"picture": "steps_lantern",
+	"states": {
+		"lit": "steps_lantern_lit"
+	}
+}

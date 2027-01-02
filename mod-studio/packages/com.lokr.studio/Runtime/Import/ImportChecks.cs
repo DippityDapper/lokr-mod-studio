@@ -99,7 +99,28 @@ namespace Lokr.Studio.Import
 					}
 				}
 			}
+			foreach (ImportModResult mod in report.Mods.Where(m => m.GotAdventures && content != null))
+			{
+				progress?.Invoke(0.95f, StudioText.Get("import.doing.adventures", ("mod", mod.Name)));
+				yield return null;
+				ImportModResult got = mod;
+				mod.AdventureFindings.AddRange(Lokr.Studio.Adventures.ModAdventureChecks.Of(content, mod.Root, (kind, id) => Brought(got, kind, id)));
+			}
 			progress?.Invoke(1f, "");
+		}
+
+		/// <summary>Whether an import brought one of a mod's adventures, atlases, maps, quests, encounters or battlefields (a Lab encounter's battlefield has its encounter's name).</summary>
+		private static bool Brought(ImportModResult mod, Lokr.Studio.Adventures.AdventureThing kind, string id)
+		{
+			switch (kind)
+			{
+				case Lokr.Studio.Adventures.AdventureThing.Adventure: return mod.Adventures.Contains(id);
+				case Lokr.Studio.Adventures.AdventureThing.Atlas: return mod.Atlases.Contains(id);
+				case Lokr.Studio.Adventures.AdventureThing.Map: return mod.Maps.Contains(id);
+				case Lokr.Studio.Adventures.AdventureThing.Encounter:
+				case Lokr.Studio.Adventures.AdventureThing.Battlefield: return mod.Encounters.Contains(id);
+				default: return mod.Quests.Contains(id);
+			}
 		}
 
 		/// <summary>The game's errors reading a mods folder that name one of the report's mods, units or abilities (the folder's other mods' own left out), each once.</summary>

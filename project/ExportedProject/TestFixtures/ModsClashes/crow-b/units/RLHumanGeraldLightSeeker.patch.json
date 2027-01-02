@@ -1,0 +1,14 @@
+{
+  "characters": {
+    "RLHumanGeraldLightSeeker": {
+      "levels": {
+        "RLHumanGeraldLightSeekerLvl1": {
+          "stats": {
+            "baseDamage": 7,
+            "health_max": 10
+          }
+        }
+      }
+    }
+  }
+}

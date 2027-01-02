@@ -134,6 +134,35 @@ namespace Lokr.Studio
 			Control(Ui.Button(title.transform, StudioText.Get("goto.go"), () => Ask(done => Link.GoToTitle(done), reply => StudioText.Sentence(StudioText.Get("goto.went_title"))), ButtonKind.Go));
 			HorizontalLayoutGroup atlas = RunSetupUi.CardRow(column, StudioText.Get("goto.atlas"), StudioText.Get("goto.atlas_text"), out VerticalLayoutGroup _);
 			Control(Ui.Button(atlas.transform, StudioText.Get("goto.go"), () => Ask(done => Link.GoToAtlas(done), reply => StudioText.Sentence(StudioText.Get("goto.went_atlas"))), ButtonKind.Go));
+			Ui.Text(column, StudioText.Get("goto.atlas_page"), RunSetupUi.RowSize, true);
+			SearchList.Build(column, StudioText.Get("goto.atlas_page_hint"), AtlasItems(), RunSetupUi.Rows(2), (row, item) =>
+			{
+				string id = item.Id;
+				string name = item.Name;
+				Control(RunSetupUi.Small(row.transform, StudioText.Get("goto.show_page"), () => ShowPage(id, name), ButtonKind.Go, 100f), () => Link != null && Link.KnowsAdventures, () => GameLink.OldGameWhy).name = "Show " + id;
+			}).FillHeight(1);
+		}
+
+		/// <summary>The atlases Go to offers a page of: the game's shown pages when it is at its atlas, else the game's own and every atlas of the program's mods, each by its name with its id.</summary>
+		private List<PickerItem> AtlasItems()
+		{
+			List<string> ids = new List<string>(Link?.Context.Atlas?.Pages ?? new string[0]);
+			if (ids.Count == 0)
+			{
+				ids.Add(Ironhide.Legends.Model.Metagame.Adventures.AtlasConfig.MainId);
+				foreach (StudioMod mod in StudioMods.In(StudioSettings.ModsFolder))
+				{
+					ids.AddRange(Lokr.Studio.Adventures.AtlasFiles.Of(mod.Root).Where(f => !f.ChangesGame).Select(f => f.Id));
+				}
+			}
+			return ids.Distinct().Select(id => new PickerItem { Id = id, Name = GameNames.Atlas(id), Detail = id }).ToList();
+		}
+
+		/// <summary>Shows an atlas's page in the game (the game taken to its atlas first when it is elsewhere).</summary>
+		public void ShowPage(string atlas, string name = null)
+		{
+			string shown = name ?? GameNames.Atlas(atlas);
+			Ask(done => { Link.ShowAtlasPage(atlas, Lokr.Studio.Adventures.AtlasTry.WaitSeconds, answer => done(answer.Reply)); return 0; }, reply => StudioText.Sentence(StudioText.Get("goto.shown_page", ("atlas", shown))), shown);
 		}
 
 		/// <summary>The adventures' intro (all its lines, never drawn over the search), search and list (taking the height the section has left, down to one row when a banner takes the dialog's room; the dialog widening for three, TestControlsDialog.ListRows), the seed (with the run's own when there is one: beside it, or under it at the right end when a longer language's words don't fit, never shrunk), the difficulty and Start it (beside the seed when the dialog is wide enough for both, giving the list that line's height, else under it).</summary>

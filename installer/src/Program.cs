@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Lokr.Installer
 {
-	/// <summary>The LoKR Moddable installer: one double-click makes the modded game (a moddable copy of the player's Steam game, with LoKR Mod Studio) with the builder it carries, sets Steam's Play to start it, and uninstalls it again. Usage: lokr-moddable-installer [install|uninstall|status] [--out FOLDER] [--game FOLDER] [--steam FOLDER] [--play|--no-play] [--no-dev] [--no-shortcuts] [--delete-mods] [--yes] [--console] [--window] [--steam-wait SECONDS] [--python PATH] [--fetches FILE]; with no command (or with --window: Settings > Apps' Uninstall opens the window on its uninstall question), the window on Windows, the questions in a terminal on Linux; an update keeps the Play choice recorded unless told.</summary>
+	/// <summary>The LoKR Moddable installer: one double-click makes the modded game (a moddable copy of the player's Steam game, with LoKR Mod Studio) with the builder it carries, sets Steam's Play to start it, and uninstalls it again. Usage: lokr-moddable-installer [install|uninstall|status] [--out FOLDER] [--game FOLDER] [--steam FOLDER] [--play|--no-play] [--no-dev] [--no-shortcuts] [--no-steam-progress] [--delete-mods] [--yes] [--console] [--window] [--steam-wait SECONDS] [--python PATH] [--fetches FILE]; with no command (or with --window: Settings > Apps' Uninstall opens the window on its uninstall question), the window on Windows, the questions in a terminal on Linux; an update keeps the Play choice recorded unless told.</summary>
 	internal static class Program
 	{
 		[STAThread]
@@ -26,6 +26,7 @@ namespace Lokr.Installer
 				Play = !args.Contains("--no-play"),
 				Dev = !args.Contains("--no-dev"),
 				Shortcuts = !args.Contains("--no-shortcuts"),
+				SteamProgress = !args.Contains("--no-steam-progress"),
 				DeleteMods = args.Contains("--delete-mods"),
 				Python = Option(args, "--python"),
 				Fetches = Option(args, "--fetches"),
@@ -89,6 +90,11 @@ namespace Lokr.Installer
 						}
 						string play = Ask("Set Steam's Play button to start the modded game, in developer mode so LoKR Mod Studio connects to it? " + (plan.Play ? "[Y/n] " : "[y/N] "));
 						plan.Play = play.Length == 0 ? plan.Play : play.StartsWith("y", StringComparison.OrdinalIgnoreCase);
+						if (plan.SteamProgress && Setup.CopyHasNoSaves(plan.Game))
+						{
+							string progress = Ask("Copy your Steam saves into the modded game (your Steam saves aren't changed)? [Y/n] ");
+							plan.SteamProgress = progress.Length == 0 || progress.StartsWith("y", StringComparison.OrdinalIgnoreCase);
+						}
 					}
 					new Setup(ui, plan).Install();
 					return 0;

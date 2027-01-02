@@ -1,0 +1,9 @@
+{
+  "id": "example-clean",
+  "name": "Example Clean",
+  "version": "1.1.0",
+  "author": "Tester",
+  "gameApi": "3.31",
+  "dependencies": [],
+  "description": "A small mod the review tool's tests check."
+}

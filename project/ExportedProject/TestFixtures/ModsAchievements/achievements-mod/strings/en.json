@@ -1,0 +1,12 @@
+{
+	"ADVENTURE_BRIEF_bellTrail_TITLE": "Fixture bell trail",
+	"ADVENTURE_BRIEF_bellTrail_DESCRIPTION": "A short trail with a bell to ring, a camp and a market.",
+	"ACHIEVEMENT_fixtureRinger_NAME": "Bell Ringer",
+	"ACHIEVEMENT_fixtureRinger_DESC": "Ring the trail's bell three times.",
+	"ACHIEVEMENT_fixtureBellDone_NAME": "Heard Far Away",
+	"ACHIEVEMENT_fixtureBellDone_DESC": "The bell's third ring carried over the hills.",
+	"ACHIEVEMENT_fixtureExplorer_NAME": "Camp Finder",
+	"ACHIEVEMENT_fixtureExplorer_DESC": "Reach the camp on the bell trail.",
+	"ITEM_fixtureCharm_NAME": "Glow Charm",
+	"ITEM_fixtureCharm_DESCRIPTION": "Heals a hero a little. It never stops glowing."
+}

@@ -55,6 +55,9 @@ namespace Lokr.Studio
 		/// <summary>The order given, until it is carried out.</summary>
 		public FightOrder Pending { get; set; }
 
+		/// <summary>Whether the rest of the side is played by the game's AI with the fight's own random, as the game's headless fight of an encounter plays its party (a fight on its battlefield), rather than one of its own.</summary>
+		public bool SharedAI { get; set; }
+
 		public void Starting()
 		{
 		}
@@ -78,7 +81,7 @@ namespace Lokr.Studio
 			Pending = null;
 			if (order == null)
 			{
-				foreach (object item in ai.Check(unit, random))
+				foreach (object item in SharedAI ? ai.Check(unit) : ai.Check(unit, random))
 				{
 					yield return item;
 				}

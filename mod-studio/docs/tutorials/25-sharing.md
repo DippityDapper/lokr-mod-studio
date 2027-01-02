@@ -50,9 +50,26 @@ bog-raiders/
 4. On the share page (or the mod's page, under **Its settings**), type its **Version**, such as `1.0.0` (numbers joined
    by dots), then press Enter: it is written into `mod.json` at once. Raise it each time you share a new one (**Raise
    to 1.0.1** on the share page). Check its **Name** too: players read it in the game's Mods menu.
-   - **Mods it needs**: click one of your other mods (**+ Swamp Art**) or type a mod's id. Beside each, type the
-     **version** it must have, such as `>=1.2 <2` (empty: any version). The game won't load your mod without them,
-     and the card says so when one in your mods folder is missing or of another version.
+   - **Mods it needs** are kept for you. When you save something that uses another mod of your folder (a hero whose
+     level 2 pick is one of the Pixel Prototype's abilities, an ability applying another mod's status, a look, a sound,
+     a picture), Mod Studio adds that mod with the versions that work: the one you have now or newer, up to its next
+     major version (Pixel Prototype 0.1.0 gets `>=0.1.0 <1`), so its compatible updates still load for players. Under
+     each need the card says what uses it (**BogKnight's level 2 pick uses Earthshatter from Pixel Prototype**), and
+     when nothing does any more (you put abilities of your own in place of the placeholders) the next save takes it
+     out. Each change is said in a line with **Undo** beside it; a need you undo stays out until what you use of that
+     mod changes, and the card offers **Add it back**. A need still in use can't be removed: the card says what uses
+     it. To add one Mod Studio can't see (your C# needs it), click one of your other mods (**+ Swamp Art**) or type a
+     mod's id: it says **Added by you** and stays until you remove it. Beside each, you can type the **version** it
+     must have, such as `>=1.2 <2` (empty: any version). The game won't load your mod without them, and the card says
+     so when one in your mods folder is missing or of another version.
+   - **When a mod you need is updated**, the card says so: **Pixel Prototype is now 0.2.0; your mod was last checked
+     with 0.1.0: try it and mark it checked.** Play your mod with the new version, then press **Checked** (or
+     **Checked: needs 0.2.0 or newer**, when your mod now relies on what the update brought). A new major version
+     outside the versions your mod says work is said in red: the game won't load your mod with it until you try it
+     and press **Checked**, which lets it in. The workbench says the same beside a character using that mod.
+   - Picking another mod's ability on the workbench works like one of yours: the checks count it while that mod is on,
+     and say which mod is switched off or missing when it isn't. **Edit** on it offers **Make a copy** in your mod,
+     which takes its place; once nothing else of yours uses that mod, the need goes.
    - **Loads after**: mods the game loads first when they are there (it still loads yours without them).
    - **Sharp pixels**: tick **All its pictures drawn with sharp pixels** for a mod of pixel art (`"filter": "point"`):
      its looks, particle pictures, bodies, portraits and icons keep each pixel a sharp square. A look or particle

@@ -126,6 +126,31 @@ namespace Lokr.Studio
 			return copy;
 		}
 
+		/// <summary>Copies another mod's ability into a mod (Make: "&lt;its name&gt; copy", its values, its description beyond the sentence, a note of the mod it came from), with its icon's picture when that mod has its own and this mod hasn't (so the copy draws it without the other mod), tried by a caster (a unit id; unknown: Gerald), a running game told of the new files; the copy's id, or null when the other mod has no such ability. What the copy still uses of the other mod (its looks, sounds, statuses) keeps that mod a need until the copy's own take their place (ModNeeds).</summary>
+		public static string OfMod(string modRoot, StudioContent content, string otherRoot, string id, string casterUnit)
+		{
+			AbilityDraft original = string.IsNullOrEmpty(otherRoot) ? null : AbilityFiles.Load(otherRoot, id);
+			StudioMod other = original == null ? null : StudioMods.Read(otherRoot);
+			if (original == null || other == null)
+			{
+				return null;
+			}
+			string language = StudioText.Current.Code;
+			string name = AbilityFiles.NameOf(otherRoot, id, language);
+			string description = AbilityFiles.Text(otherRoot, original.DescriptionKey, language) ?? AbilityFiles.Text(otherRoot, original.DescriptionKey, StudioText.English);
+			AbilityCaster caster = (content == null ? null : AbilityCaster.Of(content, casterUnit) ?? AbilityCaster.Of(content, AbilityCaster.Gerald));
+			HashSet<string> game = new HashSet<string>(content?.Catalogue.Abilities.Where(a => a.mod == null).Select(a => a.id) ?? Enumerable.Empty<string>());
+			string picture = string.IsNullOrEmpty(original.Icon) || Lokr.Studio.Art.ArtIcon.PathOf(modRoot, original.Icon) != null ? null : Lokr.Studio.Art.ArtIcon.PathOf(otherRoot, original.Icon);
+			string pictureCopy = picture == null ? null : Path.Combine(Path.GetFullPath(modRoot), Lokr.Studio.Art.ArtIcon.Folder, Path.GetFileName(picture));
+			if (pictureCopy != null)
+			{
+				ModChange.Run(new[] { pictureCopy }, null, modRoot, change => change.WriteBytes(pictureCopy, File.ReadAllBytes(picture)));
+			}
+			string copy = Make(modRoot, original, name, other.Id, original.IsAdvanced ? description : null, caster, game.Contains, language);
+			LiveSources.Touch(modRoot, new[] { AbilityFiles.FileOf(modRoot, copy), pictureCopy }.Where(p => p != null));
+			return copy;
+		}
+
 		/// <summary>Where a mod's ability was copied from, by its note, or null when it wasn't copied (or the note can't be read).</summary>
 		public static AbilityOrigin OriginOf(string modRoot, string id)
 		{
@@ -146,7 +171,7 @@ namespace Lokr.Studio
 			return new AbilityOrigin { Id = note["copiedFrom"].Value, Mod = note.HasKey("fromMod") && !string.IsNullOrEmpty(note["fromMod"].Value) ? note["fromMod"].Value : null };
 		}
 
-		/// <summary>The original a copy is compared with, as the copy started (CopyOf: its id, no text id of its own): the game's ability, or the mod's (a mod's own ability, read from its folder now); null when it is gone.</summary>
+		/// <summary>The original a copy is compared with, as the copy started (CopyOf: its id, no text id of its own): the game's ability, or the mod's (the mod's own, or another mod's of its folder, read from its folder now); null when it is gone.</summary>
 		public static AbilityDraft OriginalOf(string modRoot, string copyId, AbilityOrigin origin)
 		{
 			if (origin == null)
@@ -160,7 +185,9 @@ namespace Lokr.Studio
 			}
 			else
 			{
-				found = AbilityFiles.Load(modRoot, origin.Id);
+				StudioMod own = StudioMods.Read(modRoot);
+				string root = own == null || own.Id == origin.Mod ? modRoot : OtherMods.Of(modRoot).FirstOrDefault(m => m.Id == origin.Mod)?.Root;
+				found = root == null ? null : AbilityFiles.Load(root, origin.Id);
 			}
 			return found == null ? null : AbilityChanges.Copied(found, copyId);
 		}

@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace Lokr.Studio
 {
-	/// <summary>The mod page's card of what the game reads from the mod's mod.json (B1): its version typed; the mods it needs, each with the version range it must fit typed beside it, added by a typed id or by a click on one of the folder's other mods; the mods it loads after, the same way; the ids it renamed for old saves (an old id and the one it becomes); its credits (B10: its author and lines, which the game's credits list first). Each change is checked as the game reads it (ModManifestDraft), written at once, and refused with the reason under its field, nothing changed. Its pieces are named for tests ("Mod version", "Need " + id, "Range " + id, ...).</summary>
+	/// <summary>The mod page's card of what the game reads from the mod's mod.json (B1): its version typed; the mods it needs (kept by Mod Studio from what the mod uses: ModNeeds), each with the version range it must fit typed beside it, what uses it, its updates to try and mark Checked, Undo for the last change, more added by a typed id or by a click on one of the folder's other mods; the mods it loads after, the same way; the ids it renamed for old saves (an old id and the one it becomes); its credits (B10: its author and lines, which the game's credits list first). Each change is checked as the game reads it (ModManifestDraft), written at once, and refused with the reason under its field, nothing changed. Its pieces are named for tests ("Mod version", "Need " + id, "Range " + id, ...).</summary>
 	public sealed class ModSettingsCard
 	{
 		private readonly StudioApp app;
@@ -161,30 +161,151 @@ namespace Lokr.Studio
 			button.onClick.AddListener(() => Change(d => d.SetSharp(!on)));
 		}
 
+		/// <summary>The most uses a need's row lists (the rest counted).</summary>
+		public const int UsesShown = 3;
+
+		private string needsProblem;
+
+		/// <summary>The mods it needs (kept by Mod Studio: ModNeeds): the last change to them in a line with Undo; each with the versions that work typed beside it and Remove (refused while the mod uses it, with what), what the mod uses of it (or that the modder added it), and when the folder has a newer version than it was last checked with, that, with Checked (and Checked raising its lowest version to the new one), said plainly when the new version is outside the range; the mods it uses but doesn't say it needs (taken out with Undo: Add it back; or needing this mod themselves); then a typed id or a click on another mod of the folder to add one by hand.</summary>
 		private void Needs(ModManifestDraft draft, List<StudioMod> others)
 		{
 			Heading(StudioText.Get("mod.settings.needs"), StudioText.Get("mod.settings.needs_text"));
+			NeedsChange last = ModNeeds.Last(modRoot);
+			if (last != null && !string.IsNullOrEmpty(last.Line))
+			{
+				HorizontalLayoutGroup lastRow = Ui.Row(holder, 10f, null, "Need change");
+				lastRow.childAlignment = TextAnchor.MiddleLeft;
+				TextMeshProUGUI line = Ui.Text(lastRow.transform, last.Line, 18f, false, "muted", TextAlignmentOptions.MidlineLeft);
+				Ui.Size(line, flexibleWidth: 1f).minWidth = 0f;
+				WorkbenchUi.Small(lastRow.transform, StudioText.Get("mod.settings.undo_need"), () => UndoNeeds(), ButtonKind.Plain, 90f, 40f).name = "Undo need change";
+			}
+			List<ModUsesOf> uses = ModUses.Of(modRoot);
+			NeedRecord record = NeedRecord.Read(modRoot);
+			List<NeedUpdate> updates = ModNeeds.Updates(modRoot);
 			List<ModNeed> needs = draft.Dependencies;
 			foreach (ModNeed need in needs)
 			{
 				string id = need.Id;
+				ModUsesOf used = uses.FirstOrDefault(u => u.Mod.Id == id);
 				HorizontalLayoutGroup row = Ui.Row(holder, 10f, null, "Need " + id);
 				row.childAlignment = TextAnchor.UpperLeft;
 				TextMeshProUGUI name = Ui.Text(row.transform, Shown(id, others), 20f, true, "text", TextAlignmentOptions.MidlineLeft);
 				LayoutElement nameSize = Ui.Size(name, 240f, 44f, 1f);
 				nameSize.minWidth = 0f;
 				TypedBox.Text(row.transform, "Range " + id, StudioText.Get("mod.settings.range_label"), need.Range, typed => Change(d => d.SetRange(id, typed)), 200f, 19f, StudioText.Get("mod.settings.range_hint"));
-				WorkbenchUi.Small(row.transform, StudioText.Get("mod.settings.remove"), () => Change(d =>
+				WorkbenchUi.Small(row.transform, StudioText.Get("mod.settings.remove"), () => RemoveNeed(id, used), ButtonKind.Plain, 90f, 40f).name = "Remove need " + id;
+				NeedAbout(id, used, record.Need(id));
+				NeedUpdate update = updates.FirstOrDefault(u => u.Id == id);
+				if (update != null)
 				{
-					d.RemoveDependency(id);
-					return null;
-				}), ButtonKind.Plain, 90f, 40f).name = "Remove need " + id;
+					NeedUpdateRow(update);
+				}
+			}
+			foreach (ModUsesOf used in uses.Where(u => needs.All(n => n.Id != u.Mod.Id) && (record.LeftOut(u.Mod.Id) != null || ModNeeds.NeedsBack(modRoot, u.Mod.Id))))
+			{
+				string id = used.Mod.Id;
+				string use = ModUses.Words(used.Uses[0], used.Mod, modRoot);
+				bool leftOut = record.LeftOut(id) != null;
+				HorizontalLayoutGroup row = Ui.Row(holder, 10f, null, (leftOut ? "Left out " : "Cycle ") + id);
+				row.childAlignment = TextAnchor.MiddleLeft;
+				TextMeshProUGUI words = Ui.Text(row.transform, leftOut ? StudioText.Get("mod.settings.left_out", ("mod", used.Mod.Name), ("use", use)) : StudioText.Get("mod.settings.cycle", ("mod", used.Mod.Name), ("use", use)), 18f, false, "error", TextAlignmentOptions.MidlineLeft);
+				Ui.Size(words, flexibleWidth: 1f).minWidth = 0f;
+				if (leftOut)
+				{
+					WorkbenchUi.Small(row.transform, StudioText.Get("mod.settings.add_back"), () => Change(d => d.AddDependency(id, ModNeeds.RangeFor(used.Mod.Version)), () => ModNeeds.AddedByHand(modRoot, id)), ButtonKind.Plain, 140f, 40f).name = "Add back " + id;
+				}
 			}
 			if (needs.Count == 0)
 			{
 				Ui.Text(holder, StudioText.Get("mod.settings.none"), 19f, false, "muted");
 			}
-			Adder("Add need", StudioText.Get("mod.settings.add_need"), others.Where(m => needs.All(n => n.Id != m.Id)), id => Change(d => d.AddDependency(id)));
+			if (!string.IsNullOrEmpty(needsProblem))
+			{
+				Ui.Text(holder, needsProblem, 18f, false, "error").name = "Need problem";
+				needsProblem = null;
+			}
+			Adder("Add need", StudioText.Get("mod.settings.add_need"), others.Where(m => needs.All(n => n.Id != m.Id)), id => Change(d => d.AddDependency(id), () => ModNeeds.AddedByHand(modRoot, id)));
+		}
+
+		/// <summary>What a need is there for, under its row: what the mod uses of it (UsesShown of them, the rest counted), else that the modder added it by hand.</summary>
+		private void NeedAbout(string id, ModUsesOf used, NeedNote note)
+		{
+			if (used == null || used.Uses.Count == 0)
+			{
+				Ui.Text(holder, StudioText.Get("mod.settings.need_by_hand"), 17f, false, "muted").name = "Need uses " + id;
+				return;
+			}
+			List<string> lines = used.Uses.Take(UsesShown).Select(u => StudioText.Sentence(ModUses.Words(u, used.Mod, modRoot))).ToList();
+			if (used.Uses.Count > UsesShown)
+			{
+				lines.Add(StudioText.Plural("mod.settings.need_uses_more", used.Uses.Count - UsesShown));
+			}
+			if (note?.ByHand == true)
+			{
+				lines.Add(StudioText.Get("mod.settings.need_by_hand"));
+			}
+			string about = string.Join("\n", lines);
+			Ui.Text(holder, about, 17f, false, "muted").name = "Need uses " + id;
+		}
+
+		/// <summary>A needed mod newer in the folder than it was last checked with: what changed (plainly when outside the versions that work), with Checked, and (inside them) Checked raising its lowest version to the new one.</summary>
+		private void NeedUpdateRow(NeedUpdate update)
+		{
+			string id = update.Id;
+			Ui.Text(holder, update.Outside ? StudioText.Get("mod.settings.need_outside", ("mod", update.Name), ("now", update.Now), ("range", update.Range)) : StudioText.Get("mod.settings.need_update", ("mod", update.Name), ("now", update.Now), ("checked", update.Checked)), 18f, false, update.Outside ? "error" : "text").name = "Need update " + id;
+			HorizontalLayoutGroup row = Ui.Row(holder, 10f, null, "Need update buttons " + id);
+			row.childAlignment = TextAnchor.MiddleLeft;
+			WorkbenchUi.Small(row.transform, StudioText.Get("mod.settings.checked"), () => MarkChecked(id, false), ButtonKind.Primary, 120f, 40f).name = "Checked " + id;
+			if (!update.Outside)
+			{
+				WorkbenchUi.Small(row.transform, StudioText.Get("mod.settings.checked_raise", ("now", update.Now)), () => MarkChecked(id, true), ButtonKind.Plain, 260f, 40f).name = "Checked raise " + id;
+			}
+			Ui.Space(row.transform);
+		}
+
+		/// <summary>Marks a need checked with the version in the folder (ModNeeds.Checked), its lowest version raised to it when raise; laid out again.</summary>
+		public bool MarkChecked(string id, bool raise)
+		{
+			bool done = ModNeeds.Checked(modRoot, id, raise) != null;
+			if (done)
+			{
+				Written?.Invoke();
+				StudioSound.Play("click");
+			}
+			Refill();
+			return done;
+		}
+
+		/// <summary>Takes back the last change to the mods it needs (ModNeeds.Undo); laid out again, why not said under the needs.</summary>
+		public bool UndoNeeds()
+		{
+			string why = ModNeeds.Undo(modRoot);
+			needsProblem = why;
+			if (why == null)
+			{
+				Written?.Invoke();
+				StudioSound.Play("click");
+			}
+			Refill();
+			return why == null;
+		}
+
+		/// <summary>Takes a need out, unless the mod uses it (refused with the first thing that does: put one of the mod's own in its place first); null when taken out, else why not.</summary>
+		public string RemoveNeed(string id, ModUsesOf used = null)
+		{
+			used = used ?? ModUses.Of(modRoot).FirstOrDefault(u => u.Mod.Id == id);
+			if (used != null && used.Uses.Count > 0)
+			{
+				string why = StudioText.Sentence(StudioText.Get("mod.settings.need_in_use", ("use", ModUses.Words(used.Uses[0], used.Mod, modRoot)), ("mod", used.Mod.Name)));
+				needsProblem = why;
+				Refill();
+				return why;
+			}
+			return Change(d =>
+			{
+				d.RemoveDependency(id);
+				return null;
+			}, () => ModNeeds.RemovedByHand(modRoot, id));
 		}
 
 		private void After(ModManifestDraft draft, List<StudioMod> others)

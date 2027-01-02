@@ -7,8 +7,8 @@ warrior it is tried against, and here a second one), turn by turn, with the game
 enemies, and its animations, effects and sounds as the game plays them. No game needs to be running. You skip to any
 unit's turn, play any unit yourself (an enemy too), test it with the tools (refill its turn, reset cooldowns, set
 health, put statuses on, change its level, add or take out units, play the turn again), change the fight (its level,
-allies, enemies, a fight of the game), and watch a change on the workbench apply to the fight at once, everyone keeping
-their damage.
+allies, enemies, a fight of the game), play a fight of the game or a mod on its own battlefield with its cutscenes, and
+watch a change on the workbench apply to the fight at once, everyone keeping their damage.
 
 In Mod Studio, **Tutorials** at the top, then **A quick fight**, runs these steps as a guided tutorial.
 
@@ -154,15 +154,40 @@ In Mod Studio, **Tutorials** at the top, then **A quick fight**, runs these step
 
     ![Change the fight](images/t40-change.png)
 
+## On a fight's battlefield
+
+27. In **Change the fight**, under **Where**, press **On a fight's battlefield…** and pick a fight, such as **Shrine**
+    (a fight of the game; your mods' fights are in the list too). The line says **In Shrine, on its own battlefield: its
+    enemies, rules and cutscenes as the game plays them.**, and under it how many of your side its battlefield seats:
+    Proto Blade leads the party, and **+ Ally** fills the other seats. The enemies come with the fight. Press **Fight**.
+28. The board is the fight's own battlefield now, built live by the game's code: its ground, props and scenery, its
+    hexes (tiles only where units can stand), the party on its party places and the enemies where the fight puts them.
+    Its opening plays on the stage as the game plays it: the camera moves where the game's does, a line a unit says shows
+    in a balloon over it, and the Fight! sign shows. **What happened** says each under **The fight's opening cutscene**,
+    and the line says them as they come. Shrine's legend says **Stop this wicked ritual!**; Proto Blade isn't one of the
+    game's legends, so that line is skipped and said: **Skipped, as no one has the role it names: ShowComment (Legend)**
+    (with Gerald leading, the balloon shows over him).
+
+    ![A fight on its own battlefield](images/t40-battlefield.png)
+29. Then it is fought as in the game: the fight's rules say who wins, its events play their steps (**Its script played:
+    ...**), and a step naming a role no one has in this fight, such as a second party member when you fight alone, is
+    skipped and said (**Skipped, as no one has the role it names: ...**). Your turn, the turn order, the tools,
+    **Restart** and **New seed** work as on the quick fight's board. **Back to the board** in **Change the fight**
+    brings the quick fight's board and its enemies back.
+30. The same fight box plays fights from other screens too: **Play it in Mod Studio** in **Play test** (the fight, party,
+    levels and seed set there; no game needed), **Try it in Mod Studio** on a fight's screen
+    ([tutorial 70](70-fights.md); its changes played unsaved), and **Walk around it** on a place's screen
+    ([tutorial 69](69-a-place-to-fight.md): Gerald alone on the place, nothing ending the fight).
+
 ## Change Proto Blade while it's on
 
-27. Press the back arrow. On the workbench, press **+** beside **Damage**, then **Quick fight** again. The fight goes on
+31. Press the back arrow. On the workbench, press **+** beside **Damage**, then **Quick fight** again. The fight goes on
     where it was, with your change in it: everyone keeps their damage and place, and Proto Blade deals the new damage,
     as the game refreshes a fight in place. **What happened** says **Your change applied in place**, with who took it.
     The same happens after a change on the ability screen, a save, or your art file saved again (it is drawn again),
     even before you save in Mod Studio, and while the quick fight shows. A change the fight can't take in place starts
     it again with the same seed and says why: such as **the units changed**, when the level it fights at is taken away.
-28. On the ability screen, **Quick fight** is beside the board, under **Play it**: Proto Blade fights with the ability
+32. On the ability screen, **Quick fight** is beside the board, under **Play it**: Proto Blade fights with the ability
     open, as it is now. Nothing is asked and nothing is saved: with unsaved changes, **What happened** starts with
     **Fire Slash plays as you changed it, not saved yet**, and the back arrow brings you to the ability, still changed,
     to save.
@@ -180,8 +205,11 @@ In Mod Studio, **Tutorials** at the top, then **A quick fight**, runs these step
 - **"The stage couldn't be drawn; the fight still plays in What happened":** Mod Studio's log says why.
 - **"Orc Warrior 1 is defeated or has left the fight.":** the tools work on units standing: pick another chip.
 - **Restart the turn** is greyed: no turn has started yet. Let the fight reach its first turn.
-- The board is a small one with no walls or water. A fight of the game gives its enemies, not its battlefield; to play
-  that, use a test fight in the game ([tutorial 23](23-test-fights.md)).
+- **"the game can't set this fight up: ..."**: such as a party bigger than its battlefield seats: take an ally off.
+- The quick fight's board is a small one with no walls or water. **From an encounter…** gives a fight's enemies on it;
+  to play the fight on its own battlefield, pick it under **Where** instead.
+- A fight of several rooms is played through all of them, but the stage shows its first room; later rooms are said in
+  **What happened**. A comic of the game's is said but not shown (your mods' comics play over the window).
 
 ## Where next
 

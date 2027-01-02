@@ -307,6 +307,19 @@ Mod C# is ordinary, unsandboxed code. It can do anything the game can. That's th
 trade-off of moving from Lua to C#, assumed fine for a local, single-user game. Only install mods you
 trust.
 
+The game reads a mod's C# by meaning with `ModCodeScan` (files, the network, other programs, code
+loaded while running, native calls, the registry and environment, hiding patterns, the game's own
+parts that reach files or the network, each with its file and line), which a mod server's review
+runs before it publishes a mod (`mod-servers.md`, "Reviewing uploads"). It finds what code can do,
+not what it will do: a finding is a question for a person.
+
+For a mod downloaded from a mod server, the game runs the same scan on the player's computer before
+the mod can be switched on, and shows its kinds in plain words ("uses the internet or the network",
+...) with **Turn it on anyway** or **Keep it off**. Precompiled `assemblies/*.dll` can't be read, so
+a downloaded mod with one stays off unless the player allows DLLs from servers in the Mods screen
+(`mod-servers.md`, "Before a downloaded mod runs"). Mods you put in the mods folder yourself load as
+before. To share C#, ship it as source in `scripts/`: servers that check mods by hand refuse DLLs.
+
 ## How it's built
 
 - `Model/Content/ModScripts` compiles with Roslyn 3.3. That's the Mono-compatible set that ships
@@ -322,3 +335,6 @@ trust.
   - a broken mod reported and left out;
   - the cache;
   - a precompiled DLL.
+- **The scanner's tests:** `ModCodeScanTests`, with fixture mods in `TestFixtures/CodeScan`: each kind of risk found at
+  its line, aliases, `using static`, `var`, a base class and names built from text hiding none, a clean mod with no
+  findings, a mod compiled against the mod it depends on, and code that doesn't compile said so.

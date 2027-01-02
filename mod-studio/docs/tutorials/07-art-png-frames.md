@@ -162,6 +162,33 @@ Under **Body and animations**, beside the size and detail:
   for small art with hard edges; tick it or untick it to choose. When art looks like pixel art (small, few colours) but
   is drawn smooth, a line under the tick says so.
 
+## Recolour it
+
+Your art's colours can be swapped in Mod Studio without painting, so one drawing makes several characters: an enemy in
+red, another in blue. Your art's files aren't changed, and pixel art keeps its sharp pixels.
+
+23. Open Proto Marksman on the workbench. In the body panel, under where the body comes from, a card says **Colours: as
+    you drew them**. Press **Recolour**: the body panel widens and lists your art's colours, each with how much of the
+    art it covers (his white covers most of him) and, beside it, the colour it is drawn in now.
+24. Click that colour beside his white: the colour picker opens under it. Pick a green, and the stage draws him green at
+    once. Or type a colour such as `#5ccc5c` in the box beside it and press Enter; **×** puts a colour back.
+
+    ![Recolour on Proto Marksman: his white swapped for a green](images/t07-recolour.png)
+
+25. **The other colours** turns every colour you haven't swapped: **Hue** round the colour wheel, **Saturation**
+    stronger or greyer, **Brightness** lighter or darker, each with **−** and **+** or typed, as for a game body
+    ([tutorial 48](48-recolour-a-game-body.md)). A colour you swapped stays the one you picked.
+26. **Art colours again**, beside **Done**, puts your art's own colours back. Each change is one step of **Undo**.
+27. With Proto Marksman saved, press **Save as a recoloured copy**. Mod Studio makes **Proto Marksman recoloured**, a new
+    character drawn from the same art in these colours on a body of its own, and Proto Marksman goes back to the colours
+    he had when you pressed **Recolour**. Swap other colours and press it again for another.
+
+    ![The copy made, Proto Marksman back to his own colours](images/t07-recoloured-copy.png)
+
+The colours are kept in your mod (`source/studio/art/<its body>.json`) and written into the body's frames each time the
+art is read. Painted art, with many colours, lists a handful of ranges of alike colours instead: swapping one moves every
+colour in it, keeping its shading.
+
 ## If something goes wrong
 
 - **"there is no idle animation, which every character needs":** no folder plays as **Idle**. Set one to it under
@@ -176,6 +203,8 @@ Under **Body and animations**, beside the size and detail:
   art hasn't. Press **Frames…** and fix the word (the poses' and frames' names are listed above the animations).
 - **"No frame fits the sheet with this grid":** the frame size is bigger than the sheet, or the margin too wide.
 - **A dark line round the character:** tick **Clean edges**.
+- **"save Proto Marksman first: the copy is made from its saved files":** press **Save**, then **Save as a recoloured
+  copy** again.
 
 ## Where next
 

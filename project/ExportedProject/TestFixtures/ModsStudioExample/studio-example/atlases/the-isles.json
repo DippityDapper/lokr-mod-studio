@@ -1,0 +1,10 @@
+{
+	"id": "the-isles",
+	"background": "the-isles_atlas",
+	"bounds": [-6, -2.6, 6, 2.6],
+	"zoom": [2.4, 5.2],
+	"polaroids": [
+		{ "id": "theTrail", "position": [-2.46, 0], "scale": 1.2, "art": "the-isles_theTrail_art" },
+		{ "id": "theFarIsle", "position": [2.62, -0.86], "scale": 0.9, "art": "the-isles_theFarIsle_art", "unlockedBy": "theTrail" }
+	]
+}

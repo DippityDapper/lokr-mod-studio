@@ -108,7 +108,7 @@ namespace Lokr.Studio
 		/// <summary>How its own art is read and drawn, as one text (for Undo), or null without own art or choices.</summary>
 		private string ArtChoicesNow => HasRoles ? FlipbookChoices.Of(ModRoot, ArtImporter.Unit).ArtText : null;
 
-		/// <summary>Brings back how its own art was read and drawn at a moment (Undo, Redo) when that differs from now, reading or writing the art again.</summary>
+		/// <summary>Brings back how its own art was read and drawn at a moment (Undo, Redo) when that differs from now, reading or writing the art again (its fight portrait poses recoloured with it).</summary>
 		private void RestoreArtChoices(string art)
 		{
 			if (!HasRoles || ArtChoicesNow == art)
@@ -117,12 +117,16 @@ namespace Lokr.Studio
 			}
 			FlipbookChoices choices = FlipbookChoices.Of(ModRoot, ArtImporter.Unit);
 			bool filterChosen = choices.Filter != null;
+			ArtRecolour recoloured = choices.Recolour;
 			choices.ArtText = art;
 			if (filterChosen && choices.Filter == null)
 			{
 				FlipbookWriter.ForgetFilter(ArtImporter.UnitFolder);
 			}
-			SaveArtChoices(choices);
+			if (SaveArtChoices(choices))
+			{
+				RedrawPoses(recoloured, choices.Recolour);
+			}
 		}
 
 		/// <summary>New art gets clean edges on (when its unit never chose), before it is first read.</summary>

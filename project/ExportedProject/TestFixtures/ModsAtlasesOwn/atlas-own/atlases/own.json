@@ -1,0 +1,11 @@
+{
+	"id": "own",
+	"order": 1,
+	"zoom": [2.5, 5],
+	"parts": { "marker": "own_marker", "padlock": "own_padlock", "continue": "own_sign", "sparks": false },
+	"polaroids": [
+		{ "id": "ownBig", "position": [-3, -0.6], "scale": 2, "art": "own_flag" },
+		{ "id": "ownSmall", "position": [2.2, 0.6], "scale": 0.5, "art": "own_tower", "lockedArt": "own_flag", "unlockedBy": "ownBig" },
+		{ "id": "ownBare", "position": [4.6, -1.4] }
+	]
+}

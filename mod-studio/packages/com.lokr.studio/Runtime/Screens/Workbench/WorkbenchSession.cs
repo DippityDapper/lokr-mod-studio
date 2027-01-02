@@ -303,6 +303,20 @@ namespace Lokr.Studio
 			return wanted && !onDisk ? LiveRosterNews.Added : !wanted && onDisk ? LiveRosterNews.Removed : LiveRosterNews.Updated;
 		}
 
+		/// <summary>Tells the mods folder's content kept for the screens that files of a mod were written (a map, an adventure or an atlas saved, an Example made), so what the screens read next has them (a map saved after the content was read was unknown to the adventure screen's checks and runs); nothing when none is kept.</summary>
+		public static void FilesWritten(string modRoot, IEnumerable<string> files)
+		{
+			if (string.IsNullOrEmpty(modRoot) || files == null)
+			{
+				return;
+			}
+			string modsRoot = Path.GetDirectoryName(Path.GetFullPath(modRoot).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+			foreach (KeyValuePair<string, StudioContent> kept in Contents.Where(c => !string.IsNullOrEmpty(c.Key) && Path.GetFullPath(c.Key).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) == modsRoot).ToList())
+			{
+				kept.Value.Reload(files.ToList());
+			}
+		}
+
 		/// <summary>A mods folder's content as the workbench reads it, for drawing its units elsewhere (the mod page's pictures): the one the workbench keeps, read again when it lacks one of these units (saved since), else read now and kept for the workbench; null when it can't be read.</summary>
 		public static StudioContent ContentOf(string modsRoot, IEnumerable<string> units)
 		{
@@ -1257,6 +1271,14 @@ namespace Lokr.Studio
 					return WorkbenchFix.Done;
 				case CharacterProblems.FixTiming:
 					return WorkbenchFix.Timing;
+				case CharacterProblems.FixMarkChecked:
+					if (ModNeeds.Checked(ModRoot, Value("need")) == null)
+					{
+						return WorkbenchFix.None;
+					}
+					Recheck();
+					Written(WorkbenchChange.Abilities);
+					return WorkbenchFix.Done;
 				case GameCheckProblems.FixTakeOutTrait:
 					if (Draft.Traits.Remove(Value("ability")))
 					{

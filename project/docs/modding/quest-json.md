@@ -33,7 +33,7 @@ went. The goldens prove them in play. It was retired with the Lua in K7 (2026-10
 
 | Field | Value |
 |---|---|
-| `id`, `visual`, `kindFlag`, `localizationIdOverride` | string |
+| `id`, `visual`, `kindFlag`, `localizationIdOverride` | string (`visual`: one of the game's markers, or the mod's own, `markers-and-comics.md`) |
 | `encounters`, `tags` | array of strings |
 | `revealDistance`, `revealDistanceIntermediate`, `maxInstancesInGame`, `maxInstancesInAdventure` | number |
 | `canHaveInterrupt`, `manualVisualState`, `startRevealed`, `autoResolve`, `skipOnResolveSleep`, `skipEnterCombatCinematic`, `useNewMapLogic`, `canAbandonCombat`, `consumesDay`, `canReenter` | true/false |
@@ -72,7 +72,11 @@ order when the game asks for the rewards. A value is:
 - `{"showDialog": key}`.
 - `{"setNodeVisualState": state}`.
 - `{"setEncounters": [ids]}` or `{"setEncounters": "quest"}`.
-- `{"helper": method, "args": [literals]}`, any `CinematicMapHelper` method that returns a step.
+- `{"helper": method, "args": [arguments]}`, any `CinematicMapHelper` method that returns a step. An argument is a
+  number, a string, true/false, `[x, y]` or `[x, y, z]` (a `Vector2` or `Vector3`) or `[r, g, b]` or `[r, g, b, a]`
+  (a `Color`, 0 to 1). Where the method takes a function (`Func<string>`, `Func<float>`, `Func<Vector3>`, ...), it
+  gets one that gives the argument (content API 3.31; before, those helpers failed): `{"helper": "CameraMoveToNode",
+  "args": ["camp", 1.5]}`, `{"helper": "AddFxToPosition", "args": ["sparkle", [-12, 1, 0]]}`.
   A store of data is one (AB20): `{"helper": "ShowStoreOfTable", "args": ["myStoreTable", 10]}`
   opens a store offering what the loot table `myStoreTable` gives, each item at its `baseCost`,
   drawn once and kept for the quest; a new draw costs 10 gold (-1: none). The game's own stores
@@ -82,10 +86,39 @@ order when the game asks for the rewards. A value is:
 - `{"instant": name}`: `(MapQuestDefinition) -> void`.
 - `{"hook": name}`: `(MapQuestDefinition) -> CinematicItem`.
 
+The map steps below act on the map.
+
 A step that throws is logged (`Cinematic <name>: a step failed and was skipped`) and the steps after
 it run, so the map and the fight never wait on it (since AB10). The `GoToNextAdventure` helper (a
 quest leaving for the next adventure, after a fight or on arrival) ends the map there; the game's
 own adventures are won by their boss fight's victory screen instead (`GoToVictoryScreen`).
+
+## Map steps
+
+Content API 3.31. These steps move the map's camera, change its scenery, spawn things on it, and play effects,
+sounds and comics. Headless runs (the goldens, replays, Play headless) play them as the map would, in the same time,
+but show nothing.
+
+| Step | What it does |
+|---|---|
+| `{"camera": {"node": "camp", "zoom": 4.5, "time": 1.2}}` | Moves the camera to a node over `time` seconds (default 1). `zoom` is how much of the map shows, as a view height in map units, or `"in"` / `"out"` (a step closer or farther, as the game's own zoom steps). The map's zoom range keeps it in (`map.json` `"zoom"`). Without `node` the camera stays where it is; without `zoom` it keeps its zoom. |
+| `{"scenery": "ghost", "do": "show"}` | Shows, hides or replays a piece of the map's scenery (`map.json` `"scenery"`, by its `id`) or a piece a spawn step made (by its id). `"do"` is `show`, `hide`, `play` (from its start) or `state`, with `"state": "angry"` (one of the piece's `states`). |
+| `{"spawn": "MyCart", "node": "camp", "offset": [0.5, 0], "id": "cart1"}` | Puts a piece on a node: a `piece.json` folder (`map-json.md`), else a picture (still or animated, `mod-assets.md`). `node` is the current quest's node when left out; `id` names it for later scenery steps (default: its name; spawning again with the same id moves it). |
+| `{"effect": "sparkle", "node": "camp", "offset": [0, 0.5]}` | Plays an effect at a node: the mod's (an `fx.json` folder, `particles/<name>.json` or a variant), else the game's. `node` is the current quest's node when left out. |
+| `{"sound": "bell"}` | Plays a sound: the mod's (`assets/sounds/`), else the game's sound of that name. |
+| `{"shake": 0.5}` | Shakes the camera for this many seconds. |
+| `{"wait": 1}` | Waits this many seconds. |
+| `{"comic": "MyIntro"}` | Shows a comic (`markers-and-comics.md`: the mod's `comic.json` folder, or one of the game's comics) and waits until it is read. The `ShowComic` helper shows the same comics. |
+
+What the scenery and spawn steps change stays with the run: it is kept in the guild's context
+(`scenery.<map>.<id>`), saved with the run, and shown again when the map loads, in later visits and after a save.
+Effects, sounds, shakes, camera moves and comics are only shown, not kept.
+
+A step's JSON is checked as the quest loads: an unknown key, a `zoom` that isn't a view height, `"in"` or `"out"`,
+a scenery step without its `"do"`, an `offset` that isn't `[x, y]`, ... fails the quest's load, naming the step. The
+names a step gives (a node, a piece, a picture, an effect, a comic) are looked for when it plays; one that isn't
+there is a warning in the content report, and the quest goes on. Mod Studio checks a step with
+`JsonContext.StepProblem(step)` and plays one on the running game with `JsonContext.PlayOnMap(step, done)`.
 
 ## Actions
 
@@ -247,6 +280,46 @@ hooks: `Map.DrawRecruits(d, own, 3)` and `Map.DrawRecruit(d, own)` in place of `
 `RandomItem`, and `Map.HasRecruitOffer(id)` leaves out a game hero whose block replaces it. The hero
 recruited joins at level `l` once the dialog closes. A node that also jumps elsewhere (`jumpTo`)
 shows none of them.
+
+## Checks
+
+The game checks a quest's JSON by one set of rules (`QuestRules`, `Model/Metagame/QuestRules.cs`), on plain
+input, so three places say the same words: the content report at load (a warning for each problem of a quest a
+mod brings or changes, named `<mod>: quests/<file>: <where>: <what>`; a game quest a mod patches is reported
+only for what the patch brings), check-content's quest check (`../content-checks.md`: an error for what stops
+the quest working, else a warning) and Mod Studio's quest screen. Where is a dialog's node path
+(`dialog theDialog: line 1 > reply 2`), a cinematic's step (`cinematic onReach, step 2`) or a reward list's
+reward (`results success, reward 1`).
+
+| Rule | Stops it working |
+|---|---|
+| no `onReach` cinematic (right for a global or helper quest only) | no |
+| a `showDialog` naming no dialog of the quest | yes (the load fails) |
+| a reply's `rewards` naming no reward list | yes |
+| a `showRewards` naming no reward list (the step fails and is skipped; the game's own quests do it 120 times, after leaving a fight) | no |
+| a `jumpTo` or `inheritFrom` naming no node of its own dialog | yes (the load fails) |
+| two nodes of a dialog with one `id` (a jump goes to the first) | no |
+| a reward type the game's reward parser doesn't read (a mod's `[ResultType]` is known) | yes |
+| a custom reply subtype no builder makes (a mod's `[DialogNodeType]` is known) | yes (the load fails) |
+| `recruits` that aren't `{"draw": n, "level": l}` | yes (the load fails) |
+| `recruits` on a node that jumps (never shown) | no |
+| a C# hook the game and the mods don't have | yes (the load fails) |
+| an encounter with no battlefield (in `encounters` or a `setEncounters`; check-content and Mod Studio only) | yes |
+| a fight started (`setEncounters "quest"`) while the quest lists no `encounters` | yes |
+| a dialog opening on a line with no `icon` (the quest book's left page is blank) | no |
+
+A quest cloning another (`cloneOf`) is checked for what it states itself. `QuestJsonLoader.Check(quest)` builds
+one quest with the game's own builder, as the load does but keeping nothing (the quests it clones from built
+first from the content's files): `null` when it builds, else the load's own words. Every shipped quest passes
+both (`QuestRulesTests`).
+
+## Made in Mod Studio
+
+Mod Studio's **Adventures** page (on a mod's page) makes quests and changes the game's on its quest screen (tutorial
+63 in Mod Studio's docs): the quest's JSON is kept as this document describes, every field it doesn't show kept as it
+is; a quest of the mod's own is `quests/<id>.json`, a change to one of the game's is `quests/<file>.patch.json` holding
+only what differs. Its checks are `QuestRules` and `QuestJsonLoader.Check` above, and its Play it headless is the game's
+run code, as check-content's quest check plays a quest.
 
 ## Example
 

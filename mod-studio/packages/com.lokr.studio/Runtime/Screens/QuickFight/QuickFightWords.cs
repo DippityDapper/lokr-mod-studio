@@ -179,7 +179,7 @@ namespace Lokr.Studio
 	}
 
 	/// <summary>A quick fight in words, in the language in use: each beat as a "What happened" entry (its start, a round, a unit's turn and what came with it, an action: the ability used and on whom, the walk, the end of the turn (the player's own only: the AI's units' next turn says it); then what it did to each unit: damage with armor and health, misses and dodges, statuses on and off, healing, defeats, units joining), its end and its summary, the player's turn and orders refused.</summary>
-	public static class QuickFightWords
+	public static partial class QuickFightWords
 	{
 		/// <summary>A beat's entry, or null when it has nothing to say (a turn of a unit the game leaves out of its turn order, a bomb counting down, with nothing under it).</summary>
 		public static FeedEntry Entry(FightBeat beat, QuickFightNames names)
@@ -190,7 +190,14 @@ namespace Lokr.Studio
 			{
 				case FightBeatKinds.Start:
 					entry.Fight = true;
-					entry.Heading = StudioText.Get("quick_fight.feed.start", ("side", StudioText.List(beat.units.Where(u => u.ally).Select(u => Name(u.index)))), ("enemies", StudioText.List(beat.units.Where(u => !u.ally).Select(u => Name(u.index)))));
+					entry.Heading = StudioText.Get("quick_fight.feed.start", ("side", StudioText.List(beat.units.Where(u => u.ally && !u.notInOrder).Select(u => Name(u.index)))), ("enemies", StudioText.List(beat.units.Where(u => !u.ally && !u.notInOrder).Select(u => Name(u.index)))));
+					entry.Lines.AddRange(CueLines(beat, Name));
+					return entry;
+				case FightBeatKinds.Scene:
+					entry.Fight = true;
+					entry.Heading = SceneHeading(beat.scene);
+					entry.Lines.AddRange(Lines(beat, names, Name));
+					entry.Lines.AddRange(CueLines(beat, Name));
 					return entry;
 				case FightBeatKinds.Round:
 					entry.Fight = true;
@@ -226,7 +233,7 @@ namespace Lokr.Studio
 					}
 					return entry;
 				default:
-					if (beat.events.All(e => e.kind == FightEventKinds.TurnEnded || e.kind == FightEventKinds.Round) && !(beat.Unit(beat.actor)?.player ?? false))
+					if (beat.events.All(e => e.kind == FightEventKinds.TurnEnded || e.kind == FightEventKinds.Round) && !(beat.Unit(beat.actor)?.player ?? false) && (beat.cues == null || beat.cues.Count == 0))
 					{
 						return null;
 					}
@@ -235,6 +242,7 @@ namespace Lokr.Studio
 					break;
 			}
 			entry.Lines.AddRange(Lines(beat, names, Name));
+			entry.Lines.AddRange(CueLines(beat, Name));
 			if (beat.kind == FightBeatKinds.Turn && entry.Lines.Count == 0)
 			{
 				return beat.Unit(beat.actor)?.notInOrder == true ? null : entry;
@@ -474,6 +482,8 @@ namespace Lokr.Studio
 					return StudioText.Get("quick_fight.end.stuck");
 				case FightStates.Failed:
 					return StudioText.Get("quick_fight.end.failed");
+				case FightStates.Left:
+					return StudioText.Plural("quick_fight.end.left", rounds);
 				default:
 					return "";
 			}
@@ -490,6 +500,8 @@ namespace Lokr.Studio
 					return StudioText.Get("quick_fight.banner.lost");
 				case FightStates.Draw:
 					return StudioText.Get("quick_fight.banner.draw");
+				case FightStates.Left:
+					return StudioText.Get("quick_fight.banner.left");
 				default:
 					return StudioText.Get("quick_fight.banner.stopped");
 			}
@@ -510,6 +522,8 @@ namespace Lokr.Studio
 					return StudioText.Get("quick_fight.problem.hex_taken", ("hex", problem.value));
 				case CastProblems.OffTheBoard:
 					return StudioText.Get("quick_fight.problem.off_the_board", ("hex", problem.value));
+				case FightProblems.Encounter:
+					return StudioText.Get("quick_fight.problem.encounter", ("why", problem.value));
 				default:
 					return StudioText.Get("quick_fight.problem.game", ("why", problem.value));
 			}

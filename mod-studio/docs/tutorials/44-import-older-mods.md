@@ -7,7 +7,8 @@ You made heroes, enemies and abilities for the older mods: the DLL mod's `Mods` 
 `Sounds`), the BepInEx loader's further folders (`FXMega`, `Projectiles`, `Characters`, `Languages`) or the Lab's
 projects. **Import older mods** brings them into Mod Studio, many at once: each hero and enemy becomes a character you
 open on the workbench, each ability opens on the ability screen, and their portraits, sounds, icons, new looks, roster
-entries and text come with them. You see what each piece becomes before anything is written.
+entries and text come with them. The Lab's adventures and atlases come too, with the maps drawn in the Lab: they open
+on your mod's **Adventures** page. You see what each piece becomes before anything is written.
 
 ## Before you start
 
@@ -87,10 +88,45 @@ entries and text come with them. You see what each piece becomes before anything
 | `FXMega`, `Projectiles`, `Characters` (BepInEx loader) | effects, projectiles and part rigs, in `assets/` |
 | `Languages/<id>.json` (BepInEx loader) | a language of the mod's own, `languages/<id>.json` |
 | The Lab's character and ability projects | the same, their `$names` made the game's |
+| The Lab's adventure projects (`LokrAdventureLab/<id>`) | an adventure (`adventures/`, `assigners/`), the map drawn in the Lab (`assets/scenario/<id>Map/`) and its combat quests (`quests/`) |
+| The Lab's atlas projects (`LokrAtlasLab/<id>`) | an atlas of your own (`atlases/<id>.json`), or polaroids on the game's atlas (`atlases/main.patch.json`) or on the Lab atlas they add to; their pictures in `art/atlases/`, the music in `music/` |
+| The Lab's encounter projects (`LokrEncounterLab/<id>`) | a place to fight (`assets/templates/<id>/board.json`) and a fight on it (`encounters/<id>.json`), its music in `assets/music/` |
 
-Not taken, with the reason in the list: Lua scripts (quests and fights), the Lab's encounter, adventure and atlas
-projects, the old mod's settings (`properties.txt`) and fallback pictures, and a new look for a body none of the mod's
-characters is drawn in (the old mod changed every unit drawn with it, which a mod can't do).
+Not taken, with the reason in the list: Lua scripts (quests and fights), a Lab encounter project with nothing to
+fight or on an arena the game doesn't have, the old mod's settings (`properties.txt`) and fallback pictures, and a new look for a body none
+of the mod's characters is drawn in (the old mod changed every unit drawn with it, which a mod can't do).
+
+## The Lab's adventures, atlases and fights
+
+- An adventure keeps its quest groups, each node's group, extra quests and forced quest, its default quest, food,
+  gold and items. Open it from the **Adventures** page: it is on the adventure screen like one you made
+  ([tutorial 60](60-an-adventure-of-your-own.md)).
+- A map drawn in the Lab becomes a map of your mod's, named after the adventure (`bog_roadMap`), with its nodes, its
+  roads through the Lab's points and its picture at the size the Lab drew it. The game walks a road one way, so each
+  road now leads away from the start. Open it on the map screen ([tutorial 61](61-a-map-of-your-own.md)) to check where
+  its picture sits on the base map.
+- A Lab combat quest becomes a quest of the game's kind on its fight, with the Lab's two reward tiers. When its fight's
+  enemies come only with a quest setting (the wolf road's do), a small C# file of your mod sets it on arrival, as the
+  Lab did. A Lab quest with a game quest's id is left to the game's, as in the Lab. One fighting a Lab encounter fights
+  the fight that encounter becomes; when the encounter isn't there or can't be taken, the quest is left out (and taken
+  off the groups and nodes naming it): the list says so.
+- An atlas of the Lab's own becomes yours, its polaroids where the Lab stood them, their pictures, unlocks and briefs
+  with them ([tutorial 59](59-an-atlas-of-your-own.md)). One that added polaroids to the game's atlas adds them to it.
+- A Lab encounter becomes a place to fight and a fight of the same name, open on the battlefield screen
+  ([tutorial 69](69-a-place-to-fight.md)) and the encounter screen ([tutorial 70](70-fights.md)):
+  - the place is the Lab's arena with only the hexes the Lab opened walkable, the party's places (four, as the game
+    seats the whole party), its units, decorations (units out of the fight) and the props the arena has, its painted
+    floor as the game's floor tiles. The Lab's empty field isn't one of the game's places, so a forest field of the same
+    size stands in;
+  - the fight's weighted variants become groups of units, one taken by weight each fight; a unit that spawned only by a
+    chance keeps its chance; a unit of a higher level is its unit of that level;
+  - its exploration becomes sleeping groups, woken when the party comes near or steps on their hexes, with their
+    music and cinematic played as they wake;
+  - its music (a WAV of the project's, or a game song), its start cinematic (its comments as the fight's lines with the
+    Lab's translations, moves, faces, waits, the camera and the bars) and its Play camera box (and Lock zoom) are kept.
+  What can't be kept is in the list, piece by piece.
+- The report lists what the game's checks find in the adventures, atlases, maps, fights and places it brought, each
+  with **Open**. Share this mod lists the same.
 
 ## When the older mod changes
 

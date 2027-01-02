@@ -1,0 +1,13 @@
+{
+	"base": "MapContentZogMapWIP",
+	"music": "checksTune",
+	"nodes": [
+		{ "id": "start", "position": [-16, 0] },
+		{ "id": "camp", "position": [-14, 0] },
+		{ "id": "boss", "position": [-12, 0] }
+	],
+	"connections": [
+		{ "from": "start", "to": "camp", "intermediates": [] },
+		{ "from": "camp", "to": "boss" }
+	]
+}

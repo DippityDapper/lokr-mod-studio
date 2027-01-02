@@ -44,8 +44,9 @@ In Mod Studio, **Tutorials** at the top, then **Recolour a game body**, runs the
 
 ## If something goes wrong
 
-- **No Recolour in the body panel:** only a game body can be recoloured. Art of your own is coloured in your art, and a
-  repainted body in the parts you paint ([tutorial 30](30-repaint-a-game-body.md)).
+- **No Recolour in the body panel:** a game body and art of your own can be recoloured (your own art's colours are
+  swapped in its frames: [tutorial 7](07-art-png-frames.md#recolour-it)); a repainted body is coloured in the parts you
+  paint ([tutorial 30](30-repaint-a-game-body.md)).
 - **The colours didn't change on the stage:** a hue of 0, saturation and brightness of 1 and no tint change nothing,
   so no variant is written.
 

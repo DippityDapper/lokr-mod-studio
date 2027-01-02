@@ -23,7 +23,7 @@ namespace Lokr.Studio
 
 		private ContentSet content;
 
-		private readonly RulesMetagame metagame;
+		private readonly Func<IDisposable> useMetagame;
 
 		private readonly Globals fight = new Globals();
 
@@ -32,14 +32,19 @@ namespace Lokr.Studio
 		private bool disposed;
 
 		/// <summary>A fight's scope over this content and metagame, its random numbers starting from seed; nothing of the fight is made until it is first entered.</summary>
-		public FightScope(ContentSet content, RulesMetagame metagame, int seed)
+		public FightScope(ContentSet content, RulesMetagame metagame, int seed) : this(content, (metagame ?? throw new ArgumentNullException(nameof(metagame))).Use, seed)
+		{
+		}
+
+		/// <summary>A fight's scope over this content, with the metagame (and whatever else the fight's steps need in place) put in place by useMetagame for each step until what it returns is disposed; its random numbers starting from seed.</summary>
+		public FightScope(ContentSet content, Func<IDisposable> useMetagame, int seed)
 		{
 			if (EventsField == null || InterfaceField == null || CombatLogField == null)
 			{
 				throw new MissingFieldException("the game's Events, InterfaceDataRepository or CombatLog no longer keeps its instance in instanceInternal");
 			}
 			this.content = content ?? throw new ArgumentNullException(nameof(content));
-			this.metagame = metagame ?? throw new ArgumentNullException(nameof(metagame));
+			this.useMetagame = useMetagame ?? throw new ArgumentNullException(nameof(useMetagame));
 			UnityEngine.Random.State outside = UnityEngine.Random.state;
 			UnityEngine.Random.InitState(seed);
 			fight.random = UnityEngine.Random.state;
@@ -173,7 +178,7 @@ namespace Lokr.Studio
 				this.scope = scope;
 				program.Read();
 				usedContent = ContentSet.Use(scope.content);
-				usedMetagame = scope.metagame.Use();
+				usedMetagame = scope.useMetagame();
 				scope.fight.Write(true);
 			}
 

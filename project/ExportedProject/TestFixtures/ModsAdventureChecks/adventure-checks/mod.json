@@ -1,0 +1,6 @@
+{
+  "id" : "fixture-adventure-checks",
+  "name" : "Adventure checks",
+  "version" : "0.1.0",
+  "gameApi" : "3.29"
+}

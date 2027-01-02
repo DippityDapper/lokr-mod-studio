@@ -50,7 +50,7 @@ namespace Lokr.Studio
 			Run(plan.writes, plan.deletes, modRoot, run);
 		}
 
-		/// <summary>Runs a change: checks the files it writes and the files and folders it takes away first (throwing ModChangeBlocked, nothing changed, when any can't be), then the steps with the change to write and delete through; a step failing puts everything back and throws ModChangeFailed; a change that went through takes away what it moved aside.</summary>
+		/// <summary>Runs a change: checks the files it writes and the files and folders it takes away first (throwing ModChangeBlocked, nothing changed, when any can't be), then the steps with the change to write and delete through; a step failing puts everything back and throws ModChangeFailed; a change that went through takes away what it moved aside, and the mod's needs are kept (ModNeeds.AfterChange).</summary>
 		public static void Run(IEnumerable<string> writes, IEnumerable<string> deletes, string modRoot, Action<ModChange> run)
 		{
 			List<string> blocked = Blocked(writes, deletes);
@@ -69,6 +69,7 @@ namespace Lokr.Studio
 				throw new ModChangeFailed(Why(problem, modRoot), left, modRoot, problem);
 			}
 			change.Commit();
+			ModNeeds.AfterChange(modRoot, change.writes.Concat(change.deletes));
 		}
 
 		/// <summary>Throws ModChangeBlocked (nothing changed) when the computer won't let Mod Studio write any of these files or take any of these away (Blocked), files named relative to root.</summary>

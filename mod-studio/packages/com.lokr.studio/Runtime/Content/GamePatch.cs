@@ -7,7 +7,7 @@ using Lokr.Studio.Characters;
 
 namespace Lokr.Studio
 {
-	/// <summary>Patches of the game's own content as the game merges them (name.patch.json, ContentPatch): the patch making a block of the game's what the mod has, holding only what differs (Diff: keys changed or added, objects patched key by key, lists of entries with ids patched entry by entry, "$remove" for what was taken out, a list whose order changed stated again whole) or every key of it (Whole: the same id replaced as a whole, keys only the game's has taken out), and the game's own merge to read one back.</summary>
+	/// <summary>Patches of the game's own content as the game merges them (name.patch.json, ContentPatch): the patch making a block of the game's what the mod has, holding only what differs (Diff: keys changed or added, objects patched key by key, lists of entries with ids patched entry by entry, "$remove" for what was taken out, a list whose order changed stated again whole; with DiffAppending, values only added at a plain list's end said under "$append") or every key of it (Whole: the same id replaced as a whole, keys only the game's has taken out), and the game's own merge to read one back.</summary>
 	public static class GamePatch
 	{
 		/// <summary>The directive listing what a patch takes out.</summary>
@@ -16,13 +16,19 @@ namespace Lokr.Studio
 		/// <summary>The patch making the game's object the mod's, with only what differs: empty when they hold the same.</summary>
 		public static JSONObject Diff(JSONNode game, JSONNode mod)
 		{
-			return Patch(game, mod, false);
+			return Patch(game, mod, false, false);
+		}
+
+		/// <summary>As Diff, but a list of plain values that only gained values at its end (the game's kept in order, the new ones neither repeated nor the game's) says just those under "$append" (ContentPatch: added to the game's list as it is then), so the patch keeps adding them when the game's list changes.</summary>
+		public static JSONObject DiffAppending(JSONNode game, JSONNode mod)
+		{
+			return Patch(game, mod, false, true);
 		}
 
 		/// <summary>The patch making the game's object the mod's, stating every key the mod's has (objects the two share patched so in turn) and taking out every key only the game's has: the same id replaced as a whole.</summary>
 		public static JSONObject Whole(JSONNode game, JSONNode mod)
 		{
-			return Patch(game, mod, true);
+			return Patch(game, mod, true, false);
 		}
 
 		/// <summary>A JSON text with a patch merged in as the game merges it (ContentPatch.Apply); throws FormatException when either can't be read.</summary>
@@ -90,10 +96,11 @@ namespace Lokr.Studio
 			return ContentPatch.IdKeys.FirstOrDefault(key => entries.All(e => e.HasKey(key)));
 		}
 
-		private static JSONObject Patch(JSONNode game, JSONNode mod, bool whole)
+		private static JSONObject Patch(JSONNode game, JSONNode mod, bool whole, bool appending)
 		{
 			JSONObject patch = new JSONObject();
 			JSONObject removed = new JSONObject();
+			JSONObject appended = new JSONObject();
 			bool gameObject = !CharacterJson.Missing(game) && game.IsObject;
 			if (gameObject)
 			{
@@ -120,7 +127,7 @@ namespace Lokr.Studio
 				}
 				if (had.IsObject && pair.Value.IsObject)
 				{
-					JSONObject inner = Patch(had, pair.Value, whole);
+					JSONObject inner = Patch(had, pair.Value, whole, appending);
 					if (whole || inner.Count > 0)
 					{
 						patch[pair.Key] = inner;
@@ -129,10 +136,19 @@ namespace Lokr.Studio
 				}
 				if (had.IsArray && pair.Value.IsArray && IdKey(had, pair.Value) is string idKey)
 				{
-					List(had, pair.Value, idKey, pair.Key, patch, removed, whole);
+					List(had, pair.Value, idKey, pair.Key, patch, removed, whole, appending);
+					continue;
+				}
+				if (appending && !whole && Added(had, pair.Value) is JSONArray added)
+				{
+					appended[pair.Key] = added;
 					continue;
 				}
 				patch[pair.Key] = pair.Value.Clone();
+			}
+			if (appended.Count > 0)
+			{
+				patch[ContentPatch.AppendDirective] = appended;
 			}
 			if (removed.Count > 0)
 			{
@@ -148,7 +164,34 @@ namespace Lokr.Studio
 		}
 
 		/// <summary>A list of entries with ids, as the game merges one by id: each entry that differs patched by its id (new ones added at the end), those taken out removed by id; a list whose order changed, or that holds an id twice, has every entry the game's had removed and is stated again whole.</summary>
-		private static void List(JSONNode game, JSONNode mod, string idKey, string key, JSONObject patch, JSONObject removed, bool whole)
+		/// <summary>The values a list of plain values gained at its end (the game's all kept, in order, before them; none of them repeated or the game's), or null when it changed otherwise.</summary>
+		private static JSONArray Added(JSONNode game, JSONNode mod)
+		{
+			if (!game.IsArray || !mod.IsArray || mod.Count <= game.Count || game.Children.Concat(mod.Children).Any(v => v.IsObject || v.IsArray))
+			{
+				return null;
+			}
+			List<JSONNode> had = game.Children.ToList();
+			List<JSONNode> now = mod.Children.ToList();
+			if (!had.Zip(now, Same).All(same => same))
+			{
+				return null;
+			}
+			List<JSONNode> extra = now.Skip(had.Count).ToList();
+			HashSet<string> seen = new HashSet<string>(had.Select(v => v.ToString()), StringComparer.Ordinal);
+			JSONArray added = new JSONArray();
+			foreach (JSONNode value in extra)
+			{
+				if (!seen.Add(value.ToString()))
+				{
+					return null;
+				}
+				added.Add(value.Clone());
+			}
+			return added;
+		}
+
+		private static void List(JSONNode game, JSONNode mod, string idKey, string key, JSONObject patch, JSONObject removed, bool whole, bool appending)
 		{
 			List<string> had = game.Children.Select(e => e[idKey].Value).ToList();
 			List<string> now = mod.Children.Select(e => e[idKey].Value).ToList();
@@ -184,7 +227,7 @@ namespace Lokr.Studio
 					changed.Add(entry.Clone());
 					continue;
 				}
-				JSONObject inner = Patch(was, entry, false);
+				JSONObject inner = Patch(was, entry, false, appending);
 				if (inner.Count == 0)
 				{
 					continue;

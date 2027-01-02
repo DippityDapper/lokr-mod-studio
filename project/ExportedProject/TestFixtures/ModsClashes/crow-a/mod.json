@@ -1,0 +1,10 @@
+{
+  "id": "crow-a",
+  "name": "Crow A",
+  "version": "1.0.0",
+  "gameApi": "3.31",
+  "description": "Gerald hits a little harder, with a portrait of his own.",
+  "tags": [
+    "balance"
+  ]
+}

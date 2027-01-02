@@ -8,7 +8,9 @@
     "UnityEngine.UI",
     "Ironhide.Legends.FightView",
     "Ironhide.Legends.Checks",
-    "Antlr4.Runtime"
+    "Antlr4.Runtime",
+    "Ironhide.Legends.Plugins",
+    "DOTween"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

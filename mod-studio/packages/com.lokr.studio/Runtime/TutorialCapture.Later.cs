@@ -16,7 +16,7 @@ using UnityEngine.EventSystems;
 
 namespace Lokr.Studio
 {
-	/// <summary>The latest written tutorials' pictures (46, 49 to 54), taken last in the same mods folder so nothing they change shows in the others: Drain life added to Fire Slash as a C# action (its name typed, compiling, a mistake on its line, the mod's C# scripts), Share this mod on Bog Raiders (its name and version, what the checks found, the zip made), the further sentence kinds (a summon, an if with an otherwise, a formula of its own, an always-on trait and its card), what the mod adds to the game's menus and settings (+ Add to the game, a title screen button, a setting formulas read, a tooltip line), its own section in the developer menu (TutorialCapture.Commands.cs: the section, its command and key, Press it and the Game panel's Commands with a stand-in game), an ability built with blocks in the flow view, and (last, so no other picture's checks name a text French lacks) Proto Marksman's languages (Writing in, its name in French, a language of the mod's own, the Languages page, its recruit offer) and a game sound replaced. No code editor is started (ScriptEditors.Launch is replaced while they run).</summary>
+	/// <summary>The latest written tutorials' pictures (46, 49 to 54, 59 to 61), taken last in the same mods folder so nothing they change shows in the others: Drain life added to Fire Slash as a C# action (its name typed, compiling, a mistake on its line, the mod's C# scripts), Share this mod on Bog Raiders (its name and version, what the checks found, the zip made), the further sentence kinds (a summon, an if with an otherwise, a formula of its own, an always-on trait and its card), what the mod adds to the game's menus and settings (+ Add to the game, a title screen button, a setting formulas read, a tooltip line), its own section in the developer menu (TutorialCapture.Commands.cs: the section, its command and key, Press it and the Game panel's Commands with a stand-in game), an ability built with blocks in the flow view, Proto Marksman's languages (Writing in, its name in French, a language of the mod's own, the Languages page, its recruit offer) and a game sound replaced (after the others, so no other picture's checks name a text French lacks), the adventures tutorials' (TutorialCapture.Adventures), and last tutorial 7's recolour (TutorialCapture.Recolour). No code editor is started (ScriptEditors.Launch is replaced while they run).</summary>
 	public static partial class TutorialCapture
 	{
 		/// <summary>The C# action tutorial 46 adds.</summary>
@@ -55,6 +55,14 @@ namespace Lokr.Studio
 			yield return Safely(DevMenuPictures(app, folder, raiders, failures), "your own section in the developer menu", failures);
 			yield return Safely(FlowPictures(app, folder, raiders, blade, failures), "build with blocks", failures);
 			yield return Safely(LanguagesPictures(app, folder, raiders, art, failures), "languages, a hero's words and a game sound", failures);
+			WritingLanguage.Set(TextLanguages.English);
+			yield return Safely(AdventurePictures(app, folder, raiders, failures), "atlases, adventures and maps", failures);
+			yield return Safely(QuestPictures(app, folder, raiders, failures), "quests of your own", failures);
+			yield return Safely(RecolourPictures(app, folder, raiders, failures), "recolour your own art", failures);
+			yield return Safely(ContentPictures(app, folder, raiders, failures), "markers, comics, items, loot and achievements", failures);
+			yield return Safely(MapStepPictures(app, folder, raiders, failures), "map steps in a quest", failures);
+			yield return Safely(BattlefieldPictures(app, folder, raiders, failures), "a place to fight", failures);
+			yield return Safely(FightPictures(app, folder, raiders, failures), "fights of your own and fights in quests", failures);
 			ScriptEditors.Launch = launch;
 			AbilitySentenceScreen.StageFolded = false;
 			WritingLanguage.Set(TextLanguages.English);

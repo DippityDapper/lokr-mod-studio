@@ -31,12 +31,51 @@ namespace Lokr.Studio
 		}
 	}
 
-	/// <summary>A quick fight to play: its units, its rocks, the seed of every chance, the most rounds before it stops as a draw, and whether the game's AI plays the player's units too.</summary>
+	/// <summary>A member of the party of a fight on its battlefield (FightSetup.encounter): the unit asked for, its level, the ability it learns at each level where one is picked (the game's default elsewhere), an ability given to it besides (the ability being made), and whether the player plays it (else the game's AI).</summary>
+	[Serializable]
+	public sealed class FightPartyMember
+	{
+		public string unit;
+
+		public int level = 1;
+
+		public Dictionary<int, string> picks = new Dictionary<int, string>();
+
+		public string given;
+
+		public bool player;
+
+		/// <summary>A copy to change apart from it.</summary>
+		public FightPartyMember Copy()
+		{
+			return new FightPartyMember { unit = unit, level = level, picks = new Dictionary<int, string>(picks ?? new Dictionary<int, string>()), given = given, player = player };
+		}
+	}
+
+	/// <summary>A quick fight to play: its units, its rocks, the seed of every chance, the most rounds before it stops as a draw, and whether the game's AI plays the player's units too; or, with an encounter, that fight on its battlefield by the game's own fight code (its rooms, its spawns, rules, events, scripts and cutscenes, the party placed on its hero spawns), members and rocks left out.</summary>
 	[Serializable]
 	public sealed class FightSetup
 	{
 		/// <summary>The units, the player's side and the enemies.</summary>
 		public List<FightMember> members = new List<FightMember>();
+
+		/// <summary>The encounter played on its battlefield (null: the rules' board with members).</summary>
+		public string encounter;
+
+		/// <summary>The rooms played after it, in order (its own stages come after each as the game adds them).</summary>
+		public List<string> rooms = new List<string>();
+
+		/// <summary>The party of a fight on its battlefield, the legend first.</summary>
+		public List<FightPartyMember> party = new List<FightPartyMember>();
+
+		/// <summary>Encounter files played instead of the content's, by encounter (JSON text: an unsaved fight).</summary>
+		public Dictionary<string, string> scripts = new Dictionary<string, string>();
+
+		/// <summary>A walk round a battlefield: its fight's rules left out, so it never ends by itself (Walk around it).</summary>
+		public bool walkAround;
+
+		/// <summary>Whether it is a fight on an encounter's battlefield.</summary>
+		public bool OnBattlefield => !string.IsNullOrEmpty(encounter);
 
 		/// <summary>Hexes rocks take (the fight's obstacles: no one stands, walks or is pushed onto them, and they stop shots and lines).</summary>
 		public List<BoardHex> rocks = new List<BoardHex>();
@@ -59,7 +98,12 @@ namespace Lokr.Studio
 				maxRounds = maxRounds,
 				aiPlaysPlayer = aiPlaysPlayer,
 				rocks = (rocks ?? new List<BoardHex>()).ToList(),
-				members = members.Select(m => new FightMember { unit = m.unit, ally = m.ally, hex = m.hex, player = m.player, skills = m.skills?.ToList() }).ToList()
+				members = members.Select(m => new FightMember { unit = m.unit, ally = m.ally, hex = m.hex, player = m.player, skills = m.skills?.ToList() }).ToList(),
+				encounter = encounter,
+				walkAround = walkAround,
+				rooms = (rooms ?? new List<string>()).ToList(),
+				party = (party ?? new List<FightPartyMember>()).Select(p => p.Copy()).ToList(),
+				scripts = new Dictionary<string, string>(scripts ?? new Dictionary<string, string>())
 			};
 		}
 	}
@@ -88,6 +132,9 @@ namespace Lokr.Studio
 		/// <summary>It couldn't be set up or the game's code threw (Problems say why).</summary>
 		public const string Failed = "failed";
 
+		/// <summary>A fight on its battlefield ended by its script leaving it (the party sent on to the map without a win or a loss).</summary>
+		public const string Left = "left";
+
 		/// <summary>Whether a state is an end (won, lost, a draw, stuck or failed).</summary>
 		public static bool Over(string state)
 		{
@@ -115,6 +162,90 @@ namespace Lokr.Studio
 
 		/// <summary>A change made in the program applied to the fight in place (QuickFight.Refresh: a changed event for each unit that took it), played at once.</summary>
 		public const string Live = "live";
+
+		/// <summary>A cutscene of a fight on its battlefield (its script's cinematic: the fight's start, an event's steps), from its start up to the next beat (FightBeat.scene names it; its cues say what it showed).</summary>
+		public const string Scene = "scene";
+	}
+
+	/// <summary>The kinds of cue a fight on its battlefield records (what its cutscenes showed, by the game's own calls to the fight's cinematic presenter, and what its script did), as codes.</summary>
+	public static class FightCueKinds
+	{
+		/// <summary>A unit said something in a balloon over it (unit, text, seconds).</summary>
+		public const string Comment = "comment";
+
+		/// <summary>The camera looked at points (points, seconds).</summary>
+		public const string Camera = "camera";
+
+		/// <summary>The camera zoomed (name: the game's kind of zoom).</summary>
+		public const string Zoom = "zoom";
+
+		/// <summary>The camera shook (seconds).</summary>
+		public const string Shake = "shake";
+
+		/// <summary>A dialog was shown (name: its id; unit: who says its first line, text: that line; state: the replies taken, joined by ", ").</summary>
+		public const string Dialog = "dialog";
+
+		/// <summary>A comic was shown (name).</summary>
+		public const string Comic = "comic";
+
+		/// <summary>A notification was shown (name).</summary>
+		public const string Notification = "notification";
+
+		/// <summary>Music started (name: the track), or stopped (name empty).</summary>
+		public const string Music = "music";
+
+		/// <summary>An effect was shown (name; unit, or points: where; the beat's looks show it).</summary>
+		public const string Effect = "effect";
+
+		/// <summary>A piece of the battlefield's scenery changed (name: its id; state: the step's show, hide, play or state; text: the look switched to).</summary>
+		public const string Scenery = "scenery";
+
+		/// <summary>A piece or picture was spawned (name; state: its id; points: where).</summary>
+		public const string Piece = "piece";
+
+		/// <summary>The "Fight!" sign showed.</summary>
+		public const string FightSign = "fight_sign";
+
+		/// <summary>The victory screen showed (or, with name "defeat", the defeat screen).</summary>
+		public const string Screen = "screen";
+
+		/// <summary>An event handler of the script played (name: as the game lists it).</summary>
+		public const string Handler = "handler";
+
+		/// <summary>A step was skipped for naming a role no unit has this fight (name: the step and the role, as the game says it).</summary>
+		public const string Absent = "absent";
+
+		/// <summary>The party went on to another room (amount: its number from 1; name: its battlefield).</summary>
+		public const string Room = "room";
+	}
+
+	/// <summary>One thing a fight on its battlefield's cutscene showed or its script did (FightCueKinds), when (game frames from the beat's start), the unit it is over (an index into the fight's units, or -1), its words, how long it lasts (game seconds), a name, a state and the points of the fight's world it is at.</summary>
+	[Serializable]
+	public sealed class FightCue
+	{
+		public string kind;
+
+		public int frame;
+
+		public int unit = -1;
+
+		public string text;
+
+		public float seconds;
+
+		public string name;
+
+		public string state;
+
+		public int amount;
+
+		public List<Vector2> points = new List<Vector2>();
+
+		/// <summary>The cue as one line, for logs and tests.</summary>
+		public override string ToString()
+		{
+			return kind + (string.IsNullOrEmpty(name) ? "" : " " + name) + (unit >= 0 ? " unit " + unit : "") + (string.IsNullOrEmpty(text) ? "" : " \"" + text + "\"") + (string.IsNullOrEmpty(state) ? "" : " [" + state + "]") + " @" + frame;
+		}
 	}
 
 	/// <summary>The kinds of event a beat records, as codes.</summary>
@@ -294,6 +425,15 @@ namespace Lokr.Studio
 
 		/// <summary>The effects and projectiles the fight showed in it, in order (LookRecorder: a look's frame counts from the beat's start, its unit is the fight's label for it).</summary>
 		public List<LookRecord> looks = new List<LookRecord>();
+
+		/// <summary>What the fight on its battlefield's cutscenes showed and its script did in it, in order (FightCue).</summary>
+		public List<FightCue> cues = new List<FightCue>();
+
+		/// <summary>For a cutscene's beat (FightBeatKinds.Scene), the cutscene's name as the game runs it.</summary>
+		public string scene;
+
+		/// <summary>The room the beat is in (0: the first).</summary>
+		public int room;
 
 		/// <summary>For an action the game's AI chose: its reasoning as it decided (AiFight.Decision: every option it weighed with its score and parts, the one picked, what it didn't weigh and why), units named by their labels; null (or empty: no options) for any other beat.</summary>
 		public Lokr.Studio.Ai.AiDecision why;

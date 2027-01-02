@@ -157,6 +157,19 @@
       "where": "tutorial.quick_fight.where"
     },
     {
+      "id": "battlefield",
+      "title": "tutorial.quick_fight.battlefield.title",
+      "text": "tutorial.quick_fight.battlefield.text",
+      "words": {
+        "change": "quick_fight.change",
+        "fight": "quick_fight.setup.fight",
+        "on_battlefield": "quick_fight.setup.on_battlefield",
+        "quick_fight": "quick_fight.open"
+      },
+      "anchor": "quick_fight.change",
+      "where": "tutorial.quick_fight.where"
+    },
+    {
       "id": "again",
       "title": "tutorial.quick_fight.again.title",
       "text": "tutorial.quick_fight.again.text",
